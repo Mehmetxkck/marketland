@@ -3,7 +3,12 @@ import {
     getSupplierOffer
 } from '../data/ProductData.js';
 
+import {
+    DeliveryConfig
+} from '../config/DeliveryConfig.js';
+
 import './suppliers.css';
+import './damaged-deliveries.css';
 
 export default class ProductUI {
     constructor(inventory, delivery, economy) {
@@ -60,6 +65,8 @@ export default class ProductUI {
                 🚚 Deliveries
             </h3>
 
+            <div id="delivery-statistics"></div>
+
             <div id="delivery-list"></div>
         `;
 
@@ -82,67 +89,114 @@ export default class ProductUI {
                 this.close();
             });
 
-        this.panel.addEventListener('click', event => {
-            const tab = event.target.closest(
-                '[data-product]'
+        this.panel.addEventListener(
+            'click',
+            event => this.handleClick(event)
+        );
+    }
+
+    handleClick(event) {
+        const tab = event.target.closest(
+            '[data-product]'
+        );
+
+        if (tab) {
+            this.selectedType =
+                tab.dataset.product;
+
+            this.selectedItem = null;
+
+            this.showMessage('', true);
+
+            this.refresh();
+
+            return;
+        }
+
+        const supplier = event.target.closest(
+            '[data-supplier]'
+        );
+
+        if (supplier) {
+            const result = this.delivery.placeOrder(
+                this.selectedType,
+                supplier.dataset.supplier
             );
 
-            if (tab) {
-                this.selectedType =
-                    tab.dataset.product;
+            this.handleResult(result);
 
-                this.selectedItem = null;
+            return;
+        }
 
-                this.showMessage('', true);
-                this.refresh();
+        const collect = event.target.closest(
+            '[data-collect]'
+        );
 
-                return;
-            }
+        if (collect) {
+            const result =
+                this.delivery.collectOrder(
+                    Number(collect.dataset.collect)
+                );
 
-            const supplier = event.target.closest(
-                '[data-supplier]'
+            this.handleResult(result);
+
+            return;
+        }
+
+        const damaged = event.target.closest(
+            '[data-collect-damaged]'
+        );
+
+        if (damaged) {
+            const result =
+                this.delivery.collectDamagedOrder(
+                    Number(
+                        damaged.dataset.collectDamaged
+                    )
+                );
+
+            this.handleResult(result);
+
+            return;
+        }
+
+        const reject = event.target.closest(
+            '[data-reject-delivery]'
+        );
+
+        if (reject) {
+            const confirmed = window.confirm(
+                'Reject this delivery and receive a full refund?'
             );
 
-            if (supplier) {
-                const result = this.delivery.placeOrder(
-                    this.selectedType,
-                    supplier.dataset.supplier
+            if (!confirmed) return;
+
+            const result =
+                this.delivery.rejectOrder(
+                    Number(
+                        reject.dataset.rejectDelivery
+                    )
                 );
 
-                this.showMessage(
-                    result.message,
-                    result.success
-                );
+            this.handleResult(result);
 
-                this.refresh();
+            return;
+        }
 
-                return;
-            }
+        if (
+            event.target.closest('#restock-shelf')
+        ) {
+            this.restockSelectedItem();
+        }
+    }
 
-            const collect = event.target.closest(
-                '[data-collect]'
-            );
+    handleResult(result) {
+        this.showMessage(
+            result.message,
+            result.success
+        );
 
-            if (collect) {
-                const result =
-                    this.delivery.collectOrder(
-                        Number(collect.dataset.collect)
-                    );
-
-                this.showMessage(
-                    result.message,
-                    result.success
-                );
-
-                this.refresh();
-
-                return;
-            }
-
-            if (event.target.closest('#restock-shelf')) {
-                this.restockSelectedItem();
-            }
-        });
+        this.refresh();
     }
 
     openForFurniture(item) {
@@ -180,7 +234,9 @@ export default class ProductUI {
                 .includes(item)
         ) {
             this.selectedItem = null;
+
             this.refresh();
+
             return;
         }
 
@@ -220,6 +276,7 @@ export default class ProductUI {
 
     formatTime(seconds) {
         const minutes = Math.floor(seconds / 60);
+
         const remaining = seconds % 60;
 
         if (minutes === 0) {
@@ -229,10 +286,30 @@ export default class ProductUI {
         return `${minutes}m ${remaining}s`;
     }
 
+    setHTML(selector, html) {
+        const element =
+            this.panel.querySelector(selector);
+
+        if (!element) return;
+
+        if (element.dataset.renderedHtml === html) {
+            return;
+        }
+
+        element.innerHTML = html;
+
+        element.dataset.renderedHtml = html;
+    }
+
     refresh() {
-        const used = this.inventory.getTotalStock();
-        const reserved = this.inventory.reserved;
-        const capacity = this.inventory.capacity;
+        const used =
+            this.inventory.getTotalStock();
+
+        const reserved =
+            this.inventory.reserved;
+
+        const capacity =
+            this.inventory.capacity;
 
         this.panel.querySelector(
             '#warehouse-summary'
@@ -242,41 +319,53 @@ export default class ProductUI {
         this.panel.querySelector(
             '#warehouse-fill'
         ).style.width =
-            `${Math.min(100, (used + reserved) / capacity * 100)}%`;
+            `${Math.min(
+                100,
+                (used + reserved) / capacity * 100
+            )}%`;
 
         this.renderProductTabs();
+
         this.renderSelectedProduct();
+
         this.renderSuppliers();
+
+        this.renderDeliveryStatistics();
+
         this.renderDeliveries();
     }
 
     renderProductTabs() {
-        const tabs = this.panel.querySelector(
-            '#product-tabs'
-        );
-
-        tabs.innerHTML = Object.entries(ProductData)
+        const html = Object.entries(ProductData)
             .map(([type, product]) => `
                 <button
                     class="product-tab ${type === this.selectedType
                     ? 'active'
                     : ''
                 }"
+
                     data-product="${type}"
                 >
                     <span>${product.icon}</span>
+
                     <small>${product.name}</small>
                 </button>
             `).join('');
+
+        this.setHTML(
+            '#product-tabs',
+            html
+        );
     }
 
     renderSelectedProduct() {
         const product =
             ProductData[this.selectedType];
 
-        const stock = this.inventory.getStock(
-            this.selectedType
-        );
+        const stock =
+            this.inventory.getStock(
+                this.selectedType
+            );
 
         const item = this.selectedItem;
 
@@ -289,9 +378,7 @@ export default class ProductUI {
             this.selectedItem = null;
         }
 
-        this.panel.querySelector(
-            '#selected-product'
-        ).innerHTML = `
+        const html = `
             <div class="selected-product-icon">
                 ${product.icon}
             </div>
@@ -315,8 +402,10 @@ export default class ProductUI {
 
                             <button
                                 id="restock-shelf"
+
                                 ${stock === 0 ||
-                    item.stock >= item.data.capacity
+                    item.stock >=
+                    item.data.capacity
                     ? 'disabled'
                     : ''
                 }
@@ -328,25 +417,41 @@ export default class ProductUI {
             }
             </div>
         `;
+
+        this.setHTML(
+            '#selected-product',
+            html
+        );
     }
 
     renderSuppliers() {
         const product =
             ProductData[this.selectedType];
 
-        const grid = this.panel.querySelector(
-            '#supplier-grid'
-        );
-
-        grid.innerHTML = product.suppliers.map(
+        const html = product.suppliers.map(
             supplier => {
                 const offer = getSupplierOffer(
                     this.selectedType,
                     supplier.id
                 );
 
+                const damageEnabled =
+                    DeliveryConfig.damage.enabled &&
+                    this.economy.level >=
+                    DeliveryConfig.damage.minimumLevel;
+
+                const risk = damageEnabled
+                    ? Math.round(
+                        this.delivery.getDamageChance(
+                            supplier.id
+                        ) * 100
+                    )
+                    : 0;
+
                 const disabled =
-                    !this.economy.canAfford(offer.cost) ||
+                    !this.economy.canAfford(
+                        offer.cost
+                    ) ||
                     this.inventory.getAvailableSpace() <
                     offer.quantity ||
                     this.delivery.orders.length >=
@@ -361,10 +466,14 @@ export default class ProductUI {
                         <h3>${offer.name}</h3>
 
                         <div class="supplier-details">
-                            <p>📦 ${offer.quantity} units</p>
+                            <p>
+                                📦 ${offer.quantity} units
+                            </p>
 
                             <p>
-                                ⏱ ${this.formatTime(offer.duration)}
+                                ⏱ ${this.formatTime(
+                    offer.duration
+                )}
                             </p>
 
                             <p>
@@ -372,12 +481,17 @@ export default class ProductUI {
                             </p>
 
                             <p class="supplier-profit">
-                                Profit: +${offer.profit}
+                                Potential profit: +${offer.profit}
+                            </p>
+
+                            <p class="supplier-risk">
+                                Damage risk: ${risk}%
                             </p>
                         </div>
 
                         <button
                             data-supplier="${offer.id}"
+
                             ${disabled ? 'disabled' : ''}
                         >
                             Order
@@ -386,38 +500,120 @@ export default class ProductUI {
                 `;
             }
         ).join('');
+
+        this.setHTML(
+            '#supplier-grid',
+            html
+        );
+    }
+
+    renderDeliveryStatistics() {
+        const stats =
+            this.delivery.getStatistics();
+
+        const html = `
+            <div class="delivery-statistics-grid">
+                <div>
+                    <span>Orders</span>
+
+                    <strong>
+                        ${stats.totalOrders}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Completed</span>
+
+                    <strong>
+                        ${stats.completedOrders}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Damaged</span>
+
+                    <strong class="damaged-stat">
+                        ${stats.damagedOrders}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Rejected</span>
+
+                    <strong>
+                        ${stats.rejectedOrders}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Refunds</span>
+
+                    <strong>
+                        🪙 ${stats.refundedCoins}
+                    </strong>
+                </div>
+            </div>
+        `;
+
+        this.setHTML(
+            '#delivery-statistics',
+            html
+        );
     }
 
     renderDeliveries() {
-        const list = this.panel.querySelector(
-            '#delivery-list'
-        );
-
         if (this.delivery.orders.length === 0) {
-            list.innerHTML = `
-                <p class="empty-deliveries">
-                    No active deliveries.
-                </p>
-            `;
+            this.setHTML(
+                '#delivery-list',
+                `
+                    <p class="empty-deliveries">
+                        No active deliveries.
+                    </p>
+                `
+            );
 
             return;
         }
 
-        list.innerHTML = this.delivery.orders.map(
+        const html = this.delivery.orders.map(
             order => {
-                const product = ProductData[order.type];
+                const product =
+                    ProductData[order.type];
 
                 const ready =
                     order.status === 'ready';
 
+                const damaged =
+                    order.status === 'damaged';
+
                 const progress = Math.min(
                     100,
-                    (1 - order.remaining / order.duration) * 100
+                    (
+                        1 -
+                        order.remaining /
+                        order.duration
+                    ) * 100
                 );
 
+                let statusText =
+                    this.formatTime(
+                        order.remaining
+                    );
+
+                if (ready) {
+                    statusText = 'Ready!';
+                }
+
+                if (damaged) {
+                    statusText = '⚠️ Damaged!';
+                }
+
                 return `
-                    <div class="delivery-card ${ready ? 'delivery-ready' : ''
-                    }">
+                    <div class="
+                        delivery-card
+                        ${ready ? 'delivery-ready' : ''}
+                        ${damaged ? 'delivery-damaged' : ''}
+                    ">
                         <div class="delivery-info">
                             <span>
                                 ${product.icon}
@@ -426,10 +622,7 @@ export default class ProductUI {
                             </span>
 
                             <strong>
-                                ${ready
-                        ? 'Ready!'
-                        : this.formatTime(order.remaining)
-                    }
+                                ${statusText}
                             </strong>
                         </div>
 
@@ -440,31 +633,112 @@ export default class ProductUI {
                         <div class="delivery-track">
                             <div
                                 class="delivery-fill"
+
                                 style="width: ${progress}%"
                             ></div>
                         </div>
 
                         ${ready
-                        ? `
-                                    <button
-                                        class="collect-delivery"
-                                        data-collect="${order.id}"
-                                    >
-                                        ✓ Collect Delivery
-                                    </button>
-                                `
+                        ? this.renderReadyOrder(
+                            order
+                        )
+                        : ''
+                    }
+
+                        ${damaged
+                        ? this.renderDamagedOrder(
+                            order
+                        )
                         : ''
                     }
                     </div>
                 `;
             }
         ).join('');
+
+        this.setHTML(
+            '#delivery-list',
+            html
+        );
+    }
+
+    renderReadyOrder(order) {
+        return `
+            <button
+                class="collect-delivery"
+
+                data-collect="${order.id}"
+            >
+                ✓ Collect Delivery
+            </button>
+        `;
+    }
+
+    renderDamagedOrder(order) {
+        return `
+            <div class="damaged-delivery-details">
+                <div class="damaged-delivery-title">
+                    ⚠️ Damaged Delivery
+                </div>
+
+                <div class="damage-detail-row">
+                    <span>Ordered products</span>
+
+                    <strong>
+                        ${order.quantity}
+                    </strong>
+                </div>
+
+                <div class="damage-detail-row">
+                    <span>Usable products</span>
+
+                    <strong class="usable-quantity">
+                        ${order.usableQuantity}
+                    </strong>
+                </div>
+
+                <div class="damage-detail-row">
+                    <span>Damaged products</span>
+
+                    <strong class="damaged-quantity">
+                        ${order.damagedQuantity}
+                    </strong>
+                </div>
+
+                <div class="damage-detail-row">
+                    <span>Partial refund</span>
+
+                    <strong>
+                        🪙 ${order.refundAmount}
+                    </strong>
+                </div>
+
+                <div class="damaged-delivery-actions">
+                    <button
+                        class="collect-usable"
+
+                        data-collect-damaged="${order.id}"
+                    >
+                        Collect ${order.usableQuantity} & Refund
+                    </button>
+
+                    <button
+                        class="reject-delivery"
+
+                        data-reject-delivery="${order.id}"
+                    >
+                        Reject — 🪙 ${order.cost}
+                    </button>
+                </div>
+            </div>
+        `;
     }
 
     showMessage(message, success) {
-        const element = this.panel.querySelector(
-            '#product-message'
-        );
+        const element =
+            this.panel.querySelector(
+                '#product-message'
+            );
 
         element.textContent = message;
 

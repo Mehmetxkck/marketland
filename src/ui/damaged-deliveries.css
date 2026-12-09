@@ -1,0 +1,164 @@
+.supplier-risk {
+    color: #b77b25;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    margin-top: 6px;
+}
+
+.delivery-statistics-grid {
+    display: grid;
+
+    grid-template-columns: repeat(5, 1fr);
+
+    gap: 8px;
+
+    margin: 12px 0;
+}
+
+.delivery-statistics-grid>div {
+    padding: 10px 5px;
+
+    background: #fffdf4;
+
+    border: 2px solid #d7bf8d;
+    border-radius: 9px;
+
+    text-align: center;
+
+    color: #704923;
+}
+
+.delivery-statistics-grid span {
+    display: block;
+
+    font-size: 11px;
+
+    margin-bottom: 5px;
+}
+
+.delivery-statistics-grid strong {
+    font-size: 16px;
+
+    color: #528f39;
+}
+
+.delivery-statistics-grid .damaged-stat {
+    color: #c04c40;
+}
+
+.delivery-card.delivery-damaged {
+    background: #fff1dd;
+
+    border: 2px solid #d88943;
+
+    box-shadow: 0 3px 0 #e5bb87;
+}
+
+.delivery-damaged .delivery-info strong {
+    color: #c04c40;
+}
+
+.delivery-damaged .delivery-fill {
+    background: linear-gradient(#ffd879,
+            #df9235);
+}
+
+.damaged-delivery-details {
+    padding: 14px;
+
+    margin-top: 12px;
+
+    background: #fffdf4;
+
+    border: 2px solid #e0b27c;
+    border-radius: 10px;
+}
+
+.damaged-delivery-title {
+    color: #b65d32;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    margin-bottom: 12px;
+}
+
+.damage-detail-row {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 8px 0;
+
+    border-bottom: 1px solid #e8d6b6;
+
+    color: #704923;
+
+    font-size: 13px;
+}
+
+.usable-quantity {
+    color: #528f39;
+}
+
+.damaged-quantity {
+    color: #c04c40;
+}
+
+.damaged-delivery-actions {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+
+    margin-top: 14px;
+}
+
+.damaged-delivery-actions button {
+    width: 100%;
+
+    min-width: 0;
+    height: auto;
+
+    min-height: 42px;
+
+    padding: 8px;
+
+    font-size: 12px;
+
+    line-height: 1.4;
+}
+
+.collect-usable {
+    background: linear-gradient(#8bd653,
+            #55a83c);
+
+    border-color: #44862e;
+
+    box-shadow: 0 3px 0 #44862e;
+}
+
+.reject-delivery {
+    background: linear-gradient(#ff8b7a,
+            #d65353);
+
+    border-color: #aa3d36;
+
+    box-shadow: 0 3px 0 #aa3d36;
+}
+
+@media (max-width: 600px) {
+    .delivery-statistics-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .damaged-delivery-actions {
+        grid-template-columns: 1fr;
+    }
+}
