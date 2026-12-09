@@ -1,4 +1,5 @@
 import { DecorationData } from '../data/DecorationData.js';
+import { AttractionData } from '../data/AttractionData.js';
 
 export default class LuxurySystem {
     constructor(scene) {
@@ -21,15 +22,12 @@ export default class LuxurySystem {
     calculatePoints() {
         return this.placement.items.reduce(
             (total, item) => {
-                const decoration =
-                    DecorationData[item.type];
-
-                if (!decoration) {
-                    return total;
-                }
+                const data =
+                    DecorationData[item.type] ??
+                    AttractionData[item.type];
 
                 return total +
-                    decoration.luxuryPoints;
+                    (data?.luxuryPoints ?? 0);
             },
             0
         );
@@ -76,6 +74,7 @@ export default class LuxurySystem {
         const element = document.createElement('div');
 
         element.id = 'luxury-points';
+
         element.className = 'stat luxury-stat';
 
         element.textContent = '💎 0';
