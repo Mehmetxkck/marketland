@@ -8,6 +8,10 @@ import QuestSystem from './systems/QuestSystem.js';
 import FriendSystem from './systems/FriendSystem.js';
 import ExperienceSystem from './systems/ExperienceSystem.js';
 
+import CashierPersistence from './systems/CashierPersistence.js';
+import DeliveryPersistence from './systems/DeliveryPersistence.js';
+import BuildIntegration from './systems/BuildIntegration.js';
+
 import SaveSystem, {
   setupExpandedFurniture
 } from './systems/SaveSystem.js';
@@ -145,6 +149,15 @@ class ExtendedMarketScene extends MarketScene {
 
     this.saveSystem =
       new SaveSystem(this);
+
+    this.cashierPersistence =
+      new CashierPersistence(this);
+
+    this.deliveryPersistence =
+      new DeliveryPersistence(this);
+
+    this.buildIntegration =
+      new BuildIntegration(this);
 
     this.friendSystem =
       new FriendSystem(this);
