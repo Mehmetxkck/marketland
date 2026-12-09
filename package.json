@@ -1,12 +1,14 @@
 {
   "name": "marketland",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "Isometric supermarket management simulation",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "vite --host 0.0.0.0"
   },
   "devDependencies": {
     "vite": "^8.4.0"

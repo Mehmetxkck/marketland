@@ -13,9 +13,62 @@ export function toGrid(x, y) {
             x / GameConfig.tileWidth +
             y / GameConfig.tileHeight
         ),
+
         y: Math.floor(
             y / GameConfig.tileHeight -
             x / GameConfig.tileWidth
         )
     };
+}
+
+export function getTileCenter(x, y) {
+    return toIso(x + 0.5, y + 0.5);
+}
+
+export function isInsideMap(x, y) {
+    return (
+        Number.isInteger(x) &&
+        Number.isInteger(y) &&
+        x >= 0 &&
+        y >= 0 &&
+        x < GameConfig.mapWidth &&
+        y < GameConfig.mapHeight
+    );
+}
+
+export function getEntrance() {
+    return {
+        x: 6,
+        y: GameConfig.mapHeight - 1
+    };
+}
+
+export function getTileDepth(x, y) {
+    return (x + y + 1) * 100;
+}
+
+export function getTilePoints(x, y) {
+    const position = toIso(x, y);
+
+    const halfWidth = GameConfig.tileWidth / 2;
+    const halfHeight = GameConfig.tileHeight / 2;
+
+    return [
+        {
+            x: position.x,
+            y: position.y
+        },
+        {
+            x: position.x + halfWidth,
+            y: position.y + halfHeight
+        },
+        {
+            x: position.x,
+            y: position.y + GameConfig.tileHeight
+        },
+        {
+            x: position.x - halfWidth,
+            y: position.y + halfHeight
+        }
+    ];
 }

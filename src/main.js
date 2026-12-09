@@ -20,21 +20,32 @@ import {
   ProductData
 } from './data/ProductData.js';
 
-import './style.css';
-
 import VisualUpgrade, {
   installVisualUpgrade
 } from './visuals/VisualUpgrade.js';
 
+import {
+  installSpriteIntegration
+} from './visuals/SpriteIntegration.js';
+
+import './style.css';
+
 registerExpandedCatalog();
+
 setupExpandedFurniture();
+
 installVisualUpgrade();
+
+installSpriteIntegration();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
 
     <div id="top-bar">
-        <div class="game-logo">MARKETLAND</div>
+
+        <div class="game-logo">
+            MARKETLAND
+        </div>
 
         <div class="stat" id="level">
             ⭐ Level 1
@@ -57,6 +68,7 @@ document.querySelector('#app').innerHTML = `
         </div>
 
         <div class="xp-container">
+
             <div class="xp-label">
                 XP 0 / 100
             </div>
@@ -64,10 +76,13 @@ document.querySelector('#app').innerHTML = `
             <div class="xp-track">
                 <div class="xp-fill"></div>
             </div>
+
         </div>
+
     </div>
 
     <div id="bottom-bar">
+
         <button id="shop-button">
             🛒 Shop
         </button>
@@ -91,6 +106,7 @@ document.querySelector('#app').innerHTML = `
         <button id="friends-button">
             👥 Friends
         </button>
+
     </div>
 `;
 
@@ -98,10 +114,26 @@ class ExtendedMarketScene extends MarketScene {
   create() {
     super.create();
 
+    this.initializeCatalog();
+
+    this.initializeSystems();
+
+    this.initializeMenuIntegration();
+
+    this.initializeResetProtection();
+
+    this.inventory.notify();
+
+    this.productUI.refresh();
+  }
+
+  initializeCatalog() {
     for (const type of Object.keys(ProductData)) {
       this.inventory.stock[type] ??= 0;
     }
+  }
 
+  initializeSystems() {
     this.ecommerceSystem =
       new ECommerceSystem(this);
 
@@ -122,12 +154,21 @@ class ExtendedMarketScene extends MarketScene {
 
     this.experienceSystem =
       new ExperienceSystem(this);
+  }
 
+  closeExtendedPanels() {
+    this.ecommerceSystem?.ui?.close?.();
+
+    this.advertisingSystem?.close?.();
+
+    this.questSystem?.close?.();
+
+    this.friendSystem?.close?.();
+  }
+
+  initializeMenuIntegration() {
     const closePanels = () => {
-      this.ecommerceSystem.ui.close();
-      this.advertisingSystem.close();
-      this.questSystem.close();
-      this.friendSystem.close();
+      this.closeExtendedPanels();
     };
 
     const originalSelect =
@@ -159,7 +200,9 @@ class ExtendedMarketScene extends MarketScene {
           closePanels
         );
     }
+  }
 
+  initializeResetProtection() {
     const originalReset =
       this.saveSystem.resetGame.bind(
         this.saveSystem
@@ -168,7 +211,12 @@ class ExtendedMarketScene extends MarketScene {
     this.saveSystem.resetGame = () => {
       const result = originalReset();
 
-      if (result) {
+      if (
+        localStorage.getItem(
+          'marketland-save-v1'
+        ) === null &&
+        this.saveSystem.loading
+      ) {
         localStorage.removeItem(
           'marketland-friends-v1'
         );
@@ -176,9 +224,6 @@ class ExtendedMarketScene extends MarketScene {
 
       return result;
     };
-
-    this.inventory.notify();
-    this.productUI.refresh();
   }
 }
 
@@ -192,7 +237,9 @@ const config = {
 
   backgroundColor: '#91bb79',
 
-  scene: [ExtendedMarketScene],
+  scene: [
+    ExtendedMarketScene
+  ],
 
   scale: {
     mode: Phaser.Scale.RESIZE,
@@ -205,7 +252,14 @@ const config = {
     antialias: true,
     pixelArt: false,
     roundPixels: false
-  }
+  },
+
+  fps: {
+    target: 60,
+    forceSetTimeOut: false
+  },
+
+  disableContextMenu: true
 };
 
 const game = new Phaser.Game(config);

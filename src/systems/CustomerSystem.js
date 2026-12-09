@@ -468,7 +468,7 @@ export default class CustomerSystem {
                 item => item !== customer
             );
 
-        this.scene.satisfactionSystem?.record(customer);
+        this.scene.satisfactionSystem?.recordCustomer(customer);
         customer.destroy();
 
         this.updateUI();

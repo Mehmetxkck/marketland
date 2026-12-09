@@ -16,7 +16,8 @@ export default class DeliverySystem {
         this.orders = [];
         this.nextId = 1;
 
-        this.maxOrders = DeliveryConfig.maxOrders;
+        this.maxOrders =
+            DeliveryConfig.maxOrders;
 
         this.listeners = new Set();
 
@@ -30,11 +31,34 @@ export default class DeliverySystem {
             refundedCoins: 0
         };
 
-        this.scene.time.addEvent({
-            delay: 1000,
+        this.timer = this.scene.time.addEvent({
+            delay: DeliveryConfig.updateInterval,
+
             loop: true,
+
             callback: () => this.update()
         });
+    }
+
+    success(message, extra = {}) {
+        return {
+            success: true,
+            message,
+            ...extra
+        };
+    }
+
+    failure(message) {
+        return {
+            success: false,
+            message
+        };
+    }
+
+    findOrder(id) {
+        return this.orders.find(
+            item => item.id === Number(id)
+        ) ?? null;
     }
 
     getDamageChance(supplierId) {
@@ -43,47 +67,103 @@ export default class DeliverySystem {
             DeliveryConfig.damage.defaultChance;
     }
 
-    placeOrder(type, supplierId) {
+    getAvailableSlots() {
+        return Math.max(
+            0,
+            this.maxOrders - this.orders.length
+        );
+    }
+
+    getActiveOrders() {
+        return this.orders.filter(
+            order =>
+                order.status === 'delivering'
+        );
+    }
+
+    getReadyOrders() {
+        return this.orders.filter(
+            order =>
+                order.status === 'ready' ||
+                order.status === 'damaged'
+        );
+    }
+
+    canPlaceOrder(type, supplierId) {
         const offer = getSupplierOffer(
             type,
             supplierId
         );
 
         if (!offer) {
-            return {
-                success: false,
-                message: 'Invalid supplier.'
-            };
+            return this.failure(
+                'Invalid supplier.'
+            );
         }
 
-        if (this.orders.length >= this.maxOrders) {
-            return {
-                success: false,
-                message: 'All delivery slots are occupied.'
-            };
+        if (this.getAvailableSlots() === 0) {
+            return this.failure(
+                'All delivery slots are occupied.'
+            );
         }
 
-        if (!this.economy.canAfford(offer.cost)) {
-            return {
-                success: false,
-                message: 'Not enough coins.'
-            };
+        if (
+            !this.economy.canAfford(offer.cost)
+        ) {
+            return this.failure(
+                'Not enough coins.'
+            );
         }
 
-        if (!this.inventory.reserve(offer.quantity)) {
-            return {
-                success: false,
-                message: 'Not enough stockroom space.'
-            };
+        if (
+            offer.quantity >
+            this.inventory.getAvailableSpace()
+        ) {
+            return this.failure(
+                'Not enough stockroom space.'
+            );
         }
 
-        if (!this.economy.spend(offer.cost)) {
-            this.inventory.release(offer.quantity);
+        return this.success(
+            'Order available.',
+            { offer }
+        );
+    }
 
-            return {
-                success: false,
-                message: 'Payment failed.'
-            };
+    placeOrder(type, supplierId) {
+        const validation = this.canPlaceOrder(
+            type,
+            supplierId
+        );
+
+        if (!validation.success) {
+            return validation;
+        }
+
+        const offer = validation.offer;
+
+        if (
+            !this.inventory.reserve(
+                offer.quantity
+            )
+        ) {
+            return this.failure(
+                'Not enough stockroom space.'
+            );
+        }
+
+        if (
+            !this.economy.spend(
+                offer.cost
+            )
+        ) {
+            this.inventory.release(
+                offer.quantity
+            );
+
+            return this.failure(
+                'Payment failed.'
+            );
         }
 
         const order = {
@@ -115,10 +195,10 @@ export default class DeliverySystem {
 
         this.notify();
 
-        return {
-            success: true,
-            message: 'Order placed successfully!'
-        };
+        return this.success(
+            'Order placed successfully!',
+            { order }
+        );
     }
 
     calculateDamage(order) {
@@ -135,9 +215,10 @@ export default class DeliverySystem {
             return 0;
         }
 
-        const chance = this.getDamageChance(
-            order.supplierId
-        );
+        const chance =
+            this.getDamageChance(
+                order.supplierId
+            );
 
         if (Math.random() >= chance) {
             return 0;
@@ -153,22 +234,32 @@ export default class DeliverySystem {
 
         return Math.min(
             order.quantity,
+
             Math.max(
                 1,
-                Math.floor(order.quantity * ratio)
+                Math.floor(
+                    order.quantity * ratio
+                )
             )
         );
     }
 
     completeDelivery(order) {
-        if (order.status !== 'delivering') {
-            return;
+        if (
+            !order ||
+            !this.orders.includes(order) ||
+            order.status !== 'delivering'
+        ) {
+            return false;
         }
+
+        order.remaining = 0;
 
         const damagedQuantity =
             this.calculateDamage(order);
 
-        order.damagedQuantity = damagedQuantity;
+        order.damagedQuantity =
+            damagedQuantity;
 
         order.usableQuantity =
             order.quantity - damagedQuantity;
@@ -178,6 +269,7 @@ export default class DeliverySystem {
 
             order.refundAmount = Math.min(
                 order.cost,
+
                 Math.floor(
                     order.cost *
                     damagedQuantity /
@@ -192,23 +284,36 @@ export default class DeliverySystem {
                 damagedQuantity;
 
             this.showNotification(
-                `⚠️ Damaged delivery! ${damagedQuantity} products damaged.`
+                `⚠️ Damaged delivery! ` +
+                `${damagedQuantity} products damaged.`
             );
 
         } else {
             order.status = 'ready';
 
+            order.refundAmount = 0;
+
+            const productName =
+                ProductData[order.type]?.name ??
+                order.type;
+
             this.showNotification(
-                `🚚 ${ProductData[order.type].name} delivery is ready!`
+                `🚚 ${productName} delivery is ready!`
             );
         }
+
+        this.notify();
+
+        return true;
     }
 
     update() {
         let changed = false;
 
         for (const order of this.orders) {
-            if (order.status !== 'delivering') {
+            if (
+                order.status !== 'delivering'
+            ) {
                 continue;
             }
 
@@ -229,72 +334,114 @@ export default class DeliverySystem {
         }
     }
 
-    collectOrder(id) {
-        const order = this.orders.find(
-            item => item.id === id
-        );
+    awardDeliveryXP(quantity) {
+        if (quantity <= 0) return;
 
-        if (!order || order.status !== 'ready') {
-            return {
-                success: false,
-                message: 'Delivery is not ready.'
-            };
+        const rewards =
+            DeliveryConfig.rewards;
+
+        this.economy.addXP(
+            Math.max(
+                rewards.minimumXP,
+
+                Math.floor(
+                    quantity /
+                    rewards.productsPerXP
+                )
+            )
+        );
+    }
+
+    removeOrder(order) {
+        const index =
+            this.orders.indexOf(order);
+
+        if (index !== -1) {
+            this.orders.splice(index, 1);
+        }
+    }
+
+    collectOrder(id) {
+        const order = this.findOrder(id);
+
+        if (
+            !order ||
+            order.status !== 'ready'
+        ) {
+            return this.failure(
+                'Delivery is not ready.'
+            );
         }
 
-        const received = this.inventory.receive(
-            order.type,
-            order.quantity
-        );
+        const received =
+            this.inventory.receive(
+                order.type,
+                order.quantity
+            );
 
         if (!received) {
-            return {
-                success: false,
-                message: 'Unable to collect delivery.'
-            };
+            return this.failure(
+                'Unable to collect delivery.'
+            );
         }
 
-        this.orders = this.orders.filter(
-            item => item.id !== id
-        );
+        this.removeOrder(order);
 
         this.statistics.completedOrders++;
 
         this.statistics.receivedProducts +=
             order.quantity;
 
-        this.economy.addXP(
-            Math.max(
-                1,
-                Math.floor(order.quantity / 10)
-            )
+        this.awardDeliveryXP(
+            order.quantity
         );
 
+        const productName =
+            ProductData[order.type]?.name ??
+            order.type;
+
         this.showNotification(
-            `📦 ${order.quantity} ${ProductData[order.type].name} collected!`
+            `📦 ${order.quantity} ` +
+            `${productName} collected!`
         );
 
         this.notify();
 
-        return {
-            success: true,
-            message: 'Products added to stockroom.'
-        };
+        return this.success(
+            'Products added to stockroom.'
+        );
     }
 
     collectDamagedOrder(id) {
-        const order = this.orders.find(
-            item => item.id === id
-        );
+        const order = this.findOrder(id);
 
-        if (!order || order.status !== 'damaged') {
-            return {
-                success: false,
-                message: 'Damaged delivery not found.'
-            };
+        if (
+            !order ||
+            order.status !== 'damaged'
+        ) {
+            return this.failure(
+                'Damaged delivery not found.'
+            );
         }
 
-        const usable = order.usableQuantity;
-        const damaged = order.damagedQuantity;
+        const usable =
+            order.usableQuantity;
+
+        const damaged =
+            order.damagedQuantity;
+
+        if (
+            !Number.isSafeInteger(usable) ||
+            !Number.isSafeInteger(damaged) ||
+            usable < 0 ||
+            damaged < 0 ||
+            usable + damaged !== order.quantity ||
+            order.quantity > this.inventory.reserved
+        ) {
+            return this.failure(
+                'Invalid delivery data.'
+            );
+        }
 
         if (usable > 0) {
             const received =
@@ -304,18 +451,17 @@ export default class DeliverySystem {
                 );
 
             if (!received) {
-                return {
-                    success: false,
-                    message: 'Unable to collect usable products.'
-                };
+                return this.failure(
+                    'Unable to collect usable products.'
+                );
             }
         }
 
-        this.inventory.release(damaged);
+        if (damaged > 0) {
+            this.inventory.release(damaged);
+        }
 
-        this.orders = this.orders.filter(
-            item => item.id !== id
-        );
+        this.removeOrder(order);
 
         if (order.refundAmount > 0) {
             this.economy.earn(
@@ -326,52 +472,53 @@ export default class DeliverySystem {
                 order.refundAmount;
         }
 
-        if (usable > 0) {
-            this.economy.addXP(
-                Math.max(
-                    1,
-                    Math.floor(usable / 10)
-                )
-            );
-        }
+        this.awardDeliveryXP(usable);
 
         this.statistics.completedOrders++;
 
-        this.statistics.receivedProducts += usable;
+        this.statistics.receivedProducts +=
+            usable;
 
         this.showNotification(
-            `📦 ${usable} products collected. Refund: ${order.refundAmount} coins.`
+            `📦 ${usable} products collected. ` +
+            `Refund: ${order.refundAmount} coins.`
         );
 
         this.notify();
 
-        return {
-            success: true,
-
-            message:
-                `${usable} usable products collected. ` +
-                `${damaged} damaged products discarded. ` +
-                `${order.refundAmount} coins refunded.`
-        };
+        return this.success(
+            `${usable} usable products collected. ` +
+            `${damaged} damaged products discarded. ` +
+            `${order.refundAmount} coins refunded.`
+        );
     }
 
     rejectOrder(id) {
-        const order = this.orders.find(
-            item => item.id === id
-        );
+        const order = this.findOrder(id);
 
-        if (!order || order.status !== 'damaged') {
-            return {
-                success: false,
-                message: 'Damaged delivery not found.'
-            };
+        if (
+            !order ||
+            order.status !== 'damaged'
+        ) {
+            return this.failure(
+                'Damaged delivery not found.'
+            );
         }
 
-        this.orders = this.orders.filter(
-            item => item.id !== id
-        );
+        if (
+            order.quantity >
+            this.inventory.reserved
+        ) {
+            return this.failure(
+                'Invalid stockroom reservation.'
+            );
+        }
 
-        this.inventory.release(order.quantity);
+        this.removeOrder(order);
+
+        this.inventory.release(
+            order.quantity
+        );
 
         this.economy.earn(order.cost);
 
@@ -381,15 +528,38 @@ export default class DeliverySystem {
             order.cost;
 
         this.showNotification(
-            `↩️ Delivery rejected. ${order.cost} coins refunded.`
+            `↩️ Delivery rejected. ` +
+            `${order.cost} coins refunded.`
         );
 
         this.notify();
 
-        return {
-            success: true,
-            message: 'Delivery rejected. Full refund received.'
-        };
+        return this.success(
+            'Delivery rejected. Full refund received.'
+        );
+    }
+
+    getProgress(order) {
+        if (
+            !order ||
+            order.duration <= 0
+        ) {
+            return 0;
+        }
+
+        return Math.min(
+            100,
+
+            Math.max(
+                0,
+
+                (
+                    1 -
+                    order.remaining /
+                    order.duration
+                ) * 100
+            )
+        );
     }
 
     getStatistics() {
@@ -405,9 +575,12 @@ export default class DeliverySystem {
         notification.className =
             'delivery-notification';
 
-        notification.textContent = message;
+        notification.textContent =
+            message;
 
-        document.body.appendChild(notification);
+        document.body.appendChild(
+            notification
+        );
 
         setTimeout(() => {
             notification.remove();
@@ -415,6 +588,12 @@ export default class DeliverySystem {
     }
 
     subscribe(callback) {
+        if (
+            typeof callback !== 'function'
+        ) {
+            return () => { };
+        }
+
         this.listeners.add(callback);
 
         return () => {
@@ -424,7 +603,20 @@ export default class DeliverySystem {
 
     notify() {
         for (const callback of this.listeners) {
-            callback();
+            try {
+                callback();
+            } catch (error) {
+                console.error(
+                    'Delivery listener failed:',
+                    error
+                );
+            }
         }
+    }
+
+    destroy() {
+        this.timer?.remove();
+
+        this.listeners.clear();
     }
 }

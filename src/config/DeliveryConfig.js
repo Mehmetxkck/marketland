@@ -1,6 +1,8 @@
 export const DeliveryConfig = {
     maxOrders: 4,
 
+    updateInterval: 1000,
+
     damage: {
         enabled: true,
 
@@ -18,5 +20,10 @@ export const DeliveryConfig = {
         maxDamageRatio: 0.40,
 
         refundRatio: 1.0
+    },
+
+    rewards: {
+        productsPerXP: 10,
+        minimumXP: 1
     }
 };

@@ -60,6 +60,18 @@ export default class CheckoutSystem {
                 this.queues.delete(checkout);
             }
         }
+
+        for (const queue of this.queues.values()) {
+            for (
+                let index = queue.length - 1;
+                index >= 0;
+                index--
+            ) {
+                if (!queue[index].active) {
+                    queue.splice(index, 1);
+                }
+            }
+        }
     }
 
     getCashiers() {
@@ -103,7 +115,7 @@ export default class CheckoutSystem {
                 this.customers
             );
 
-        this.customers.spawnCustomer = () => {
+        this.customers.spawnCustomer = (...args) => {
             if (!this.marketOpen) return;
 
             const capacity = this.getCapacity();
@@ -117,7 +129,7 @@ export default class CheckoutSystem {
                 return;
             }
 
-            originalSpawn();
+            return originalSpawn(...args);
         };
 
         this.customers.goToCheckout = customer =>
@@ -125,6 +137,8 @@ export default class CheckoutSystem {
     }
 
     async findCheckout(customer) {
+        if (!customer.active) return null;
+
         let best = null;
 
         for (const checkout of this.getCheckouts()) {
@@ -147,6 +161,7 @@ export default class CheckoutSystem {
                         checkout
                     );
 
+            if (!customer.active) return null;
             if (!path) continue;
 
             const score =
@@ -164,23 +179,46 @@ export default class CheckoutSystem {
         return best;
     }
 
+    complain(customer, type) {
+        if (!customer.active) return;
+
+        this.scene.satisfactionSystem
+            ?.complain(customer, type);
+    }
+
+    async hasReachableCheckout(customer) {
+        for (const checkout of this.getCheckouts()) {
+            const path =
+                await this.customers.pathfinding
+                    .findPathToItem(
+                        {
+                            x: customer.gridX,
+                            y: customer.gridY
+                        },
+                        checkout
+                    );
+
+            if (path) return true;
+        }
+
+        return false;
+    }
+
     async processCustomer(customer) {
-        customer.setState(
-            'checkout',
-            '💳'
-        );
+        if (!customer.active) return false;
+
+        customer.setState('checkout', '💳');
 
         this.syncCashiers();
 
         const started = this.scene.time.now;
+
         const deadline =
-            this.scene.time.now +
-            this.maxWaitingTime;
+            started + this.maxWaitingTime;
 
         let target = null;
         let queue = null;
 
-        // Find an available checkout.
         while (
             customer.active &&
             this.scene.time.now < deadline
@@ -188,6 +226,10 @@ export default class CheckoutSystem {
             target = await this.findCheckout(
                 customer
             );
+
+            if (!customer.active) {
+                return false;
+            }
 
             if (target) {
                 queue = this.queues.get(
@@ -207,56 +249,73 @@ export default class CheckoutSystem {
             target = null;
             queue = null;
 
-            customer.setState(
-                'waiting',
-                '⏳'
-            );
+            customer.setState('waiting', '⏳');
 
             await customer.wait(500);
         }
 
         if (!target || !queue) {
-            let reachable = false;
-            for (const checkout of this.getCheckouts()) {
-                if (await this.customers.pathfinding.findPathToItem({ x: customer.gridX, y: customer.gridY }, checkout)) { reachable = true; break; }
-            }
-            this.scene.satisfactionSystem?.complain(customer, reachable ? 'queue' : 'checkoutPath');
+            const reachable =
+                await this.hasReachableCheckout(
+                    customer
+                );
+
+            this.complain(
+                customer,
+                reachable
+                    ? 'queue'
+                    : 'checkoutPath'
+            );
+
             return false;
         }
 
         const checkout = target.checkout;
 
         let cashier = null;
+        let ownsCashier = false;
 
         try {
-            customer.setState(
-                'waiting',
-                '⏳'
-            );
+            customer.setState('waiting', '⏳');
 
-            // Wait until this customer's turn.
-            while (
-                queue[0] !== customer &&
-                customer.active
-            ) {
+            while (customer.active) {
                 if (
                     this.scene.time.now >= deadline ||
                     !this.cashiers.has(checkout)
                 ) {
-                    this.scene.satisfactionSystem?.complain(customer, 'queue');
+                    this.complain(
+                        customer,
+                        'queue'
+                    );
+
                     return false;
+                }
+
+                cashier =
+                    this.cashiers.get(checkout);
+
+                if (
+                    queue[0] === customer &&
+                    cashier.active &&
+                    !cashier.busy
+                ) {
+                    cashier.setBusy(true);
+
+                    ownsCashier = true;
+
+                    break;
                 }
 
                 await customer.wait(250);
             }
 
-            if (!customer.active) {
+            if (
+                !customer.active ||
+                !cashier ||
+                !ownsCashier
+            ) {
                 return false;
             }
-
-            cashier = this.cashiers.get(checkout);
-
-            if (!cashier) return false;
 
             const path =
                 await this.customers.pathfinding
@@ -268,28 +327,43 @@ export default class CheckoutSystem {
                         checkout
                     );
 
-            if (!path) { this.scene.satisfactionSystem?.complain(customer, 'checkoutPath'); return false; }
+            if (!path) {
+                this.complain(
+                    customer,
+                    'checkoutPath'
+                );
+
+                return false;
+            }
 
             const moved =
                 await customer.moveAlong(path);
 
-            if (!moved || !customer.active) {
+            if (
+                !moved ||
+                !customer.active ||
+                !cashier.active
+            ) {
                 return false;
             }
 
-            if (this.scene.time.now - started >= 8000) this.scene.satisfactionSystem?.complain(customer, 'queue');
-            customer.setState(
-                'paying',
-                '💵'
-            );
+            if (
+                this.scene.time.now - started >= 8000
+            ) {
+                this.complain(customer, 'queue');
+            }
 
-            cashier.setBusy(true);
+            customer.setState('paying', '💵');
 
             await customer.wait(
                 this.paymentTime
             );
 
-            if (!customer.active) {
+            if (
+                !customer.active ||
+                !cashier.active ||
+                !this.cashiers.has(checkout)
+            ) {
                 return false;
             }
 
@@ -305,9 +379,12 @@ export default class CheckoutSystem {
             return true;
 
         } finally {
-            cashier?.setBusy(false);
+            if (ownsCashier) {
+                cashier?.setBusy(false);
+            }
 
-            const index = queue.indexOf(customer);
+            const index =
+                queue.indexOf(customer);
 
             if (index !== -1) {
                 queue.splice(index, 1);
@@ -320,7 +397,10 @@ export default class CheckoutSystem {
     update() {
         this.syncCashiers();
 
-        for (const cashier of this.cashiers.values()) {
+        for (
+            const cashier
+            of this.cashiers.values()
+        ) {
             cashier.draw();
         }
 

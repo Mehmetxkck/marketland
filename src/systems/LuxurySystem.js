@@ -7,12 +7,14 @@ export default class LuxurySystem {
         this.placement = scene.placement;
 
         this.points = 0;
+        this.decorationCount = 0;
+
         this.listeners = new Set();
 
         this.createUI();
         this.update();
 
-        this.scene.time.addEvent({
+        this.timer = this.scene.time.addEvent({
             delay: 250,
             loop: true,
             callback: () => this.update()
@@ -34,13 +36,18 @@ export default class LuxurySystem {
     }
 
     getPoints() {
-        return this.points;
+        return this.calculatePoints();
+    }
+
+    getLuxuryPoints() {
+        return this.getPoints();
     }
 
     getDecorationCount() {
         return this.placement.items.filter(
-            item => Boolean(
-                DecorationData[item.type]
+            item => Object.hasOwn(
+                DecorationData,
+                item.type
             )
         ).length;
     }
@@ -48,46 +55,68 @@ export default class LuxurySystem {
     update() {
         const newPoints = this.calculatePoints();
 
-        if (newPoints === this.points) {
-            return;
-        }
+        const newCount =
+            this.getDecorationCount();
 
         const previousPoints = this.points;
 
+        const previousCount =
+            this.decorationCount;
+
         this.points = newPoints;
+
+        this.decorationCount = newCount;
 
         this.updateUI();
 
-        this.notify({
-            previousPoints,
-            points: this.points,
-            difference:
-                this.points - previousPoints
-        });
+        if (
+            previousPoints !== newPoints ||
+            previousCount !== newCount
+        ) {
+            this.notify({
+                previousPoints,
+
+                points: this.points,
+
+                difference:
+                    this.points - previousPoints,
+
+                decorationCount:
+                    this.decorationCount
+            });
+        }
+    }
+
+    refresh() {
+        this.update();
     }
 
     createUI() {
-        if (document.querySelector('#luxury-points')) {
+        if (
+            document.querySelector('#luxury-points')
+        ) {
             return;
         }
 
-        const element = document.createElement('div');
+        const element =
+            document.createElement('div');
 
         element.id = 'luxury-points';
 
-        element.className = 'stat luxury-stat';
+        element.className =
+            'stat luxury-stat';
 
         element.textContent = '💎 0';
 
         element.title = 'Luxury Points';
 
-        const topBar = document.querySelector(
-            '#top-bar'
-        );
+        const topBar =
+            document.querySelector('#top-bar');
 
-        const xpContainer = topBar.querySelector(
-            '.xp-container'
-        );
+        if (!topBar) return;
+
+        const xpContainer =
+            topBar.querySelector('.xp-container');
 
         topBar.insertBefore(
             element,
@@ -96,17 +125,24 @@ export default class LuxurySystem {
     }
 
     updateUI() {
-        const element = document.querySelector(
-            '#luxury-points'
-        );
+        const element =
+            document.querySelector('#luxury-points');
 
         if (!element) return;
 
-        element.textContent =
-            `💎 ${this.points.toLocaleString()}`;
+        const text =
+            `💎 ${this.getPoints().toLocaleString()}`;
+
+        if (element.textContent !== text) {
+            element.textContent = text;
+        }
     }
 
     subscribe(callback) {
+        if (typeof callback !== 'function') {
+            return () => { };
+        }
+
         this.listeners.add(callback);
 
         return () => {
@@ -116,7 +152,24 @@ export default class LuxurySystem {
 
     notify(event) {
         for (const callback of this.listeners) {
-            callback(event);
+            try {
+                callback(event);
+            } catch (error) {
+                console.error(
+                    'Luxury listener failed:',
+                    error
+                );
+            }
         }
+    }
+
+    destroy() {
+        this.timer?.remove();
+
+        this.listeners.clear();
+
+        document.querySelector(
+            '#luxury-points'
+        )?.remove();
     }
 }

@@ -1,0 +1,72 @@
+.market-product-icon {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    padding: 4px;
+
+    background: linear-gradient(145deg,
+            #fffdf4,
+            #f1dfb8);
+
+    border: 2px solid #d4b579;
+
+    border-radius: 10px;
+
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 3px #00000018;
+}
+
+.market-product-icon img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+.market-product-icon.empty {
+    opacity: 0.5;
+
+    filter: grayscale(0.8);
+}
+
+.market-product-stock {
+    position: relative;
+
+    width: 100%;
+    height: 9px;
+
+    overflow: hidden;
+
+    background: #d9c9ac;
+
+    border: 1px solid #b79c6c;
+    border-radius: 6px;
+}
+
+.market-product-stock-fill {
+    height: 100%;
+
+    background: linear-gradient(#a5d66b,
+            #65a443);
+
+    border-radius: inherit;
+
+    transition: width 150ms ease;
+}
+
+.market-product-stock.low .market-product-stock-fill {
+    background: linear-gradient(#f7d76b,
+            #d9a22d);
+}
+
+.market-product-stock.empty .market-product-stock-fill {
+    background: #d45a45;
+}

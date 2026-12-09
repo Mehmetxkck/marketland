@@ -11,8 +11,18 @@ export default class EconomySystem {
         this.updateUI();
     }
 
+    isValidAmount(amount) {
+        return (
+            Number.isSafeInteger(amount) &&
+            amount >= 0
+        );
+    }
+
     canAfford(amount) {
-        return this.money >= amount;
+        return (
+            this.isValidAmount(amount) &&
+            this.money >= amount
+        );
     }
 
     spend(amount) {
@@ -21,21 +31,91 @@ export default class EconomySystem {
         }
 
         this.money -= amount;
+
         this.updateUI();
 
         return true;
     }
 
     earn(amount) {
+        if (!this.isValidAmount(amount)) {
+            return false;
+        }
+
+        if (
+            !Number.isSafeInteger(
+                this.money + amount
+            )
+        ) {
+            return false;
+        }
+
         this.money += amount;
+
         this.updateUI();
+
+        return true;
+    }
+
+    canAffordCash(amount) {
+        return (
+            this.isValidAmount(amount) &&
+            this.cash >= amount
+        );
+    }
+
+    spendCash(amount) {
+        if (!this.canAffordCash(amount)) {
+            return false;
+        }
+
+        this.cash -= amount;
+
+        this.updateUI();
+
+        return true;
+    }
+
+    earnCash(amount) {
+        if (!this.isValidAmount(amount)) {
+            return false;
+        }
+
+        if (
+            !Number.isSafeInteger(
+                this.cash + amount
+            )
+        ) {
+            return false;
+        }
+
+        this.cash += amount;
+
+        this.updateUI();
+
+        return true;
     }
 
     addXP(amount) {
+        if (!this.isValidAmount(amount)) {
+            return false;
+        }
+
+        if (
+            !Number.isSafeInteger(
+                this.xp + amount
+            ) ||
+            !Number.isFinite(this.requiredXP) ||
+            this.requiredXP <= 0
+        ) {
+            return false;
+        }
+
         this.xp += amount;
 
         while (this.xp >= this.requiredXP) {
             this.xp -= this.requiredXP;
+
             this.level++;
 
             this.requiredXP = Math.floor(
@@ -46,14 +126,35 @@ export default class EconomySystem {
         }
 
         this.updateUI();
+
+        return true;
+    }
+
+    getXPProgress() {
+        return Math.min(
+            100,
+            Math.max(
+                0,
+                this.xp / this.requiredXP * 100
+            )
+        );
     }
 
     updateUI() {
-        const money = document.querySelector('#money');
-        const cash = document.querySelector('#cash');
-        const level = document.querySelector('#level');
-        const xpLabel = document.querySelector('.xp-label');
-        const xpFill = document.querySelector('.xp-fill');
+        const money =
+            document.querySelector('#money');
+
+        const cash =
+            document.querySelector('#cash');
+
+        const level =
+            document.querySelector('#level');
+
+        const xpLabel =
+            document.querySelector('.xp-label');
+
+        const xpFill =
+            document.querySelector('.xp-fill');
 
         if (money) {
             money.textContent =
@@ -61,11 +162,13 @@ export default class EconomySystem {
         }
 
         if (cash) {
-            cash.textContent = `💵 ${this.cash}`;
+            cash.textContent =
+                `💵 ${this.cash.toLocaleString('en-US')}`;
         }
 
         if (level) {
-            level.textContent = `⭐ Level ${this.level}`;
+            level.textContent =
+                `⭐ Level ${this.level}`;
         }
 
         if (xpLabel) {
@@ -75,7 +178,7 @@ export default class EconomySystem {
 
         if (xpFill) {
             xpFill.style.width =
-                `${this.xp / this.requiredXP * 100}%`;
+                `${this.getXPProgress()}%`;
         }
     }
 }

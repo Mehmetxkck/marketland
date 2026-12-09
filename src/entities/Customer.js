@@ -1,19 +1,9 @@
-import Phaser from 'phaser';
-
 import { toIso } from '../utils/Isometric.js';
 
 import {
     CustomerData,
     generateBudget
 } from '../data/CustomerData.js';
-
-const HAIR_COLORS = [
-    0x493021,
-    0x765039,
-    0xc39a52,
-    0x292929,
-    0x8e4931
-];
 
 const SKIN_COLORS = [
     0xf2c59e,
@@ -22,7 +12,13 @@ const SKIN_COLORS = [
     0x956342
 ];
 
-const WALK_FRAMES = 8;
+const HAIR_COLORS = [
+    0x493021,
+    0x765039,
+    0xc39a52,
+    0x292929,
+    0x8e4931
+];
 
 export default class Customer {
     constructor(
@@ -39,7 +35,6 @@ export default class Customer {
         this.gridY = y;
 
         this.type = customerType;
-
         this.budget = generateBudget(customerType);
         this.maxPurchases = customerType.maxPurchases;
 
@@ -57,526 +52,28 @@ export default class Customer {
         this.hairColor =
             HAIR_COLORS[id % HAIR_COLORS.length];
 
-        this.direction = 'front';
         this.walking = false;
-        this.walkFrame = 0;
+        this.direction = 'front';
+        this.facing = 1;
+        this.resolveMovement = null;
+
+        this.graphics = scene.add.graphics();
+
+        this.label = scene.add.text(0, 0, '', {
+            fontFamily: 'Arial',
+            fontSize: '14px',
+            fontStyle: 'bold',
+            color: '#ffffff',
+            stroke: '#333333',
+            strokeThickness: 3
+        }).setOrigin(0.5);
 
         this.position = toIso(
             x + 0.5,
             y + 0.5
         );
 
-        this.graphics = scene.add.graphics();
-
-        this.createTextures();
-
-        this.sprite = scene.add.image(
-            this.position.x,
-            this.position.y,
-            this.getTextureKey(0)
-        );
-
-        this.sprite.setOrigin(0.5, 1);
-
-        this.label = scene.add.text(
-            0,
-            0,
-            '',
-            {
-                fontFamily: 'Arial',
-                fontSize: '14px',
-                fontStyle: 'bold',
-                color: '#ffffff',
-                stroke: '#333333',
-                strokeThickness: 3
-            }
-        ).setOrigin(0.5);
-
         this.draw();
-    }
-
-    getTextureKey(frame, direction = this.direction) {
-        return [
-            'market-customer-v2',
-            this.type.id,
-            this.shirtColor,
-            this.skinColor,
-            this.hairColor,
-            direction,
-            frame
-        ].join('-');
-    }
-
-    shade(color, amount) {
-        const c =
-            Phaser.Display.Color.IntegerToColor(color);
-
-        return Phaser.Display.Color.GetColor(
-            Phaser.Math.Clamp(c.red + amount, 0, 255),
-            Phaser.Math.Clamp(c.green + amount, 0, 255),
-            Phaser.Math.Clamp(c.blue + amount, 0, 255)
-        );
-    }
-
-    createTextures() {
-        for (const direction of ['front', 'back']) {
-            for (
-                let frame = 0;
-                frame < WALK_FRAMES;
-                frame++
-            ) {
-                const key =
-                    this.getTextureKey(frame, direction);
-
-                if (this.scene.textures.exists(key)) {
-                    continue;
-                }
-
-                const g = this.scene.make.graphics({
-                    x: 0,
-                    y: 0,
-                    add: false
-                });
-
-                this.drawCharacterFrame(
-                    g,
-                    frame,
-                    direction
-                );
-
-                g.generateTexture(key, 72, 96);
-
-                g.destroy();
-            }
-        }
-    }
-
-    drawCharacterFrame(g, frame, direction) {
-        const x = 36;
-        const y = 91;
-
-        const phase =
-            frame / WALK_FRAMES * Math.PI * 2;
-
-        const stride = Math.sin(phase) * 6;
-
-        const bounce =
-            Math.abs(Math.sin(phase)) * 1.5;
-
-        const bodyY = y - bounce;
-
-        const back = direction === 'back';
-
-        const trousers = 0x40516a;
-
-        // Shadow
-        g.fillStyle(0x000000, 0.16);
-        g.fillEllipse(x, y, 32, 10);
-
-        // Legs
-        g.lineStyle(8, trousers);
-
-        g.lineBetween(
-            x - 6,
-            bodyY - 25,
-            x - 7 + stride,
-            y - 5
-        );
-
-        g.lineBetween(
-            x + 6,
-            bodyY - 25,
-            x + 7 - stride,
-            y - 5
-        );
-
-        // Shoes
-        g.fillStyle(0x302d2a);
-
-        g.fillEllipse(
-            x - 7 + stride,
-            y - 3,
-            12,
-            7
-        );
-
-        g.fillEllipse(
-            x + 7 - stride,
-            y - 3,
-            12,
-            7
-        );
-
-        // Arms
-        g.lineStyle(8, this.skinColor);
-
-        g.lineBetween(
-            x - 13,
-            bodyY - 43,
-            x - 16 - stride * 0.4,
-            bodyY - 24
-        );
-
-        g.lineBetween(
-            x + 13,
-            bodyY - 43,
-            x + 16 + stride * 0.4,
-            bodyY - 24
-        );
-
-        // Body outline
-        g.fillStyle(
-            this.shade(this.shirtColor, -35)
-        );
-
-        g.fillRoundedRect(
-            x - 14,
-            bodyY - 49,
-            28,
-            29,
-            8
-        );
-
-        // Shirt
-        g.fillStyle(this.shirtColor);
-
-        g.fillRoundedRect(
-            x - 12,
-            bodyY - 48,
-            24,
-            26,
-            7
-        );
-
-        // Shirt lighting
-        g.fillStyle(
-            this.shade(this.shirtColor, 35)
-        );
-
-        g.fillRoundedRect(
-            x - 10,
-            bodyY - 45,
-            6,
-            19,
-            3
-        );
-
-        // Neck
-        g.fillStyle(
-            this.shade(this.skinColor, -15)
-        );
-
-        g.fillRoundedRect(
-            x - 5,
-            bodyY - 54,
-            10,
-            10,
-            3
-        );
-
-        // Head outline
-        g.fillStyle(
-            this.shade(this.skinColor, -30)
-        );
-
-        g.fillEllipse(
-            x,
-            bodyY - 64,
-            29,
-            30
-        );
-
-        // Head
-        g.fillStyle(this.skinColor);
-
-        g.fillEllipse(
-            x,
-            bodyY - 65,
-            27,
-            28
-        );
-
-        // Ears
-        g.fillCircle(
-            x - 13,
-            bodyY - 63,
-            4
-        );
-
-        g.fillCircle(
-            x + 13,
-            bodyY - 63,
-            4
-        );
-
-        // Hair
-        g.fillStyle(this.hairColor);
-
-        if (back) {
-            g.fillEllipse(
-                x,
-                bodyY - 66,
-                28,
-                29
-            );
-        } else {
-            g.fillEllipse(
-                x,
-                bodyY - 74,
-                29,
-                15
-            );
-
-            g.fillRoundedRect(
-                x - 13,
-                bodyY - 73,
-                6,
-                13,
-                3
-            );
-
-            // Eyes
-            g.fillStyle(0xffffff);
-
-            g.fillEllipse(
-                x - 5,
-                bodyY - 64,
-                7,
-                6
-            );
-
-            g.fillEllipse(
-                x + 5,
-                bodyY - 64,
-                7,
-                6
-            );
-
-            g.fillStyle(0x302c28);
-
-            g.fillCircle(
-                x - 4,
-                bodyY - 64,
-                2
-            );
-
-            g.fillCircle(
-                x + 6,
-                bodyY - 64,
-                2
-            );
-
-            // Nose
-            g.fillStyle(
-                this.shade(this.skinColor, -15)
-            );
-
-            g.fillEllipse(
-                x + 1,
-                bodyY - 59,
-                4,
-                5
-            );
-
-            // Smile
-            g.lineStyle(1.5, 0x975d48);
-
-            g.beginPath();
-
-            g.moveTo(
-                x - 4,
-                bodyY - 55
-            );
-
-            g.lineTo(
-                x,
-                bodyY - 53
-            );
-
-            g.lineTo(
-                x + 4,
-                bodyY - 55
-            );
-
-            g.strokePath();
-        }
-
-        // Hair highlight
-        g.fillStyle(
-            this.shade(this.hairColor, 25)
-        );
-
-        g.fillEllipse(
-            x - 5,
-            bodyY - 77,
-            13,
-            5
-        );
-
-        this.drawAccessories(
-            g,
-            x,
-            bodyY,
-            back
-        );
-    }
-
-    drawAccessories(g, x, y, back = false) {
-        switch (this.type.id) {
-            case 'student':
-                g.fillStyle(0x95643d);
-
-                g.fillRoundedRect(
-                    back ? x - 12 : x - 19,
-                    y - 46,
-                    back ? 24 : 10,
-                    23,
-                    5
-                );
-                break;
-
-            case 'sporty':
-                g.fillStyle(0xffffff);
-
-                g.fillRoundedRect(
-                    x - 14,
-                    y - 76,
-                    28,
-                    5,
-                    2
-                );
-                break;
-
-            case 'fashionista':
-                g.fillStyle(0xd26ca0);
-
-                g.fillRoundedRect(
-                    x + 12,
-                    y - 37,
-                    12,
-                    17,
-                    4
-                );
-                break;
-
-            case 'tourist':
-                g.fillStyle(0x363636);
-
-                g.fillRoundedRect(
-                    x - 8,
-                    y - 43,
-                    16,
-                    12,
-                    3
-                );
-
-                g.fillStyle(0x9dc8dd);
-
-                g.fillCircle(
-                    x,
-                    y - 37,
-                    4
-                );
-                break;
-
-            case 'geek':
-                if (!back) {
-                    g.lineStyle(2, 0x353535);
-
-                    g.strokeRoundedRect(
-                        x - 10,
-                        y - 69,
-                        9,
-                        8,
-                        2
-                    );
-
-                    g.strokeRoundedRect(
-                        x + 1,
-                        y - 69,
-                        9,
-                        8,
-                        2
-                    );
-
-                    g.lineBetween(
-                        x - 1,
-                        y - 65,
-                        x + 1,
-                        y - 65
-                    );
-                }
-                break;
-
-            case 'clubber':
-                g.lineStyle(4, 0x454545);
-
-                g.strokeEllipse(
-                    x,
-                    y - 72,
-                    29,
-                    22
-                );
-
-                g.fillStyle(0x454545);
-
-                g.fillRoundedRect(
-                    x - 17,
-                    y - 68,
-                    6,
-                    13,
-                    3
-                );
-
-                g.fillRoundedRect(
-                    x + 11,
-                    y - 68,
-                    6,
-                    13,
-                    3
-                );
-                break;
-
-            case 'celebrity':
-                if (!back) {
-                    g.fillStyle(0x292929);
-
-                    g.fillRoundedRect(
-                        x - 11,
-                        y - 69,
-                        22,
-                        8,
-                        3
-                    );
-                }
-                break;
-
-            case 'tycoon':
-                g.fillStyle(0x68452c);
-
-                g.fillRoundedRect(
-                    x + 12,
-                    y - 27,
-                    18,
-                    16,
-                    3
-                );
-                break;
-
-            case 'royal':
-                g.fillStyle(0xffd34e);
-
-                g.fillPoints([
-                    { x: x - 13, y: y - 76 },
-                    { x: x - 15, y: y - 90 },
-                    { x: x - 6, y: y - 84 },
-                    { x: x, y: y - 94 },
-                    { x: x + 6, y: y - 84 },
-                    { x: x + 15, y: y - 90 },
-                    { x: x + 13, y: y - 76 }
-                ], true);
-                break;
-        }
     }
 
     getBasketTotal() {
@@ -599,8 +96,10 @@ export default class Customer {
 
     canPurchase(product) {
         return (
+            this.active &&
             this.basket.length < this.maxPurchases &&
-            product.sellPrice <= this.getRemainingBudget()
+            product.sellPrice <=
+            this.getRemainingBudget()
         );
     }
 
@@ -621,30 +120,235 @@ export default class Customer {
     }
 
     setState(state, icon = '') {
+        if (!this.active) return;
+
         this.state = state;
         this.label.setText(icon);
     }
 
-    drawBasket() {
-        if (!this.basket.length) return;
+    draw() {
+        if (!this.active) return;
 
         const g = this.graphics;
 
-        const x = this.position.x + 17;
-        const y = this.position.y - 14;
+        const x = this.position.x;
+        const groundY = this.position.y;
 
-        // Basket shadow
+        const phase = this.walking
+            ? this.scene.time.now / 65
+            : 0;
+
+        const stride = this.walking
+            ? Math.sin(phase) * 5
+            : 0;
+
+        const bounce = this.walking
+            ? Math.abs(Math.sin(phase)) * 2
+            : 0;
+
+        const y = groundY - bounce;
+
+        g.clear();
+
+        // Ground shadow
+        g.fillStyle(0x000000, 0.18);
+        g.fillEllipse(x, groundY, 29, 10);
+
+        // Legs
+        g.lineStyle(8, 0x40516a);
+
+        g.lineBetween(
+            x - 6, y - 25,
+            x - 6 + stride, groundY - 5
+        );
+
+        g.lineBetween(
+            x + 6, y - 25,
+            x + 6 - stride, groundY - 5
+        );
+
+        // Shoes
+        g.fillStyle(0x292929);
+
+        g.fillEllipse(
+            x - 6 + stride,
+            groundY - 3,
+            12,
+            6
+        );
+
+        g.fillEllipse(
+            x + 6 - stride,
+            groundY - 3,
+            12,
+            6
+        );
+
+        // Arms
+        g.lineStyle(8, this.skinColor);
+
+        g.lineBetween(
+            x - 13,
+            y - 43,
+            x - 16 - stride * 0.5,
+            y - 25
+        );
+
+        g.lineBetween(
+            x + 13,
+            y - 43,
+            x + 16 + stride * 0.5,
+            y - 25
+        );
+
+        // Shirt
+        g.fillStyle(this.shirtColor);
+
+        g.fillRoundedRect(
+            x - 14,
+            y - 48,
+            28,
+            29,
+            7
+        );
+
+        // Shirt shadow
         g.fillStyle(0x000000, 0.12);
-        g.fillEllipse(x, y + 13, 20, 6);
+
+        g.fillRoundedRect(
+            x + 6,
+            y - 45,
+            7,
+            23,
+            3
+        );
+
+        // Shirt highlight
+        g.fillStyle(0xffffff, 0.2);
+
+        g.fillRoundedRect(
+            x - 10,
+            y - 45,
+            5,
+            19,
+            3
+        );
+
+        // Neck
+        g.fillStyle(this.skinColor);
+
+        g.fillRoundedRect(
+            x - 5,
+            y - 53,
+            10,
+            10,
+            3
+        );
+
+        // Head
+        g.fillStyle(this.skinColor);
+        g.fillEllipse(x, y - 61, 27, 28);
+
+        // Ears
+        g.fillCircle(x - 12, y - 60, 4);
+        g.fillCircle(x + 12, y - 60, 4);
+
+        // Hair
+        g.fillStyle(this.hairColor);
+
+        if (this.direction === 'back') {
+            g.fillEllipse(
+                x, y - 63, 28, 28
+            );
+        } else {
+            g.fillEllipse(
+                x, y - 71, 28, 14
+            );
+
+            g.fillRoundedRect(
+                x - 13,
+                y - 70,
+                6,
+                12,
+                3
+            );
+
+            // Eyes
+            g.fillStyle(0xffffff);
+
+            g.fillEllipse(
+                x - 5, y - 62, 7, 6
+            );
+
+            g.fillEllipse(
+                x + 5, y - 62, 7, 6
+            );
+
+            g.fillStyle(0x292929);
+
+            g.fillCircle(
+                x - 5 + this.facing,
+                y - 62,
+                2
+            );
+
+            g.fillCircle(
+                x + 5 + this.facing,
+                y - 62,
+                2
+            );
+
+            // Mouth
+            g.lineStyle(1.5, 0x955c46);
+
+            g.beginPath();
+
+            g.moveTo(x - 4, y - 53);
+
+            g.lineTo(
+                x,
+                y - (
+                    this.happiness >= 50
+                        ? 51
+                        : 55
+                )
+            );
+
+            g.lineTo(x + 4, y - 53);
+
+            g.strokePath();
+        }
+
+        // Hair highlight
+        g.fillStyle(0xffffff, 0.12);
+        g.fillEllipse(x - 5, y - 74, 12, 4);
+
+        this.drawAccessories(g, x, y);
+        this.drawBasket(g, x, y);
+
+        const depth =
+            (groundY / 16 + 0.01) * 100;
+
+        g.setDepth(depth);
+
+        this.label
+            .setPosition(x, y - 90)
+            .setDepth(depth + 1);
+    }
+
+    drawBasket(g, x, y) {
+        if (!this.basket.length) return;
+
+        const bx = x + this.facing * 19;
 
         // Handle
         g.lineStyle(2, 0x68452c);
 
         g.strokeRoundedRect(
-            x - 6,
-            y - 14,
+            bx - 6,
+            y - 31,
             12,
-            16,
+            15,
             4
         );
 
@@ -652,18 +356,18 @@ export default class Customer {
         g.fillStyle(0x9b5136);
 
         g.fillRoundedRect(
-            x - 11,
-            y - 4,
+            bx - 11,
+            y - 22,
             22,
-            16,
+            15,
             3
         );
 
         g.fillStyle(0xd17b50);
 
         g.fillRoundedRect(
-            x - 9,
-            y - 3,
+            bx - 9,
+            y - 21,
             18,
             12,
             2
@@ -673,10 +377,10 @@ export default class Customer {
 
         for (let i = -6; i <= 6; i += 4) {
             g.lineBetween(
-                x + i,
-                y,
-                x + i,
-                y + 8
+                bx + i,
+                y - 19,
+                bx + i,
+                y - 11
             );
         }
 
@@ -695,44 +399,166 @@ export default class Customer {
             g.fillStyle(colors[i]);
 
             g.fillRoundedRect(
-                x - 9 + i * 5,
-                y - 9,
+                bx - 9 + i * 5,
+                y - 27,
                 5,
-                9,
+                8,
                 1
             );
         }
     }
 
-    draw() {
-        if (!this.active) return;
+    drawAccessories(g, x, y) {
+        switch (this.type.id) {
+            case 'student':
+                g.fillStyle(0x815b3e);
 
-        const x = this.position.x;
-        const y = this.position.y;
+                g.fillRoundedRect(
+                    x - 19,
+                    y - 45,
+                    11,
+                    23,
+                    4
+                );
+                break;
 
-        const depth =
-            (y / 16 + 0.01) * 100;
+            case 'sporty':
+                g.fillStyle(0xffffff);
 
-        const frame = this.walking
-            ? this.walkFrame
-            : 0;
+                g.fillRoundedRect(
+                    x - 13,
+                    y - 70,
+                    26,
+                    5,
+                    2
+                );
+                break;
 
-        this.sprite
-            .setTexture(this.getTextureKey(frame))
-            .setPosition(x, y + 5)
-            .setDepth(depth);
+            case 'fashionista':
+                g.fillStyle(0xd58ab8);
 
-        this.graphics.clear();
+                g.fillRoundedRect(
+                    x - 23,
+                    y - 26,
+                    14,
+                    16,
+                    4
+                );
+                break;
 
-        this.graphics.setPosition(0, 0);
+            case 'tourist':
+                g.fillStyle(0xd3ad6a);
 
-        this.graphics.setDepth(depth + 0.5);
+                g.fillEllipse(
+                    x, y - 73, 35, 10
+                );
 
-        this.drawBasket();
+                g.fillRoundedRect(
+                    x - 10,
+                    y - 84,
+                    20,
+                    14,
+                    5
+                );
+                break;
 
-        this.label
-            .setPosition(x, y - 95)
-            .setDepth(depth + 1);
+            case 'clubber':
+                g.lineStyle(4, 0x333333);
+
+                g.strokeCircle(
+                    x, y - 65, 13
+                );
+
+                g.fillStyle(0x333333);
+
+                g.fillCircle(
+                    x - 13, y - 59, 4
+                );
+
+                g.fillCircle(
+                    x + 13, y - 59, 4
+                );
+                break;
+
+            case 'geek':
+            case 'celebrity':
+                if (this.direction === 'back') {
+                    break;
+                }
+
+                g.fillStyle(0x222222);
+
+                g.fillRoundedRect(
+                    x - 11,
+                    y - 66,
+                    10,
+                    7,
+                    2
+                );
+
+                g.fillRoundedRect(
+                    x + 1,
+                    y - 66,
+                    10,
+                    7,
+                    2
+                );
+
+                g.fillRect(
+                    x - 2,
+                    y - 64,
+                    4,
+                    2
+                );
+                break;
+
+            case 'tycoon':
+                g.fillStyle(0xffffff);
+
+                g.fillTriangle(
+                    x - 6, y - 47,
+                    x + 6, y - 47,
+                    x, y - 28
+                );
+
+                g.fillStyle(0x9c3030);
+
+                g.fillTriangle(
+                    x - 2, y - 44,
+                    x + 2, y - 44,
+                    x, y - 29
+                );
+                break;
+
+            case 'royal':
+                g.fillStyle(0xf4ce45);
+
+                g.fillRect(
+                    x - 12,
+                    y - 80,
+                    24,
+                    8
+                );
+
+                for (
+                    let i = -1;
+                    i <= 1;
+                    i++
+                ) {
+                    g.fillTriangle(
+                        x + i * 8 - 4,
+                        y - 80,
+                        x + i * 8,
+                        y - 91,
+                        x + i * 8 + 4,
+                        y - 80
+                    );
+                }
+
+                g.fillStyle(0xd74e4e);
+                g.fillCircle(x, y - 76, 2);
+                break;
+        }
     }
 
     async moveAlong(path) {
@@ -765,9 +591,10 @@ export default class Customer {
                         ? 'back'
                         : 'front';
 
-                this.sprite.setFlipX(
+                this.facing =
                     target.x < this.position.x
-                );
+                        ? -1
+                        : 1;
 
                 const moved = await new Promise(
                     resolve => {
@@ -783,18 +610,14 @@ export default class Customer {
                             ease: 'Linear',
 
                             onUpdate: () => {
-                                if (!this.active) return;
-
-                                this.walkFrame =
-                                    Math.floor(
-                                        this.scene.time.now / 45
-                                    ) % WALK_FRAMES;
-
-                                this.draw();
+                                if (this.active) {
+                                    this.draw();
+                                }
                             },
 
                             onComplete: () => {
-                                this.resolveMovement = null;
+                                this.resolveMovement =
+                                    null;
 
                                 if (!this.active) {
                                     resolve(false);
@@ -817,7 +640,6 @@ export default class Customer {
 
         } finally {
             this.walking = false;
-            this.walkFrame = 0;
 
             if (this.active) {
                 this.draw();
@@ -848,7 +670,6 @@ export default class Customer {
             this.resolveMovement = null;
         }
 
-        this.sprite.destroy();
         this.graphics.destroy();
         this.label.destroy();
     }

@@ -17,22 +17,26 @@ export const CleaningConfig = {
         {
             id: 'paper',
             name: 'Paper',
-            color: 0xffffff
+            icon: '📄',
+            color: 0xe9e6dc
         },
         {
             id: 'spill',
             name: 'Spilled Drink',
-            color: 0x94613e
+            icon: '💧',
+            color: 0x94704b
         },
         {
             id: 'wrapper',
             name: 'Food Wrapper',
-            color: 0xe8b74a
+            icon: '🍬',
+            color: 0xd87543
         },
         {
             id: 'dust',
             name: 'Dust',
-            color: 0x918579
+            icon: '🧹',
+            color: 0x999080
         }
     ],
 

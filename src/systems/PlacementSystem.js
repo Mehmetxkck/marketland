@@ -1,7 +1,11 @@
 import { GameConfig } from '../config/GameConfig.js';
+import { BuildConfig } from '../config/BuildConfig.js';
 import { FurnitureData } from '../data/FurnitureData.js';
+
 import { toIso, toGrid } from '../utils/Isometric.js';
+
 import Furniture from '../entities/Furniture.js';
+import BuildRules from './BuildRules.js';
 
 export default class PlacementSystem {
     constructor(scene, economy) {
@@ -9,61 +13,101 @@ export default class PlacementSystem {
         this.economy = economy;
 
         this.items = [];
+
         this.selectedType = null;
         this.rotation = 0;
 
+        this.rules = new BuildRules(scene);
+
         this.preview = scene.add.graphics();
+
         this.preview.setDepth(100000);
 
         this.setupInput();
     }
 
     setupInput() {
-        this.scene.input.on('pointermove', (pointer) => {
-            if (!this.selectedType) return;
+        this.scene.input.on(
+            'pointermove',
+            pointer => {
+                if (!this.selectedType) return;
 
-            const grid = this.getGrid(pointer);
+                const grid = this.getGrid(pointer);
 
-            this.drawPreview(grid.x, grid.y);
-        });
+                this.drawPreview(
+                    grid.x,
+                    grid.y
+                );
+            }
+        );
 
-        this.scene.input.on('pointerdown', (pointer) => {
-            if (!this.selectedType) return;
-            if (pointer.button !== 0) return;
+        this.scene.input.on(
+            'pointerdown',
+            pointer => {
+                if (!this.selectedType) return;
+                if (pointer.button !== 0) return;
 
-            const grid = this.getGrid(pointer);
+                const grid = this.getGrid(pointer);
 
-            this.place(grid.x, grid.y);
-        });
+                this.place(
+                    grid.x,
+                    grid.y
+                );
+            }
+        );
 
-        this.scene.input.keyboard.on('keydown-R', () => {
-            if (!this.selectedType) return;
+        this.scene.input.keyboard.on(
+            'keydown-R',
+            () => {
+                if (!this.selectedType) return;
 
-            this.rotation = (this.rotation + 1) % 2;
+                this.rotation = (
+                    this.rotation + 1
+                ) % BuildConfig.furniture.rotationSteps;
 
-            const grid = this.getGrid(
-                this.scene.input.activePointer
-            );
+                const grid = this.getGrid(
+                    this.scene.input.activePointer
+                );
 
-            this.drawPreview(grid.x, grid.y);
-        });
+                this.drawPreview(
+                    grid.x,
+                    grid.y
+                );
+            }
+        );
 
-        this.scene.input.keyboard.on('keydown-ESC', () => {
-            this.cancel();
-        });
+        this.scene.input.keyboard.on(
+            'keydown-ESC',
+            () => this.cancel()
+        );
     }
 
     getGrid(pointer) {
-        const world = this.scene.cameras.main.getWorldPoint(
-            pointer.x,
-            pointer.y
-        );
+        const world =
+            this.scene.cameras.main.getWorldPoint(
+                pointer.x,
+                pointer.y
+            );
 
-        return toGrid(world.x, world.y);
+        return toGrid(
+            world.x,
+            world.y
+        );
     }
 
     select(type) {
-        if (!FurnitureData[type]) return;
+        if (
+            !Object.hasOwn(
+                FurnitureData,
+                type
+            )
+        ) {
+            return false;
+        }
+
+        if (this.scene.buildSystem?.pending) {
+            return false;
+        }
 
         this.selectedType = type;
         this.rotation = 0;
@@ -72,129 +116,276 @@ export default class PlacementSystem {
             this.scene.input.activePointer
         );
 
-        this.drawPreview(grid.x, grid.y);
+        this.drawPreview(
+            grid.x,
+            grid.y
+        );
+
+        return true;
     }
 
     getSize() {
-        const data = FurnitureData[this.selectedType];
+        const data =
+            FurnitureData[this.selectedType];
+
+        if (!data) {
+            return {
+                width: 0,
+                height: 0
+            };
+        }
 
         return {
             width: this.rotation === 0
-                ? data.width : data.height,
+                ? data.width
+                : data.height,
 
             height: this.rotation === 0
-                ? data.height : data.width
+                ? data.height
+                : data.width
         };
     }
 
     isOccupied(x, y) {
-        return this.items.some(item =>
-            x >= item.gridX &&
-            x < item.gridX + item.width &&
-            y >= item.gridY &&
-            y < item.gridY + item.height
+        return this.items.some(
+            item =>
+                x >= item.gridX &&
+                x < item.gridX + item.width &&
+                y >= item.gridY &&
+                y < item.gridY + item.height
         );
     }
 
+    getItemAt(x, y) {
+        return this.items.find(
+            item =>
+                x >= item.gridX &&
+                x < item.gridX + item.width &&
+                y >= item.gridY &&
+                y < item.gridY + item.height
+        ) ?? null;
+    }
+
     canPlace(x, y) {
-        const { width, height } = this.getSize();
+        if (!this.selectedType) {
+            return false;
+        }
+
+        const data =
+            FurnitureData[this.selectedType];
+
+        if (!data) return false;
 
         if (
-            x < 0 || y < 0 ||
-            x + width > GameConfig.mapWidth ||
-            y + height > GameConfig.mapHeight
+            this.scene.buildSystem?.pending
         ) {
             return false;
         }
 
-        for (let dx = 0; dx < width; dx++) {
-            for (let dy = 0; dy < height; dy++) {
-                const tileX = x + dx;
-                const tileY = y + dy;
+        const customers =
+            this.scene.customerSystem
+                ?.customers ?? [];
 
-                if (
-                    tileX === 6 &&
-                    tileY === GameConfig.mapHeight - 1
-                ) {
-                    return false;
-                }
-
-                if (this.isOccupied(tileX, tileY)) {
-                    return false;
-                }
-
-                const customers =
-                    this.scene.customerSystem?.customers ?? [];
-
-                if (customers.length > 0) {
-                    return false;
-                }
-            }
+        if (customers.length > 0) {
+            return false;
         }
 
-        return this.economy.canAfford(
-            FurnitureData[this.selectedType].price
+        if (
+            !this.economy.canAfford(
+                data.price
+            )
+        ) {
+            return false;
+        }
+
+        if (
+            this.economy.level <
+            (data.requiredLevel ?? 1)
+        ) {
+            return false;
+        }
+
+        const {
+            width,
+            height
+        } = this.getSize();
+
+        return this.rules.canPlace(
+            x,
+            y,
+            width,
+            height
         );
     }
 
     drawPreview(x, y) {
         this.preview.clear();
 
-        const { width, height } = this.getSize();
+        if (!this.selectedType) return;
+
+        const {
+            width,
+            height
+        } = this.getSize();
 
         const valid = this.canPlace(x, y);
-        const color = valid ? 0x43e65d : 0xff4141;
+
+        const color = valid
+            ? BuildConfig.colors.validPlacement
+            : BuildConfig.colors.invalidPlacement;
 
         const points = [
             toIso(x, y),
-            toIso(x + width, y),
-            toIso(x + width, y + height),
-            toIso(x, y + height)
+
+            toIso(
+                x + width,
+                y
+            ),
+
+            toIso(
+                x + width,
+                y + height
+            ),
+
+            toIso(
+                x,
+                y + height
+            )
         ];
 
-        this.preview.fillStyle(color, 0.45);
-        this.preview.lineStyle(3, color, 1);
-
-        this.preview.beginPath();
-
-        this.preview.moveTo(
-            points[0].x,
-            points[0].y
+        this.preview.fillStyle(
+            color,
+            0.35
         );
 
-        points.slice(1).forEach(point => {
-            this.preview.lineTo(point.x, point.y);
-        });
+        this.preview.lineStyle(
+            3,
+            color,
+            1
+        );
 
-        this.preview.closePath();
-        this.preview.fillPath();
-        this.preview.strokePath();
+        this.preview.fillPoints(
+            points,
+            true
+        );
+
+        this.preview.strokePoints(
+            points,
+            true
+        );
+
+        this.preview.lineStyle(
+            1,
+            color,
+            0.6
+        );
+
+        for (
+            let dx = 1;
+            dx < width;
+            dx++
+        ) {
+            const start = toIso(
+                x + dx,
+                y
+            );
+
+            const end = toIso(
+                x + dx,
+                y + height
+            );
+
+            this.preview.lineBetween(
+                start.x,
+                start.y,
+                end.x,
+                end.y
+            );
+        }
+
+        for (
+            let dy = 1;
+            dy < height;
+            dy++
+        ) {
+            const start = toIso(
+                x,
+                y + dy
+            );
+
+            const end = toIso(
+                x + width,
+                y + dy
+            );
+
+            this.preview.lineBetween(
+                start.x,
+                start.y,
+                end.x,
+                end.y
+            );
+        }
     }
 
     place(x, y) {
-        if (!this.canPlace(x, y)) return;
+        if (!this.canPlace(x, y)) {
+            return false;
+        }
 
-        const data = FurnitureData[this.selectedType];
+        const type = this.selectedType;
 
-        if (!this.economy.spend(data.price)) return;
+        const data = FurnitureData[type];
 
-        const item = new Furniture(
-            this.scene,
-            this.selectedType,
-            x,
-            y,
-            this.rotation
-        );
+        if (
+            !this.economy.spend(
+                data.price
+            )
+        ) {
+            return false;
+        }
+
+        let item;
+
+        try {
+            item = new Furniture(
+                this.scene,
+                type,
+                x,
+                y,
+                this.rotation
+            );
+
+        } catch (error) {
+            this.economy.earn(
+                data.price
+            );
+
+            console.error(
+                'Furniture placement failed:',
+                error
+            );
+
+            this.scene.showMessage(
+                'Unable to place furniture.'
+            );
+
+            return false;
+        }
 
         this.items.push(item);
 
-        this.economy.addXP(10);
+        this.economy.addXP(
+            BuildConfig.furniture.placementXP
+        );
 
         this.cancel();
+
+        return true;
     }
 
     cancel() {
         this.selectedType = null;
+
         this.preview.clear();
     }
 }

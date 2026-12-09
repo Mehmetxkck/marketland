@@ -1,4 +1,4 @@
-const suppliers = [
+export const Suppliers = [
     {
         id: 'express',
         name: 'Express Supplier',
@@ -33,7 +33,7 @@ export const ProductData = {
         restockPrice: 10,
         xp: 3,
         deliveryTime: 15,
-        suppliers
+        suppliers: Suppliers
     },
 
     fruit: {
@@ -43,7 +43,7 @@ export const ProductData = {
         restockPrice: 15,
         xp: 4,
         deliveryTime: 20,
-        suppliers
+        suppliers: Suppliers
     },
 
     fridge: {
@@ -53,7 +53,7 @@ export const ProductData = {
         restockPrice: 20,
         xp: 5,
         deliveryTime: 30,
-        suppliers
+        suppliers: Suppliers
     },
 
     bakery: {
@@ -63,14 +63,19 @@ export const ProductData = {
         restockPrice: 12,
         xp: 3,
         deliveryTime: 15,
-        suppliers
+        suppliers: Suppliers
     }
 };
 
-export function getSupplierOffer(type, supplierId) {
-    const product = ProductData[type];
+export function getSupplierOffer(
+    type,
+    supplierId
+) {
+    if (!Object.hasOwn(ProductData, type)) {
+        return null;
+    }
 
-    if (!product) return null;
+    const product = ProductData[type];
 
     const supplier = product.suppliers.find(
         item => item.id === supplierId
@@ -89,13 +94,25 @@ export function getSupplierOffer(type, supplierId) {
         supplier.timeMultiplier
     );
 
+    const revenue =
+        product.sellPrice *
+        supplier.quantity;
+
     return {
         ...supplier,
         cost,
         duration,
-        revenue:
-            product.sellPrice * supplier.quantity,
-        profit:
-            product.sellPrice * supplier.quantity - cost
+        revenue,
+        profit: revenue - cost
     };
+}
+
+export function getProductTypes() {
+    return Object.keys(ProductData);
+}
+
+export function getProduct(type) {
+    return Object.hasOwn(ProductData, type)
+        ? ProductData[type]
+        : null;
 }

@@ -1,5 +1,8 @@
 import EasyStar from 'easystarjs';
+
 import { GameConfig } from '../config/GameConfig.js';
+
+import { isInsideMap } from '../utils/Isometric.js';
 
 export default class PathfindingSystem {
     constructor(placement) {
@@ -9,12 +12,22 @@ export default class PathfindingSystem {
     createGrid() {
         const grid = [];
 
-        for (let y = 0; y < GameConfig.mapHeight; y++) {
+        for (
+            let y = 0;
+            y < GameConfig.mapHeight;
+            y++
+        ) {
             const row = [];
 
-            for (let x = 0; x < GameConfig.mapWidth; x++) {
+            for (
+                let x = 0;
+                x < GameConfig.mapWidth;
+                x++
+            ) {
                 row.push(
-                    this.placement.isOccupied(x, y) ? 1 : 0
+                    this.placement.isOccupied(x, y)
+                        ? 1
+                        : 0
                 );
             }
 
@@ -25,22 +38,45 @@ export default class PathfindingSystem {
     }
 
     findPath(start, end) {
+        if (!start || !end) {
+            return Promise.resolve(null);
+        }
+
+        if (
+            !isInsideMap(start.x, start.y) ||
+            !isInsideMap(end.x, end.y)
+        ) {
+            return Promise.resolve(null);
+        }
+
         const grid = this.createGrid();
 
         if (
-            !grid[start.y] ||
             grid[start.y][start.x] !== 0 ||
-            !grid[end.y] ||
             grid[end.y][end.x] !== 0
         ) {
             return Promise.resolve(null);
+        }
+
+        if (
+            start.x === end.x &&
+            start.y === end.y
+        ) {
+            return Promise.resolve([
+                {
+                    x: start.x,
+                    y: start.y
+                }
+            ]);
         }
 
         return new Promise(resolve => {
             const finder = new EasyStar.js();
 
             finder.setGrid(grid);
+
             finder.setAcceptableTiles([0]);
+
             finder.enableSync();
 
             finder.findPath(
@@ -48,7 +84,7 @@ export default class PathfindingSystem {
                 start.y,
                 end.x,
                 end.y,
-                path => resolve(path)
+                path => resolve(path ?? null)
             );
 
             finder.calculate();
@@ -58,9 +94,11 @@ export default class PathfindingSystem {
     getAdjacentTiles(item) {
         const tiles = [];
 
-        for (let x = item.gridX;
-            x < item.gridX + item.width; x++) {
-
+        for (
+            let x = item.gridX;
+            x < item.gridX + item.width;
+            x++
+        ) {
             tiles.push({
                 x,
                 y: item.gridY - 1
@@ -72,9 +110,11 @@ export default class PathfindingSystem {
             });
         }
 
-        for (let y = item.gridY;
-            y < item.gridY + item.height; y++) {
-
+        for (
+            let y = item.gridY;
+            y < item.gridY + item.height;
+            y++
+        ) {
             tiles.push({
                 x: item.gridX - 1,
                 y
@@ -87,30 +127,67 @@ export default class PathfindingSystem {
         }
 
         return tiles.filter(tile =>
-            tile.x >= 0 &&
-            tile.y >= 0 &&
-            tile.x < GameConfig.mapWidth &&
-            tile.y < GameConfig.mapHeight &&
-            !this.placement.isOccupied(tile.x, tile.y)
+            isInsideMap(tile.x, tile.y) &&
+            !this.placement.isOccupied(
+                tile.x,
+                tile.y
+            )
         );
     }
 
     async findPathToItem(start, item) {
+        if (!item) return null;
+
         const tiles = this.getAdjacentTiles(item);
 
-        let bestPath = null;
+        tiles.sort((a, b) => {
+            const distanceA =
+                Math.abs(a.x - start.x) +
+                Math.abs(a.y - start.y);
+
+            const distanceB =
+                Math.abs(b.x - start.x) +
+                Math.abs(b.y - start.y);
+
+            return distanceA - distanceB;
+        });
+
+        let shortest = null;
 
         for (const tile of tiles) {
-            const path = await this.findPath(start, tile);
+            const minimumLength =
+                Math.abs(tile.x - start.x) +
+                Math.abs(tile.y - start.y) + 1;
+
+            if (
+                shortest &&
+                minimumLength >= shortest.length
+            ) {
+                continue;
+            }
+
+            const path = await this.findPath(
+                start,
+                tile
+            );
 
             if (
                 path &&
-                (!bestPath || path.length < bestPath.length)
+                (
+                    !shortest ||
+                    path.length < shortest.length
+                )
             ) {
-                bestPath = path;
+                shortest = path;
             }
         }
 
-        return bestPath;
+        return shortest;
+    }
+
+    async isReachable(start, end) {
+        const path = await this.findPath(start, end);
+
+        return path !== null;
     }
 }
