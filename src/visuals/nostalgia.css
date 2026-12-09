@@ -3,6 +3,12 @@
     --market-brown: #805025;
     --market-cream: #fff1cf;
     --market-green: #65ae35;
+
+    --market-wood-dark: #75451f;
+    --market-wood-light: #d7a568;
+    --market-border: #b48442;
+    --market-text: #65421f;
+    --market-highlight: #fff8df;
 }
 
 body {
@@ -10,100 +16,240 @@ body {
     background: #91bb79;
 }
 
+/* ==============================
+   TOP INFORMATION BAR
+================================ */
+
 #top-bar {
-    top: 10px;
-    left: 12px;
-    right: 12px;
-    gap: 8px;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+
+    display: flex;
     align-items: center;
+    flex-wrap: wrap;
+
+    gap: 9px;
+    z-index: 10;
 }
 
 .game-logo {
+    position: relative;
+
+    padding: 10px 15px;
+    margin-right: 8px;
+
     font-size: 32px;
     font-weight: 1000;
-    letter-spacing: -1.5px;
-    color: #ffdc42;
-    padding: 12px 16px;
+    letter-spacing: -1.8px;
+
+    color: #ffe05a;
+
     transform: rotate(-3deg);
 
     text-shadow:
-        -2px -2px 0 #75401d,
-        2px -2px 0 #75401d,
-        -2px 2px 0 #75401d,
-        2px 2px 0 #75401d,
-        0 5px 0 #75401d,
-        0 7px 8px #0005;
+        -2px -2px 0 #78401e,
+        2px -2px 0 #78401e,
+        -2px 2px 0 #78401e,
+        2px 2px 0 #78401e,
+        0 5px 0 #78401e,
+        0 7px 7px #0005;
 }
 
 .stat {
+    position: relative;
+
+    min-height: 42px;
     padding: 9px 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    white-space: nowrap;
+
+    background: linear-gradient(#fffdf1,
+            #fff0c5 48%,
+            #efd18b);
+
     border: 3px solid #a47737;
-    border-radius: 13px;
+    border-radius: 12px;
 
-    background: linear-gradient(#fffbe8 0%,
-            #ffe7ab 50%,
-            #f1ce83 100%);
+    color: var(--market-text);
 
-    color: #69451e;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 900;
+
+    font-variant-numeric: tabular-nums;
 
     box-shadow:
         inset 0 2px 0 #ffffff,
+        inset 0 -2px 0 #c8a267,
         0 4px 0 #805025,
         0 6px 8px #0003;
 }
 
+#level {
+    background: linear-gradient(#fff8a4,
+            #ffd84d,
+            #e8ac2d);
+
+    border-color: #ad792c;
+    color: #754b19;
+}
+
+#money {
+    min-width: 112px;
+    color: #80531c;
+}
+
+#cash {
+    min-width: 80px;
+
+    background: linear-gradient(#f0ffcf,
+            #c8e99b,
+            #a3d173);
+
+    border-color: #668d3c;
+    color: #3e6a28;
+
+    box-shadow:
+        inset 0 2px 0 #f6ffdc,
+        0 4px 0 #4e702e,
+        0 6px 8px #0003;
+}
+
+#customer-count,
+#total-sales {
+    min-width: 75px;
+}
+
+#luxury-points {
+    background: linear-gradient(#f4e8ff,
+            #d8b6ed);
+
+    border-color: #9868ad;
+    color: #69427e;
+
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* ==============================
+   EXPERIENCE BAR
+================================ */
+
 .xp-container {
-    background: #fff2ce;
+    width: 170px;
+    min-height: 44px;
+
+    padding: 6px 9px;
+
+    background: linear-gradient(#fff8e1,
+            #efd39c);
+
     border: 3px solid #a47737;
     border-radius: 12px;
-    box-shadow: 0 4px 0 #805025;
+
+    box-shadow:
+        inset 0 2px 0 #ffffff,
+        0 4px 0 #805025;
+}
+
+.xp-label {
+    margin-bottom: 4px;
+
+    color: #755126;
+
+    font-size: 11px;
+    font-weight: 900;
+
+    text-align: center;
+    font-variant-numeric: tabular-nums;
 }
 
 .xp-track {
     height: 13px;
-    border: 1px solid #b7a070;
-    background: #d9c69c;
+
+    background: #c5ad7d;
+
+    border: 1px solid #a28b5f;
+    border-radius: 7px;
+
+    overflow: hidden;
+
+    box-shadow: inset 0 2px 3px #0003;
 }
 
 .xp-fill {
-    background: linear-gradient(#c1ef70,
-            #80c63f 50%,
-            #539d29);
-}
+    position: relative;
 
-#bottom-bar {
-    bottom: 16px;
-    gap: 8px;
-    padding: 11px;
+    height: 100%;
 
-    background: linear-gradient(#e7bc78,
-            #b78143);
+    background: linear-gradient(#d0f48b,
+            #91d74a 48%,
+            #65b12f 52%,
+            #4c9428);
 
-    border: 4px solid #805025;
-    border-radius: 20px;
+    border-radius: 6px;
+
+    transition: width 0.35s ease;
 
     box-shadow:
-        inset 0 3px 0 #ffe5af,
+        inset 0 2px 0 #e2ffb3,
+        inset 0 -2px 0 #438522;
+}
+
+/* ==============================
+   BOTTOM MENU
+================================ */
+
+#bottom-bar {
+    bottom: 15px;
+
+    max-width: 96vw;
+
+    gap: 9px;
+    padding: 12px;
+
+    background: linear-gradient(#eac38a,
+            #c59458 45%,
+            #b17b40);
+
+    border: 4px solid #805025;
+    border-radius: 19px;
+
+    box-shadow:
+        inset 0 3px 0 #ffe8bb,
+        inset 0 -3px 0 #946032,
         0 6px 0 #63401f,
         0 10px 25px #0004;
 
     overflow-x: auto;
-    max-width: 96vw;
+    scrollbar-width: thin;
+    scrollbar-color: #956234 #e5bf88;
 }
 
 #bottom-bar>button {
+    position: relative;
+
+    width: 83px;
     min-width: 83px;
-    height: 75px;
-    padding: 7px;
+    max-width: 83px;
+
+    height: 78px;
+    min-height: 78px;
+
+    padding: 5px;
+
     flex-shrink: 0;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+
+    gap: 4px;
 
     border: 3px solid #467b28;
     border-radius: 12px;
@@ -113,59 +259,199 @@ body {
             #5ba82d 52%,
             #4c9426);
 
-    box-shadow:
-        inset 0 2px 0 #e0ffab,
-        0 4px 0 #376a20;
+    color: #ffffff;
 
     font-size: 12px;
     font-weight: 900;
+
     text-shadow: 0 2px 1px #315a20;
+
+    box-shadow:
+        inset 0 2px 0 #e0ffab,
+        inset 0 -2px 0 #438420,
+        0 4px 0 #376a20;
+
+    cursor: pointer;
+
+    transition:
+        filter 120ms ease,
+        box-shadow 120ms ease;
 }
 
 #bottom-bar>button:hover {
     filter: brightness(1.12);
-    transform: translateY(-3px);
+
+    /* Prevent icon size changes. */
+    transform: none;
 }
 
 #bottom-bar>button:active {
-    transform: translateY(3px);
+    filter: brightness(0.93);
+    transform: none;
 }
 
-.market-menu-icon {
+#bottom-bar>button:focus-visible {
+    outline: 3px solid #fff5bc;
+    outline-offset: 2px;
+}
+
+/* ==============================
+   FIXED SIZE MENU ICONS
+================================ */
+
+#bottom-bar .market-menu-icon {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    min-width: 36px;
+    max-width: 36px;
+
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
+
+    flex-shrink: 0;
+
     font-size: 30px;
-    line-height: 34px;
+    line-height: 36px;
+
     filter: drop-shadow(0 3px 1px #0003);
+
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
 }
 
-.market-menu-label {
+#bottom-bar .market-menu-label {
+    display: block;
+
+    width: 100%;
+    height: 15px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    text-align: center;
     white-space: nowrap;
+
     font-size: 11px;
     font-weight: 900;
+    line-height: 15px;
 }
 
-#bottom-bar>button#products-button {
-    background: linear-gradient(#ffc85c, #df932d);
+/* Advertising stability */
+
+#advertising-button {
+    animation: none !important;
+    transform: none !important;
+}
+
+#advertising-button .market-menu-icon {
+    animation: none !important;
+    transform: none !important;
+}
+
+#bottom-bar>#advertising-button {
+    background: linear-gradient(#ffdb83,
+            #efa33f 48%,
+            #db8628 52%,
+            #c77622);
+
+    border-color: #aa6827;
+
+    box-shadow:
+        inset 0 2px 0 #fff0ba,
+        0 4px 0 #92531c;
+
+    text-shadow: 0 2px 1px #8a511c;
+}
+
+#bottom-bar>#advertising-button.advertising-active-button {
+    background: linear-gradient(#d1f18c,
+            #87c94a,
+            #5ca331);
+
+    border-color: #4b802c;
+
+    box-shadow:
+        inset 0 2px 0 #efffc6,
+        0 4px 0 #396824;
+}
+
+/* ==============================
+   CUSTOM MENU COLORS
+================================ */
+
+#bottom-bar>#products-button {
+    background: linear-gradient(#ffdc83,
+            #e5a03d,
+            #ce8327);
+
     border-color: #ac7024;
-    box-shadow: 0 4px 0 #945b20;
+
+    box-shadow:
+        inset 0 2px 0 #fff0ba,
+        0 4px 0 #945b20;
 }
 
-#bottom-bar>button#build-button {
-    background: linear-gradient(#90ccec, #428fc4);
+#bottom-bar>#decorate-button {
+    background: linear-gradient(#b7e78d,
+            #7cb94e,
+            #58952e);
+
+    border-color: #4e8131;
+}
+
+#bottom-bar>#build-button,
+#bottom-bar>#save-game-button {
+    background: linear-gradient(#b2e0f5,
+            #68b4df 48%,
+            #4695c6 52%,
+            #367fb2);
+
     border-color: #39729e;
-    box-shadow: 0 4px 0 #285c83;
+
+    box-shadow:
+        inset 0 2px 0 #e0f6ff,
+        0 4px 0 #285c83;
+
+    text-shadow: 0 2px 1px #285c83;
 }
 
-#bottom-bar>button#quests-button {
-    background: linear-gradient(#cda6ed, #9364bf);
+#bottom-bar>#quests-button {
+    background: linear-gradient(#e0bdf7,
+            #b38bd8,
+            #9466bd);
+
     border-color: #77509d;
-    box-shadow: 0 4px 0 #654087;
+
+    box-shadow:
+        inset 0 2px 0 #f2e2ff,
+        0 4px 0 #654087;
+
+    text-shadow: 0 2px 1px #654087;
 }
 
-#bottom-bar>button#save-game-button {
-    background: linear-gradient(#90ccec, #428fc4);
-    border-color: #39729e;
-    box-shadow: 0 4px 0 #285c83;
+#bottom-bar>#friends-button {
+    background: linear-gradient(#ffb9cd,
+            #e58ca8,
+            #c9698b);
+
+    border-color: #a45172;
+
+    box-shadow:
+        inset 0 2px 0 #ffe0ea,
+        0 4px 0 #944363;
+
+    text-shadow: 0 2px 1px #944363;
 }
+
+/* ==============================
+   GAME PANELS
+================================ */
 
 #shop-panel,
 #product-panel,
@@ -174,44 +460,108 @@ body {
 #advertising-panel,
 #cleaning-panel,
 #security-panel,
-#satisfaction-panel {
-    background: linear-gradient(#fff8e6,
-            #f5dfae);
+#satisfaction-panel,
+#friends-panel,
+#ecommerce-panel,
+#decoration-panel,
+#outfits-panel,
+#attraction-panel {
+    background: linear-gradient(#fffaf0,
+            #fff1d2 35%,
+            #f2dba9);
 
-    border: 5px solid #a47737;
-    border-radius: 19px;
+    border: 4px solid #a47737;
+    border-radius: 18px;
+
+    color: var(--market-text);
 
     box-shadow:
-        inset 0 2px 0 #fff,
+        inset 0 2px 0 #ffffff,
+        inset 0 -2px 0 #d8b77c,
         0 6px 0 #805025,
         0 14px 35px #0004;
+
+    scrollbar-width: thin;
+    scrollbar-color: #b88a50 #f4e5c4;
 }
+
+/* Panel headings */
+
+#shop-panel h2,
+#product-panel h2,
+#build-panel h2,
+#quests-panel h2,
+#advertising-panel h2,
+#friends-panel h2,
+#decoration-panel h2,
+#ecommerce-panel h2 {
+    color: #805025;
+
+    font-size: 21px;
+    font-weight: 900;
+
+    text-shadow: 0 1px 0 #ffffff;
+}
+
+/* ==============================
+   PRODUCT AND SHOP CARDS
+================================ */
 
 .shop-item,
 .product-card,
 .quest-card,
 .collection-card,
 .advertising-card {
+    position: relative;
+
     background: linear-gradient(#ffffff,
-            #fff1cf);
+            #fff8e7 50%,
+            #f7e7c4);
 
     border: 2px solid #d1af70;
     border-radius: 12px;
 
-    box-shadow: 0 3px 0 #d6bd8d;
+    color: var(--market-text);
+
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 3px 0 #d6bd8d;
+
+    transition:
+        border-color 120ms ease,
+        box-shadow 120ms ease;
 }
 
 .shop-item:hover,
 .product-card:hover {
     border-color: #78b746;
-    box-shadow: 0 3px 0 #78b746;
+
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 3px 0 #78b746;
+}
+
+.shop-item h3,
+.product-card h3,
+.quest-card h3,
+.collection-card h3,
+.advertising-card h3 {
+    color: #775026;
+    font-weight: 900;
 }
 
 .item-icon,
 .product-icon {
-    font-size: 52px;
+    font-size: 48px;
+
     filter: drop-shadow(0 4px 2px #0002);
+
+    transform: none;
 }
+
+/* ==============================
+   BUTTONS
+================================ */
 
 button {
     font-family: inherit;
@@ -219,58 +569,229 @@ button {
 
 button:disabled {
     opacity: 0.55;
+
     filter: grayscale(0.65);
+
+    cursor: not-allowed;
+
+    animation: none;
 }
 
+button:focus-visible {
+    outline: 2px solid #8fb94d;
+    outline-offset: 2px;
+}
+
+/* ==============================
+   SAVE STATUS
+================================ */
+
 #save-status {
+    padding: 5px 10px;
+
     background: #fff4d4;
+
     border: 2px solid #a47737;
     border-radius: 8px;
+
+    color: #755126;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    box-shadow: 0 2px 0 #805025;
 }
+
+/* ==============================
+   MARKET STATUS
+================================ */
 
 #market-visual-title {
     position: fixed;
+
     top: 105px;
     left: 18px;
 
     padding: 9px 15px;
+
     border: 3px solid #805025;
     border-radius: 10px;
 
-    background: linear-gradient(#fff0bf,
-            #e6b96c);
+    background: linear-gradient(#fff5d4,
+            #edcc89,
+            #d9ad64);
 
     color: #805025;
-    font-size: 14px;
+
+    font-size: 13px;
     font-weight: 900;
 
-    box-shadow: 0 4px 0 #805025;
+    box-shadow:
+        inset 0 2px 0 #fff9e3,
+        0 4px 0 #805025;
 
     pointer-events: none;
+
     z-index: 8;
 }
 
-@media (max-width: 850px) {
+/* ==============================
+   SCROLLBARS
+================================ */
+
+#bottom-bar::-webkit-scrollbar {
+    height: 6px;
+}
+
+#bottom-bar::-webkit-scrollbar-track {
+    background: #d7ac73;
+    border-radius: 5px;
+}
+
+#bottom-bar::-webkit-scrollbar-thumb {
+    background: #946032;
+    border-radius: 5px;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 1100px) {
+    #top-bar {
+        gap: 7px;
+    }
+
     .game-logo {
-        font-size: 23px;
+        font-size: 26px;
+        padding: 8px 10px;
     }
 
     .stat {
+        padding: 7px 10px;
         font-size: 12px;
-        padding: 7px 9px;
+    }
+
+    .xp-container {
+        width: 145px;
+    }
+}
+
+@media (max-width: 850px) {
+    #top-bar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+
+        gap: 6px;
+    }
+
+    .game-logo {
+        font-size: 23px;
+        margin-right: 2px;
+    }
+
+    .stat {
+        min-height: 35px;
+
+        padding: 6px 8px;
+
+        font-size: 11px;
+    }
+
+    #money {
+        min-width: 85px;
+    }
+
+    #cash,
+    #customer-count,
+    #total-sales {
+        min-width: 55px;
+    }
+
+    #bottom-bar {
+        bottom: 10px;
+
+        padding: 8px;
+        gap: 6px;
+
+        border-width: 3px;
     }
 
     #bottom-bar>button {
-        min-width: 65px;
-        height: 60px;
+        width: 66px;
+        min-width: 66px;
+        max-width: 66px;
+
+        height: 65px;
+        min-height: 65px;
     }
 
-    .market-menu-icon {
+    #bottom-bar .market-menu-icon {
+        width: 28px;
+        min-width: 28px;
+        max-width: 28px;
+
+        height: 28px;
+        min-height: 28px;
+        max-height: 28px;
+
         font-size: 23px;
-        line-height: 25px;
+        line-height: 28px;
     }
 
-    .market-menu-label {
-        font-size: 10px;
+    #bottom-bar .market-menu-label {
+        font-size: 9px;
+    }
+
+    #market-visual-title {
+        top: 115px;
+        left: 10px;
+
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    .game-logo {
+        font-size: 20px;
+    }
+
+    #top-bar {
+        gap: 5px;
+    }
+
+    .stat {
+        padding: 5px 7px;
+        border-width: 2px;
+    }
+
+    .xp-container {
+        width: 120px;
+        border-width: 2px;
+    }
+
+    #bottom-bar {
+        max-width: 98vw;
+    }
+
+    #bottom-bar>button {
+        width: 60px;
+        min-width: 60px;
+        max-width: 60px;
+    }
+
+    #market-visual-title {
+        top: 145px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .xp-fill,
+    #bottom-bar>button,
+    .shop-item,
+    .product-card {
+        transition: none;
     }
 }
