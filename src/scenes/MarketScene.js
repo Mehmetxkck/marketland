@@ -50,7 +50,9 @@ export default class MarketScene extends Phaser.Scene {
             this.inventory
         );
 
-        this.shop = new ShopUI(this.placement);
+        this.shop = new ShopUI(
+            this.placement
+        );
 
         this.productUI = new ProductUI(
             this.inventory,
@@ -76,14 +78,20 @@ export default class MarketScene extends Phaser.Scene {
         this.cameras.main.centerOn(32, 150);
 
         this.setupCameraControls();
-        this.setupRestockControls();
+        this.setupProductControls();
 
         this.time.addEvent({
             delay: 500,
             loop: true,
 
             callback: () => {
-                this.productUI.refresh();
+                if (
+                    !this.productUI.panel.classList
+                        .contains('hidden')
+                ) {
+                    this.productUI.refresh();
+                }
+
                 this.buildUI.refresh();
             }
         });
@@ -100,7 +108,26 @@ export default class MarketScene extends Phaser.Scene {
                 return false;
             }
 
-            return originalCanPlace(x, y);
+            if (!originalCanPlace(x, y)) {
+                return false;
+            }
+
+            const { width, height } =
+                this.placement.getSize();
+
+            const entrance =
+                this.customerSystem.entrance;
+
+            if (
+                entrance.x >= x &&
+                entrance.x < x + width &&
+                entrance.y >= y &&
+                entrance.y < y + height
+            ) {
+                return false;
+            }
+
+            return true;
         };
 
         const originalSelect =
@@ -117,6 +144,8 @@ export default class MarketScene extends Phaser.Scene {
                 return;
             }
 
+            this.productUI.close();
+
             if (this.buildSystem.active) {
                 this.buildSystem.clearSelection();
             }
@@ -128,8 +157,7 @@ export default class MarketScene extends Phaser.Scene {
     setupMenuControls() {
         document.querySelector('#shop-button')
             .addEventListener('click', () => {
-                document.querySelector('#product-panel')
-                    ?.classList.add('hidden');
+                this.productUI.close();
 
                 document.querySelector('#build-panel')
                     ?.classList.add('hidden');
@@ -142,6 +170,11 @@ export default class MarketScene extends Phaser.Scene {
 
                 this.placement.cancel();
             });
+
+        document.querySelector('#build-button')
+            .addEventListener('click', () => {
+                this.productUI.close();
+            });
     }
 
     setupCameraControls() {
@@ -153,12 +186,16 @@ export default class MarketScene extends Phaser.Scene {
             if (this.buildSystem.moving) return;
 
             camera.scrollX -=
-                (pointer.x - pointer.prevPosition.x)
-                / camera.zoom;
+                (
+                    pointer.x -
+                    pointer.prevPosition.x
+                ) / camera.zoom;
 
             camera.scrollY -=
-                (pointer.y - pointer.prevPosition.y)
-                / camera.zoom;
+                (
+                    pointer.y -
+                    pointer.prevPosition.y
+                ) / camera.zoom;
         });
 
         this.input.on(
@@ -175,15 +212,10 @@ export default class MarketScene extends Phaser.Scene {
         );
     }
 
-    setupRestockControls() {
+    setupProductControls() {
         let startX = 0;
         let startY = 0;
         let wasPlacing = false;
-
-        this.input.on('pointerdown', pointer => {
-            startX = pointer.x;
-            startY = pointer.y;
-        });
 
         this.game.canvas.addEventListener(
             'pointerdown',
@@ -194,6 +226,11 @@ export default class MarketScene extends Phaser.Scene {
             },
             true
         );
+
+        this.input.on('pointerdown', pointer => {
+            startX = pointer.x;
+            startY = pointer.y;
+        });
 
         this.input.on('pointerup', pointer => {
             if (
@@ -233,48 +270,22 @@ export default class MarketScene extends Phaser.Scene {
             const item = this.placement.items.find(
                 furniture =>
                     grid.x >= furniture.gridX &&
-                    grid.x < furniture.gridX +
-                    furniture.width &&
+                    grid.x <
+                    furniture.gridX + furniture.width &&
                     grid.y >= furniture.gridY &&
-                    grid.y < furniture.gridY +
-                    furniture.height
+                    grid.y <
+                    furniture.gridY + furniture.height
             );
 
-            if (!item || !ProductData[item.type]) {
+            if (
+                !item ||
+                !ProductData[item.type]
+            ) {
                 return;
             }
 
-            this.restockItem(item);
+            this.productUI.openForFurniture(item);
         });
-    }
-
-    restockItem(item) {
-        if (item.stock >= item.data.capacity) {
-            this.showMessage(
-                'Shelf is already full.'
-            );
-
-            return;
-        }
-
-        const quantity =
-            this.inventory.restockFurniture(item);
-
-        if (quantity <= 0) {
-            this.showMessage(
-                'Warehouse empty! Order more products.'
-            );
-
-            return;
-        }
-
-        this.economy.addXP(1);
-
-        this.productUI.refresh();
-
-        this.showMessage(
-            `📦 Restocked ${quantity} products!`
-        );
     }
 
     showMessage(message) {

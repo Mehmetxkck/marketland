@@ -1,3 +1,30 @@
+const suppliers = [
+    {
+        id: 'express',
+        name: 'Express Supplier',
+        icon: '🚐',
+        quantity: 10,
+        priceMultiplier: 1.2,
+        timeMultiplier: 1
+    },
+    {
+        id: 'local',
+        name: 'Local Supplier',
+        icon: '🚚',
+        quantity: 25,
+        priceMultiplier: 1,
+        timeMultiplier: 4
+    },
+    {
+        id: 'wholesale',
+        name: 'Wholesale Supplier',
+        icon: '🚛',
+        quantity: 100,
+        priceMultiplier: 0.8,
+        timeMultiplier: 12
+    }
+];
+
 export const ProductData = {
     shelf: {
         name: 'Groceries',
@@ -6,7 +33,7 @@ export const ProductData = {
         restockPrice: 10,
         xp: 3,
         deliveryTime: 15,
-        orderSizes: [10, 25, 50, 100]
+        suppliers
     },
 
     fruit: {
@@ -16,7 +43,7 @@ export const ProductData = {
         restockPrice: 15,
         xp: 4,
         deliveryTime: 20,
-        orderSizes: [10, 25, 50, 100]
+        suppliers
     },
 
     fridge: {
@@ -26,7 +53,7 @@ export const ProductData = {
         restockPrice: 20,
         xp: 5,
         deliveryTime: 30,
-        orderSizes: [10, 25, 50, 100]
+        suppliers
     },
 
     bakery: {
@@ -36,6 +63,39 @@ export const ProductData = {
         restockPrice: 12,
         xp: 3,
         deliveryTime: 15,
-        orderSizes: [10, 25, 50, 100]
+        suppliers
     }
 };
+
+export function getSupplierOffer(type, supplierId) {
+    const product = ProductData[type];
+
+    if (!product) return null;
+
+    const supplier = product.suppliers.find(
+        item => item.id === supplierId
+    );
+
+    if (!supplier) return null;
+
+    const cost = Math.ceil(
+        product.restockPrice *
+        supplier.quantity *
+        supplier.priceMultiplier
+    );
+
+    const duration = Math.ceil(
+        product.deliveryTime *
+        supplier.timeMultiplier
+    );
+
+    return {
+        ...supplier,
+        cost,
+        duration,
+        revenue:
+            product.sellPrice * supplier.quantity,
+        profit:
+            product.sellPrice * supplier.quantity - cost
+    };
+}

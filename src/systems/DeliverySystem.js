@@ -1,4 +1,7 @@
-import { ProductData } from '../data/ProductData.js';
+import {
+    ProductData,
+    getSupplierOffer
+} from '../data/ProductData.js';
 
 export default class DeliverySystem {
     constructor(scene, economy, inventory) {
@@ -10,7 +13,6 @@ export default class DeliverySystem {
         this.nextId = 1;
 
         this.maxOrders = 4;
-
         this.listeners = new Set();
 
         this.scene.time.addEvent({
@@ -20,20 +22,16 @@ export default class DeliverySystem {
         });
     }
 
-    placeOrder(type, quantity) {
-        const product = ProductData[type];
+    placeOrder(type, supplierId) {
+        const offer = getSupplierOffer(
+            type,
+            supplierId
+        );
 
-        if (!product) {
+        if (!offer) {
             return {
                 success: false,
-                message: 'Invalid product.'
-            };
-        }
-
-        if (!product.orderSizes.includes(quantity)) {
-            return {
-                success: false,
-                message: 'Invalid order quantity.'
+                message: 'Invalid supplier.'
             };
         }
 
@@ -44,24 +42,22 @@ export default class DeliverySystem {
             };
         }
 
-        const cost = product.restockPrice * quantity;
-
-        if (!this.economy.canAfford(cost)) {
+        if (!this.economy.canAfford(offer.cost)) {
             return {
                 success: false,
                 message: 'Not enough coins.'
             };
         }
 
-        if (!this.inventory.reserve(quantity)) {
+        if (!this.inventory.reserve(offer.quantity)) {
             return {
                 success: false,
-                message: 'Not enough warehouse space.'
+                message: 'Not enough stockroom space.'
             };
         }
 
-        if (!this.economy.spend(cost)) {
-            this.inventory.release(quantity);
+        if (!this.economy.spend(offer.cost)) {
+            this.inventory.release(offer.quantity);
 
             return {
                 success: false,
@@ -69,22 +65,19 @@ export default class DeliverySystem {
             };
         }
 
-        const duration = Math.ceil(
-            product.deliveryTime *
-            Math.sqrt(quantity / 10)
-        );
-
         const order = {
             id: this.nextId++,
             type,
-            quantity,
-            cost,
-            duration,
-            remaining: duration
+            supplierId,
+            supplierName: offer.name,
+            quantity: offer.quantity,
+            cost: offer.cost,
+            duration: offer.duration,
+            remaining: offer.duration,
+            status: 'delivering'
         };
 
         this.orders.push(order);
-
         this.notify();
 
         return {
@@ -94,55 +87,89 @@ export default class DeliverySystem {
     }
 
     update() {
-        if (this.orders.length === 0) {
-            return;
-        }
+        let changed = false;
 
-        for (const order of [...this.orders]) {
-            order.remaining--;
+        for (const order of this.orders) {
+            if (order.status !== 'delivering') {
+                continue;
+            }
 
-            if (order.remaining <= 0) {
-                this.completeOrder(order);
+            order.remaining = Math.max(
+                0,
+                order.remaining - 1
+            );
+
+            changed = true;
+
+            if (order.remaining === 0) {
+                order.status = 'ready';
+
+                this.showNotification(
+                    `🚚 ${ProductData[order.type].name} delivery is ready!`
+                );
             }
         }
 
-        this.notify();
+        if (changed) {
+            this.notify();
+        }
     }
 
-    completeOrder(order) {
+    collectOrder(id) {
+        const order = this.orders.find(
+            item => item.id === id
+        );
+
+        if (!order || order.status !== 'ready') {
+            return {
+                success: false,
+                message: 'Delivery is not ready.'
+            };
+        }
+
         const received = this.inventory.receive(
             order.type,
             order.quantity
         );
 
         if (!received) {
-            this.inventory.release(order.quantity);
-            this.economy.earn(order.cost);
-        } else {
-            this.economy.addXP(
-                Math.max(
-                    1,
-                    Math.floor(order.quantity / 10)
-                )
-            );
-
-            this.showDeliveryNotification(order);
+            return {
+                success: false,
+                message: 'Unable to collect delivery.'
+            };
         }
 
         this.orders = this.orders.filter(
-            item => item.id !== order.id
+            item => item.id !== id
         );
+
+        this.economy.addXP(
+            Math.max(
+                1,
+                Math.floor(order.quantity / 10)
+            )
+        );
+
+        this.showNotification(
+            `📦 ${order.quantity} ${ProductData[order.type].name} collected!`
+        );
+
+        this.notify();
+
+        return {
+            success: true,
+            message: 'Products added to stockroom.'
+        };
     }
 
-    showDeliveryNotification(order) {
-        const product = ProductData[order.type];
+    showNotification(message) {
+        const notification =
+            document.createElement('div');
 
-        const notification = document.createElement('div');
+        notification.className =
+            'delivery-notification';
 
-        notification.className = 'delivery-notification';
-
-        notification.textContent =
-            `🚚 ${order.quantity} ${product.name} delivered!`;
+        notification.textContent = message;
 
         document.body.appendChild(notification);
 
@@ -154,7 +181,9 @@ export default class DeliverySystem {
     subscribe(callback) {
         this.listeners.add(callback);
 
-        return () => this.listeners.delete(callback);
+        return () => {
+            this.listeners.delete(callback);
+        };
     }
 
     notify() {
