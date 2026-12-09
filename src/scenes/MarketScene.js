@@ -1,8 +1,14 @@
 import Phaser from 'phaser';
 
 import { GameConfig } from '../config/GameConfig.js';
+
 import MarketFloor from '../world/MarketFloor.js';
 import MarketWalls from '../world/MarketWalls.js';
+
+import EconomySystem from '../systems/EconomySystem.js';
+import PlacementSystem from '../systems/PlacementSystem.js';
+
+import ShopUI from '../ui/ShopUI.js';
 
 export default class MarketScene extends Phaser.Scene {
     constructor() {
@@ -17,6 +23,18 @@ export default class MarketScene extends Phaser.Scene {
         this.floor = new MarketFloor(this);
         this.walls = new MarketWalls(this);
 
+        this.floor.graphics.setDepth(-2);
+        this.walls.graphics.setDepth(-1);
+
+        this.economy = new EconomySystem();
+
+        this.placement = new PlacementSystem(
+            this,
+            this.economy
+        );
+
+        this.shop = new ShopUI(this.placement);
+
         this.cameras.main.centerOn(32, 150);
 
         this.setupCameraControls();
@@ -27,6 +45,8 @@ export default class MarketScene extends Phaser.Scene {
 
         this.input.on('pointermove', (pointer) => {
             if (!pointer.isDown) return;
+
+            if (this.placement.selectedType) return;
 
             camera.scrollX -=
                 (pointer.x - pointer.prevPosition.x)
