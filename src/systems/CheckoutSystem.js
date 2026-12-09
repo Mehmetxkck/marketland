@@ -172,6 +172,7 @@ export default class CheckoutSystem {
 
         this.syncCashiers();
 
+        const started = this.scene.time.now;
         const deadline =
             this.scene.time.now +
             this.maxWaitingTime;
@@ -215,6 +216,11 @@ export default class CheckoutSystem {
         }
 
         if (!target || !queue) {
+            let reachable = false;
+            for (const checkout of this.getCheckouts()) {
+                if (await this.customers.pathfinding.findPathToItem({ x: customer.gridX, y: customer.gridY }, checkout)) { reachable = true; break; }
+            }
+            this.scene.satisfactionSystem?.complain(customer, reachable ? 'queue' : 'checkoutPath');
             return false;
         }
 
@@ -237,6 +243,7 @@ export default class CheckoutSystem {
                     this.scene.time.now >= deadline ||
                     !this.cashiers.has(checkout)
                 ) {
+                    this.scene.satisfactionSystem?.complain(customer, 'queue');
                     return false;
                 }
 
@@ -261,7 +268,7 @@ export default class CheckoutSystem {
                         checkout
                     );
 
-            if (!path) return false;
+            if (!path) { this.scene.satisfactionSystem?.complain(customer, 'checkoutPath'); return false; }
 
             const moved =
                 await customer.moveAlong(path);
@@ -270,6 +277,7 @@ export default class CheckoutSystem {
                 return false;
             }
 
+            if (this.scene.time.now - started >= 8000) this.scene.satisfactionSystem?.complain(customer, 'queue');
             customer.setState(
                 'paying',
                 '💵'

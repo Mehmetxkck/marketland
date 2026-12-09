@@ -1,3 +1,4 @@
+import SatisfactionSystem from '../systems/SatisfactionSystem.js';
 import Phaser from 'phaser';
 
 import { GameConfig } from '../config/GameConfig.js';
@@ -86,6 +87,8 @@ export default class MarketScene extends Phaser.Scene {
 
         this.attractionSystem =
             new AttractionSystem(this);
+
+        this.satisfactionSystem = new SatisfactionSystem(this);
 
         this.setupPlacementRules();
         this.setupMenuControls();

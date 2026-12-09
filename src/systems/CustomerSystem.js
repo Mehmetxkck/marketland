@@ -177,6 +177,7 @@ export default class CustomerSystem {
         let paid = false;
 
         try {
+            this.scene.satisfactionSystem?.assessMarket(customer);
             customer.setState('shopping', '🛒');
 
             let failedAttempts = 0;
@@ -193,6 +194,7 @@ export default class CustomerSystem {
                     );
 
                 if (!target) {
+                    if (this.getAffordableShelves(customer).length) this.scene.satisfactionSystem?.complain(customer, 'shelfPath');
                     break;
                 }
 
@@ -248,7 +250,7 @@ export default class CustomerSystem {
             }
 
             if (customer.basket.length === 0) {
-                customer.happiness = 50;
+                customer.happiness = Math.min(customer.happiness, 50);
 
                 customer.setState(
                     'unhappy',
@@ -265,7 +267,7 @@ export default class CustomerSystem {
             );
 
             if (!paid) {
-                customer.happiness = 40;
+                customer.happiness = Math.min(customer.happiness, 40);
 
                 customer.setState(
                     'unhappy',
@@ -466,6 +468,7 @@ export default class CustomerSystem {
                 item => item !== customer
             );
 
+        this.scene.satisfactionSystem?.record(customer);
         customer.destroy();
 
         this.updateUI();

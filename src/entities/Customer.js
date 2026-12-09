@@ -70,7 +70,7 @@ export default class Customer {
     getRemainingBudget() {
         return Math.max(
             0,
-            this.budget - this.getBasketTotal()
+            Math.floor(this.budget * (0.5 + this.happiness / 200)) - this.getBasketTotal()
         );
     }
 

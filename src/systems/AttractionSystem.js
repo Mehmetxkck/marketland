@@ -163,15 +163,9 @@ export default class AttractionSystem {
         );
 
         if (!target) {
-            const exists = this.getItems().some(
-                item => item.data.category === category
-            );
-
-            if (exists) {
-                customer.happiness = Math.max(
-                    0,
-                    customer.happiness - 15
-                );
+            const items = this.getItems().filter(item => item.data.category === category);
+            if (items.length && items.every(item => category === 'attraction' ? item.getRemainingCharge() === 0 : item.loads === 0)) {
+                this.scene.satisfactionSystem?.complain(customer, category === 'attraction' ? 'charge' : 'reload');
             }
 
             return false;
