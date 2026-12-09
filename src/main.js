@@ -1,3 +1,4 @@
+import './visuals/OriginalQuestUI.js';
 import Phaser from 'phaser';
 
 import MarketScene from './scenes/MarketScene.js';
