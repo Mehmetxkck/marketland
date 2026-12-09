@@ -25,4 +25,4 @@ htmlcov/
 *.sqlite3
 *.db
 
-backups/
+backups/.asset-venv/
