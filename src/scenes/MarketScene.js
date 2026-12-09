@@ -11,10 +11,12 @@ import CustomerSystem from '../systems/CustomerSystem.js';
 import InventorySystem from '../systems/InventorySystem.js';
 import DeliverySystem from '../systems/DeliverySystem.js';
 import BuildSystem from '../systems/BuildSystem.js';
+import LuxurySystem from '../systems/LuxurySystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
 import ProductUI from '../ui/ProductUI.js';
 import BuildUI from '../ui/BuildUI.js';
+import DecorationUI from '../ui/DecorationUI.js';
 
 import { toGrid } from '../utils/Isometric.js';
 import { ProductData } from '../data/ProductData.js';
@@ -72,6 +74,10 @@ export default class MarketScene extends Phaser.Scene {
             this.buildSystem
         );
 
+        this.luxurySystem = new LuxurySystem(this);
+
+        this.decorationUI = new DecorationUI(this);
+
         this.setupPlacementRules();
         this.setupMenuControls();
 
@@ -90,6 +96,13 @@ export default class MarketScene extends Phaser.Scene {
                         .contains('hidden')
                 ) {
                     this.productUI.refresh();
+                }
+
+                if (
+                    !this.decorationUI.panel.classList
+                        .contains('hidden')
+                ) {
+                    this.decorationUI.refresh();
                 }
 
                 this.buildUI.refresh();
@@ -145,6 +158,7 @@ export default class MarketScene extends Phaser.Scene {
             }
 
             this.productUI.close();
+            this.decorationUI.close();
 
             if (this.buildSystem.active) {
                 this.buildSystem.clearSelection();
@@ -158,6 +172,7 @@ export default class MarketScene extends Phaser.Scene {
         document.querySelector('#shop-button')
             .addEventListener('click', () => {
                 this.productUI.close();
+                this.decorationUI.close();
 
                 document.querySelector('#build-panel')
                     ?.classList.add('hidden');
@@ -165,6 +180,8 @@ export default class MarketScene extends Phaser.Scene {
 
         document.querySelector('#products-button')
             .addEventListener('click', () => {
+                this.decorationUI.close();
+
                 document.querySelector('#build-panel')
                     ?.classList.add('hidden');
 
@@ -174,6 +191,7 @@ export default class MarketScene extends Phaser.Scene {
         document.querySelector('#build-button')
             .addEventListener('click', () => {
                 this.productUI.close();
+                this.decorationUI.close();
             });
     }
 
@@ -283,6 +301,8 @@ export default class MarketScene extends Phaser.Scene {
             ) {
                 return;
             }
+
+            this.decorationUI.close();
 
             this.productUI.openForFurniture(item);
         });

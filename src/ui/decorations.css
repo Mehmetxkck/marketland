@@ -1,0 +1,180 @@
+.luxury-stat {
+    background: linear-gradient(#edfaff,
+            #cce8f4);
+
+    border-color: #6ca5c7;
+    color: #326b94;
+
+    box-shadow: 0 4px 0 #5286a8;
+}
+
+#decoration-panel {
+    position: fixed;
+
+    bottom: 130px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 650px;
+    max-width: 95vw;
+    max-height: 70vh;
+
+    overflow-y: auto;
+
+    padding: 18px;
+
+    background: #fff3d4;
+
+    border: 5px solid #9b713b;
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 0 #79532c,
+        0 12px 35px #0004;
+
+    color: #704923;
+
+    z-index: 25;
+}
+
+.decoration-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 18px;
+}
+
+#close-decorations {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+
+    background: linear-gradient(#ff7777,
+            #cc3939);
+
+    border-color: #9b3030;
+    box-shadow: 0 3px 0 #9b3030;
+}
+
+#luxury-summary {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+    padding: 18px;
+
+    background: linear-gradient(#f1fbff,
+            #d5eaf7);
+
+    border: 3px solid #81b2d2;
+    border-radius: 14px;
+
+    color: #326b94;
+}
+
+.luxury-diamond {
+    font-size: 50px;
+}
+
+#luxury-summary p {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#luxury-total {
+    display: block;
+
+    font-size: 32px;
+    margin-top: 5px;
+}
+
+#decoration-count {
+    font-size: 13px;
+
+    margin: 12px 0;
+
+    color: #886c45;
+}
+
+#decoration-message {
+    min-height: 20px;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    color: #c43b3b;
+}
+
+.decoration-category {
+    padding: 10px;
+
+    margin: 10px 0;
+
+    background: #ead9b2;
+
+    border-radius: 8px;
+
+    font-weight: bold;
+}
+
+#decoration-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 12px;
+}
+
+.decoration-card {
+    padding: 15px;
+
+    background: #fffdf4;
+
+    border: 2px solid #d7bf8d;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.decoration-icon {
+    font-size: 55px;
+
+    margin-bottom: 10px;
+}
+
+.decoration-card h3 {
+    font-size: 15px;
+
+    margin-bottom: 12px;
+}
+
+.decoration-card p {
+    font-size: 13px;
+
+    margin: 8px 0;
+}
+
+.decoration-luxury {
+    color: #3277b4;
+    font-weight: bold;
+}
+
+.decoration-level {
+    color: #886c45;
+    font-size: 11px !important;
+}
+
+.decoration-card button {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+
+    margin-top: 10px;
+}
+
+@media (max-width: 550px) {
+    #decoration-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
