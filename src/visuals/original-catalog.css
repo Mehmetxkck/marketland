@@ -1,0 +1,259 @@
+/* Original Marketland catalog */
+
+#shop-panel .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,
+            minmax(135px, 1fr));
+    gap: 10px;
+}
+
+.original-shop-item {
+    position: relative;
+    min-height: 195px;
+    padding: 10px;
+    border: 2px solid #d6bb85;
+    border-radius: 10px;
+    background: linear-gradient(180deg,
+            #fffdf4,
+            #f2e3bf);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.original-shop-item .item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 92px;
+    margin: 5px auto;
+    font-size: 42px;
+}
+
+.original-catalog-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+}
+
+.original-shop-item h3 {
+    min-height: 32px;
+    margin: 5px 0;
+    font-size: 13px;
+    line-height: 16px;
+    color: #60451f;
+}
+
+.original-shop-item p {
+    margin: 5px 0;
+    font-size: 13px;
+    font-weight: bold;
+    color: #805716;
+}
+
+.catalog-level {
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: #ead6a9;
+    color: #765624;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.original-shop-item button {
+    width: 100%;
+    min-height: 30px;
+    margin-top: 5px;
+    border: 1px solid #528b29;
+    border-radius: 6px;
+    background: linear-gradient(#a4d76a,
+            #69ac35);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.original-shop-item button:disabled {
+    background: #b9b6ae;
+    border-color: #9a978f;
+    color: #ffffff;
+    cursor: not-allowed;
+}
+
+.catalog-locked .original-catalog-image {
+    filter: grayscale(1);
+    opacity: 0.65;
+}
+
+.catalog-locked .catalog-level {
+    background: #d6d2c9;
+    color: #68645d;
+}
+
+/* Product categories */
+
+#product-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,
+            minmax(78px, 1fr));
+    gap: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 5px;
+}
+
+.original-product-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 94px;
+    padding: 6px 3px;
+    border: 2px solid #d5c19a;
+    border-radius: 8px;
+    background: #fff9e9;
+    cursor: pointer;
+}
+
+.original-product-tab.active {
+    border-color: #74ae37;
+    background: #eaf6d5;
+    box-shadow: 0 0 0 1px #74ae37;
+}
+
+.catalog-tab-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    font-size: 30px;
+}
+
+.original-product-tab small {
+    display: block;
+    min-height: 24px;
+    font-size: 10px;
+    line-height: 12px;
+    color: #654b2b;
+    text-align: center;
+}
+
+.catalog-tab-stock {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 15px;
+    padding: 2px 4px;
+    border-radius: 8px;
+    background: #654b2b;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: bold;
+}
+
+.selected-product-icon {
+    width: 85px;
+    height: 85px;
+    flex-shrink: 0;
+}
+
+/* Shelf stock meter */
+
+.catalog-stock-meter {
+    margin-top: 10px;
+    padding: 8px;
+    border: 1px solid #ddcba6;
+    border-radius: 7px;
+    background: #fff9ec;
+}
+
+.catalog-stock-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 11px;
+    color: #6d542f;
+}
+
+.catalog-stock-track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #ddd3bc;
+    box-shadow: inset 0 1px 3px #0002;
+}
+
+.catalog-stock-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 180ms ease;
+}
+
+.catalog-stock-fill.full {
+    background: #69b63c;
+}
+
+.catalog-stock-fill.partial {
+    background: #91bd47;
+}
+
+.catalog-stock-fill.low {
+    background: #efa62f;
+}
+
+.catalog-stock-fill.empty {
+    background: #d84b3d;
+}
+
+.catalog-stock-status {
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.catalog-stock-status.full,
+.catalog-stock-status.partial {
+    color: #52872d;
+}
+
+.catalog-stock-status.low {
+    color: #c48016;
+}
+
+.catalog-stock-status.empty {
+    color: #d33b30;
+}
+
+@media (max-width: 600px) {
+    #shop-panel .shop-grid {
+        grid-template-columns: repeat(auto-fill,
+                minmax(110px, 1fr));
+    }
+
+    #product-tabs {
+        max-height: 210px;
+        grid-template-columns: repeat(auto-fill,
+                minmax(65px, 1fr));
+    }
+
+    .original-shop-item {
+        min-height: 175px;
+    }
+
+    .original-shop-item .item-icon {
+        height: 75px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .catalog-stock-fill {
+        transition: none;
+    }
+}

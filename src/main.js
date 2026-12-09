@@ -60,6 +60,14 @@ import {
   installOriginalShelfRenderer
 } from './visuals/OriginalShelfRenderer.js';
 
+import {
+  installOriginalCatalogUI
+} from './visuals/OriginalCatalogUI.js';
+
+import {
+  installShelfStockVisual
+} from './visuals/ShelfStockVisual.js';
+
 import './style.css';
 import './visuals/performance.css';
 
@@ -75,6 +83,8 @@ installVIPVisual();
 installEnvironmentDetails();
 installCustomerSpriteIntegration();
 installOriginalShelfRenderer();
+installShelfStockVisual();
+installOriginalCatalogUI();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
