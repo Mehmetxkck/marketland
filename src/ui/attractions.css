@@ -1,0 +1,154 @@
+#attractions-panel,
+#attraction-info-panel {
+    position: fixed;
+    padding: 18px;
+    background: #fff3d4;
+    border: 5px solid #9b713b;
+    border-radius: 18px;
+    box-shadow:
+        0 7px 0 #79532c,
+        0 12px 30px #0004;
+    color: #704923;
+    z-index: 36;
+    overflow-y: auto;
+}
+
+#attractions-panel {
+    bottom: 145px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 650px;
+    max-width: 95vw;
+    max-height: 70vh;
+}
+
+.attractions-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.attractions-header button {
+    min-width: 32px;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(#ff7777, #cc3939);
+    border-color: #9b3030;
+    box-shadow: 0 3px 0 #9b3030;
+}
+
+.attraction-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.attraction-tabs button {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    background: #e5d4ac;
+    border-color: #b79a61;
+    color: #704923;
+    text-shadow: none;
+    box-shadow: none;
+}
+
+.attraction-tabs button.selected {
+    background: #fff0a1;
+    border-color: #cda63d;
+}
+
+#attraction-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.attraction-card {
+    padding: 16px;
+    background: #fffdf4;
+    border: 2px solid #d7bf8d;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.attraction-icon {
+    font-size: 55px;
+    margin-bottom: 12px;
+}
+
+.attraction-card h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.attraction-card p {
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+.attraction-card button {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    margin-top: 10px;
+}
+
+#attraction-summary {
+    margin-top: 18px;
+    padding: 12px;
+    background: #ead9b2;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+#attraction-info-panel {
+    top: 50%;
+    right: 110px;
+    transform: translateY(-50%);
+    width: 260px;
+    max-width: 85vw;
+    max-height: 70vh;
+    text-align: center;
+}
+
+#attraction-item-icon {
+    font-size: 60px;
+    margin: 12px 0;
+}
+
+#attraction-item-details {
+    padding: 12px;
+    margin: 15px 0;
+    background: #fffdf4;
+    border: 2px solid #d7bf8d;
+    border-radius: 10px;
+}
+
+#attraction-item-details p {
+    margin: 8px 0;
+    font-size: 13px;
+}
+
+#attraction-service-button {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    #attraction-info-panel {
+        right: 65px;
+        width: 210px;
+    }
+
+    .attraction-card {
+        padding: 10px;
+    }
+}
