@@ -1,8 +1,16 @@
 import Customer from '../entities/Customer.js';
+
 import PathfindingSystem from './PathfindingSystem.js';
 
 import { ProductData } from '../data/ProductData.js';
+
+import {
+    getRandomCustomer
+} from '../data/CustomerData.js';
+
 import { GameConfig } from '../config/GameConfig.js';
+
+import CustomerUI from '../ui/CustomerUI.js';
 
 export default class CustomerSystem {
     constructor(scene, placement, economy) {
@@ -10,14 +18,17 @@ export default class CustomerSystem {
         this.placement = placement;
         this.economy = economy;
 
-        this.pathfinding = new PathfindingSystem(placement);
+        this.pathfinding =
+            new PathfindingSystem(placement);
 
         this.customers = [];
-        this.nextId = 1;
 
+        this.nextId = 1;
         this.maxCustomers = 8;
+
         this.totalCustomers = 0;
         this.totalSales = 0;
+        this.totalProductsSold = 0;
 
         this.busyCheckouts = new Set();
 
@@ -26,19 +37,29 @@ export default class CustomerSystem {
             y: GameConfig.mapHeight - 1
         };
 
+        this.customerUI = new CustomerUI(scene);
+
         this.scene.time.addEvent({
             delay: 3500,
-            callback: () => this.spawnCustomer(),
-            loop: true
+            loop: true,
+            callback: () => {
+                this.spawnCustomer();
+            }
         });
 
         this.updateUI();
     }
 
+    getLuxuryPoints() {
+        return this.scene.luxurySystem
+            ?.getPoints() ?? 0;
+    }
+
     getProductShelves() {
-        return this.placement.items.filter(item =>
-            ProductData[item.type] &&
-            item.stock > 0
+        return this.placement.items.filter(
+            item =>
+                ProductData[item.type] &&
+                item.stock > 0
         );
     }
 
@@ -48,13 +69,32 @@ export default class CustomerSystem {
         );
     }
 
+    getAffordableShelves(customer) {
+        return this.getProductShelves().filter(
+            shelf => customer.canPurchase(
+                ProductData[shelf.type]
+            )
+        );
+    }
+
     spawnCustomer() {
-        if (this.customers.length >= this.maxCustomers) {
+        if (
+            this.scene.buildSystem?.active ||
+            this.scene.buildSystem?.pending
+        ) {
             return;
         }
 
-        if (this.getProductShelves().length === 0) return;
-        if (this.getCheckouts().length === 0) return;
+        if (
+            this.customers.length >=
+            this.maxCustomers
+        ) {
+            return;
+        }
+
+        if (this.getCheckouts().length === 0) {
+            return;
+        }
 
         if (
             this.placement.isOccupied(
@@ -65,20 +105,29 @@ export default class CustomerSystem {
             return;
         }
 
+        const customerType = getRandomCustomer(
+            this.getLuxuryPoints()
+        );
+
         const customer = new Customer(
             this.scene,
             this.nextId++,
             this.entrance.x,
-            this.entrance.y
+            this.entrance.y,
+            customerType
         );
 
         this.customers.push(customer);
 
         this.totalCustomers++;
+
         this.updateUI();
 
         this.runCustomer(customer).catch(error => {
-            console.error('Customer error:', error);
+            console.error(
+                'Customer error:',
+                error
+            );
 
             if (customer.active) {
                 this.removeCustomer(customer);
@@ -86,17 +135,16 @@ export default class CustomerSystem {
         });
     }
 
-    async runCustomer(customer) {
-        try {
-            customer.setState('shopping', '🛒');
+    async findReachableShelf(customer) {
+        const shelves =
+            this.getAffordableShelves(customer);
 
-            const shelves = this.getProductShelves();
+        let bestShelf = null;
+        let bestPath = null;
 
-            let selectedShelf = null;
-            let selectedPath = null;
-
-            for (const shelf of shelves) {
-                const path = await this.pathfinding.findPathToItem(
+        for (const shelf of shelves) {
+            const path =
+                await this.pathfinding.findPathToItem(
                     {
                         x: customer.gridX,
                         y: customer.gridY
@@ -104,106 +152,133 @@ export default class CustomerSystem {
                     shelf
                 );
 
-                if (
-                    path &&
-                    (!selectedPath ||
-                        path.length < selectedPath.length)
-                ) {
-                    selectedShelf = shelf;
-                    selectedPath = path;
+            if (!path) continue;
+
+            if (
+                !bestPath ||
+                path.length < bestPath.length
+            ) {
+                bestShelf = shelf;
+                bestPath = path;
+            }
+        }
+
+        if (!bestShelf) {
+            return null;
+        }
+
+        return {
+            shelf: bestShelf,
+            path: bestPath
+        };
+    }
+
+    async runCustomer(customer) {
+        let paid = false;
+
+        try {
+            customer.setState('shopping', '🛒');
+
+            let failedAttempts = 0;
+
+            while (
+                customer.active &&
+                customer.basket.length <
+                customer.maxPurchases &&
+                failedAttempts < 3
+            ) {
+                const target =
+                    await this.findReachableShelf(
+                        customer
+                    );
+
+                if (!target) {
+                    break;
                 }
+
+                const moved =
+                    await customer.moveAlong(
+                        target.path
+                    );
+
+                if (!moved) {
+                    failedAttempts++;
+                    continue;
+                }
+
+                customer.setState(
+                    'choosing',
+                    '🤔'
+                );
+
+                await customer.wait(1000);
+
+                const shelf = target.shelf;
+
+                const product =
+                    ProductData[shelf.type];
+
+                if (
+                    shelf.stock <= 0 ||
+                    !customer.canPurchase(product)
+                ) {
+                    failedAttempts++;
+                    continue;
+                }
+
+                if (
+                    customer.addProduct(
+                        shelf.type,
+                        product,
+                        shelf
+                    )
+                ) {
+                    shelf.stock--;
+                    shelf.draw();
+
+                    failedAttempts = 0;
+                }
+
+                customer.setState(
+                    'shopping',
+                    '🛒'
+                );
+
+                await customer.wait(300);
             }
 
-            if (!selectedShelf || !selectedPath) return;
+            if (customer.basket.length === 0) {
+                customer.happiness = 50;
 
-            const reachedShelf = await customer.moveAlong(
-                selectedPath
+                customer.setState(
+                    'unhappy',
+                    '😠'
+                );
+
+                await customer.wait(1000);
+
+                return;
+            }
+
+            paid = await this.goToCheckout(
+                customer
             );
 
-            if (!reachedShelf) return;
+            if (!paid) {
+                customer.happiness = 40;
 
-            customer.setState('choosing', '🤔');
-
-            await customer.wait(1000);
-
-            if (selectedShelf.stock <= 0) return;
-
-            selectedShelf.stock--;
-            selectedShelf.draw();
-
-            customer.basket.push({
-                type: selectedShelf.type,
-                product: ProductData[selectedShelf.type],
-                shelf: selectedShelf
-            });
-
-            customer.draw();
-
-            customer.setState('checkout', '💳');
-
-            let paid = false;
-
-            // Wait for an available checkout.
-            for (let attempt = 0; attempt < 20; attempt++) {
-                const checkouts = this.getCheckouts();
-
-                for (const checkout of checkouts) {
-                    if (this.busyCheckouts.has(checkout)) {
-                        continue;
-                    }
-
-                    const path =
-                        await this.pathfinding.findPathToItem(
-                            {
-                                x: customer.gridX,
-                                y: customer.gridY
-                            },
-                            checkout
-                        );
-
-                    if (
-                        !path ||
-                        this.busyCheckouts.has(checkout)
-                    ) {
-                        continue;
-                    }
-
-                    this.busyCheckouts.add(checkout);
-
-                    try {
-                        const reachedCheckout =
-                            await customer.moveAlong(path);
-
-                        if (!reachedCheckout) continue;
-
-                        customer.setState('paying', '💵');
-
-                        await customer.wait(1500);
-
-                        this.processPayment(customer);
-
-                        paid = true;
-                    } finally {
-                        this.busyCheckouts.delete(checkout);
-                    }
-
-                    if (paid) break;
-                }
-
-                if (paid) break;
-
-                customer.setState('waiting', '⏳');
+                customer.setState(
+                    'unhappy',
+                    '😠'
+                );
 
                 await customer.wait(750);
             }
-        } finally {
-            // Return unpaid products to their shelves.
-            for (const entry of customer.basket) {
-                entry.shelf.stock++;
-                entry.shelf.draw();
-            }
 
-            customer.basket = [];
+        } finally {
+            if (!paid) {
+                this.returnBasket(customer);
+            }
 
             try {
                 await this.exitCustomer(customer);
@@ -215,50 +290,170 @@ export default class CustomerSystem {
         }
     }
 
-    processPayment(customer) {
-        let total = 0;
-        let xp = 0;
+    async goToCheckout(customer) {
+        customer.setState(
+            'checkout',
+            '💳'
+        );
 
-        for (const entry of customer.basket) {
-            total += entry.product.sellPrice;
-            xp += entry.product.xp;
+        for (
+            let attempt = 0;
+            attempt < 20;
+            attempt++
+        ) {
+            const checkouts = this.getCheckouts();
+
+            for (const checkout of checkouts) {
+                if (
+                    this.busyCheckouts.has(checkout)
+                ) {
+                    continue;
+                }
+
+                const path =
+                    await this.pathfinding.findPathToItem(
+                        {
+                            x: customer.gridX,
+                            y: customer.gridY
+                        },
+                        checkout
+                    );
+
+                if (!path) continue;
+
+                if (
+                    this.busyCheckouts.has(checkout)
+                ) {
+                    continue;
+                }
+
+                this.busyCheckouts.add(checkout);
+
+                try {
+                    const moved =
+                        await customer.moveAlong(path);
+
+                    if (!moved) continue;
+
+                    customer.setState(
+                        'paying',
+                        '💵'
+                    );
+
+                    await customer.wait(1500);
+
+                    this.processPayment(customer);
+
+                    return true;
+
+                } finally {
+                    this.busyCheckouts.delete(
+                        checkout
+                    );
+                }
+            }
+
+            customer.setState(
+                'waiting',
+                '⏳'
+            );
+
+            await customer.wait(750);
         }
+
+        return false;
+    }
+
+    processPayment(customer) {
+        const total = customer.getBasketTotal();
+
+        const xp = customer.basket.reduce(
+            (sum, item) =>
+                sum + item.product.xp,
+            0
+        );
+
+        const quantity = customer.basket.length;
 
         this.economy.earn(total);
         this.economy.addXP(xp);
 
         this.totalSales += total;
+        this.totalProductsSold += quantity;
 
         this.showFloatingText(
             customer.position.x,
-            customer.position.y - 70,
+            customer.position.y - 60,
             `+${total} 🪙`,
-            '#62ed49'
+            '#65cf43'
         );
 
         this.showFloatingText(
-            customer.position.x + 25,
-            customer.position.y - 95,
+            customer.position.x,
+            customer.position.y - 85,
             `+${xp} XP`,
-            '#55caff'
+            '#62b9ff'
         );
 
         customer.basket = [];
+
         customer.draw();
 
         this.updateUI();
     }
 
-    async exitCustomer(customer) {
-        customer.setState('leaving', '😊');
+    returnBasket(customer) {
+        for (const item of customer.basket) {
+            const shelf = item.shelf;
 
-        const path = await this.pathfinding.findPath(
-            {
-                x: customer.gridX,
-                y: customer.gridY
-            },
-            this.entrance
-        );
+            if (
+                this.placement.items.includes(shelf)
+            ) {
+                if (
+                    shelf.stock < shelf.data.capacity
+                ) {
+                    shelf.stock++;
+                    shelf.draw();
+                } else {
+                    const inventory =
+                        this.scene.inventory;
+
+                    if (inventory?.reserve(1)) {
+                        inventory.receive(
+                            item.type,
+                            1
+                        );
+                    }
+                }
+            }
+        }
+
+        customer.basket = [];
+
+        customer.draw();
+    }
+
+    async exitCustomer(customer) {
+        if (customer.happiness >= 70) {
+            customer.setState(
+                'leaving',
+                '😊'
+            );
+        } else {
+            customer.setState(
+                'leaving',
+                '😠'
+            );
+        }
+
+        const path =
+            await this.pathfinding.findPath(
+                {
+                    x: customer.gridX,
+                    y: customer.gridY
+                },
+                this.entrance
+            );
 
         if (path) {
             await customer.moveAlong(path);
@@ -266,9 +461,10 @@ export default class CustomerSystem {
     }
 
     removeCustomer(customer) {
-        this.customers = this.customers.filter(
-            item => item !== customer
-        );
+        this.customers =
+            this.customers.filter(
+                item => item !== customer
+            );
 
         customer.destroy();
 
@@ -276,29 +472,39 @@ export default class CustomerSystem {
     }
 
     showFloatingText(x, y, text, color) {
-        const label = this.scene.add.text(x, y, text, {
-            fontFamily: 'Arial',
-            fontSize: '20px',
-            fontStyle: 'bold',
-            color,
-            stroke: '#254123',
-            strokeThickness: 3
-        });
+        const label = this.scene.add.text(
+            x,
+            y,
+            text,
+            {
+                fontFamily: 'Arial',
+                fontSize: '20px',
+                fontStyle: 'bold',
+                color,
+                stroke: '#333333',
+                strokeThickness: 4
+            }
+        );
 
         label.setOrigin(0.5);
         label.setDepth(200000);
 
         this.scene.tweens.add({
             targets: label,
+
             y: y - 65,
             alpha: 0,
+
             duration: 1500,
-            onComplete: () => label.destroy()
+
+            onComplete: () => {
+                label.destroy();
+            }
         });
     }
 
     updateUI() {
-        const customers = document.querySelector(
+        const count = document.querySelector(
             '#customer-count'
         );
 
@@ -306,8 +512,8 @@ export default class CustomerSystem {
             '#total-sales'
         );
 
-        if (customers) {
-            customers.textContent =
+        if (count) {
+            count.textContent =
                 `👥 ${this.customers.length}`;
         }
 
@@ -315,5 +521,7 @@ export default class CustomerSystem {
             sales.textContent =
                 `📈 ${this.totalSales.toLocaleString()}`;
         }
+
+        this.customerUI?.refresh();
     }
 }
