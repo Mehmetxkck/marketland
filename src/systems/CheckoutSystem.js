@@ -1,5 +1,6 @@
 import Cashier from '../entities/Cashier.js';
 import OutfitUI from '../ui/OutfitUI.js';
+import PhysicalQueueSystem from './PhysicalQueueSystem.js';
 
 export default class CheckoutSystem {
     constructor(scene) {
@@ -15,11 +16,16 @@ export default class CheckoutSystem {
         this.maxQueueLength = 3;
         this.maxWaitingTime = 20000;
 
+        this.scene.checkoutSystem = this;
+
+        this.physicalQueue =
+            new PhysicalQueueSystem(scene);
+
         this.ui = new OutfitUI(this);
 
         this.setupCustomerIntegration();
 
-        this.scene.time.addEvent({
+        this.timer = scene.time.addEvent({
             delay: 100,
             loop: true,
             callback: () => this.update()
@@ -39,38 +45,32 @@ export default class CheckoutSystem {
             if (!this.cashiers.has(checkout)) {
                 this.cashiers.set(
                     checkout,
-                    new Cashier(
-                        this.scene,
-                        checkout
-                    )
+                    new Cashier(this.scene, checkout)
                 );
 
                 this.queues.set(checkout, []);
             }
         }
 
-        for (
-            const [checkout, cashier]
-            of this.cashiers
-        ) {
+        for (const [checkout, cashier] of this.cashiers) {
             if (!checkouts.includes(checkout)) {
                 cashier.destroy();
 
                 this.cashiers.delete(checkout);
                 this.queues.delete(checkout);
+
+                this.physicalQueue.release(checkout);
             }
         }
 
-        for (const queue of this.queues.values()) {
-            for (
-                let index = queue.length - 1;
-                index >= 0;
-                index--
-            ) {
-                if (!queue[index].active) {
-                    queue.splice(index, 1);
+        for (const [checkout, queue] of this.queues) {
+            for (let i = queue.length - 1; i >= 0; i--) {
+                if (!queue[i].active) {
+                    queue.splice(i, 1);
                 }
             }
+
+            this.physicalQueue.release(checkout);
         }
     }
 
@@ -83,8 +83,10 @@ export default class CheckoutSystem {
     }
 
     getCapacity() {
-        return this.getCheckouts().length *
-            this.maxQueueLength;
+        return (
+            this.getCheckouts().length *
+            this.maxQueueLength
+        );
     }
 
     getWaitingCount() {
@@ -123,8 +125,7 @@ export default class CheckoutSystem {
             if (capacity === 0) return;
 
             if (
-                this.customers.customers.length >=
-                capacity
+                this.customers.customers.length >= capacity
             ) {
                 return;
             }
@@ -144,22 +145,18 @@ export default class CheckoutSystem {
         for (const checkout of this.getCheckouts()) {
             const queue = this.getQueue(checkout);
 
-            if (
-                queue.length >=
-                this.maxQueueLength
-            ) {
+            if (queue.length >= this.maxQueueLength) {
                 continue;
             }
 
             const path =
-                await this.customers.pathfinding
-                    .findPathToItem(
-                        {
-                            x: customer.gridX,
-                            y: customer.gridY
-                        },
-                        checkout
-                    );
+                await this.customers.pathfinding.findPathToItem(
+                    {
+                        x: customer.gridX,
+                        y: customer.gridY
+                    },
+                    checkout
+                );
 
             if (!customer.active) return null;
             if (!path) continue;
@@ -183,20 +180,19 @@ export default class CheckoutSystem {
         if (!customer.active) return;
 
         this.scene.satisfactionSystem
-            ?.complain(customer, type);
+            ?.complain?.(customer, type);
     }
 
     async hasReachableCheckout(customer) {
         for (const checkout of this.getCheckouts()) {
             const path =
-                await this.customers.pathfinding
-                    .findPathToItem(
-                        {
-                            x: customer.gridX,
-                            y: customer.gridY
-                        },
-                        checkout
-                    );
+                await this.customers.pathfinding.findPathToItem(
+                    {
+                        x: customer.gridX,
+                        y: customer.gridY
+                    },
+                    checkout
+                );
 
             if (path) return true;
         }
@@ -212,9 +208,7 @@ export default class CheckoutSystem {
         this.syncCashiers();
 
         const started = this.scene.time.now;
-
-        const deadline =
-            started + this.maxWaitingTime;
+        const deadline = started + this.maxWaitingTime;
 
         let target = null;
         let queue = null;
@@ -223,23 +217,16 @@ export default class CheckoutSystem {
             customer.active &&
             this.scene.time.now < deadline
         ) {
-            target = await this.findCheckout(
-                customer
-            );
+            target = await this.findCheckout(customer);
 
-            if (!customer.active) {
-                return false;
-            }
+            if (!customer.active) return false;
 
             if (target) {
-                queue = this.queues.get(
-                    target.checkout
-                );
+                queue = this.queues.get(target.checkout);
 
                 if (
                     queue &&
-                    queue.length <
-                    this.maxQueueLength
+                    queue.length < this.maxQueueLength
                 ) {
                     queue.push(customer);
                     break;
@@ -256,15 +243,11 @@ export default class CheckoutSystem {
 
         if (!target || !queue) {
             const reachable =
-                await this.hasReachableCheckout(
-                    customer
-                );
+                await this.hasReachableCheckout(customer);
 
             this.complain(
                 customer,
-                reachable
-                    ? 'queue'
-                    : 'checkoutPath'
+                reachable ? 'queue' : 'checkoutPath'
             );
 
             return false;
@@ -283,27 +266,34 @@ export default class CheckoutSystem {
                     this.scene.time.now >= deadline ||
                     !this.cashiers.has(checkout)
                 ) {
-                    this.complain(
-                        customer,
-                        'queue'
-                    );
+                    this.complain(customer, 'queue');
 
                     return false;
                 }
 
-                cashier =
-                    this.cashiers.get(checkout);
+                cashier = this.cashiers.get(checkout);
+
+                const index = queue.indexOf(customer);
+
+                if (index === -1) return false;
 
                 if (
-                    queue[0] === customer &&
+                    index === 0 &&
                     cashier.active &&
                     !cashier.busy
                 ) {
                     cashier.setBusy(true);
-
                     ownsCashier = true;
 
                     break;
+                }
+
+                if (index > 0) {
+                    await this.physicalQueue.moveCustomer(
+                        checkout,
+                        customer,
+                        index
+                    );
                 }
 
                 await customer.wait(250);
@@ -317,27 +307,32 @@ export default class CheckoutSystem {
                 return false;
             }
 
-            const path =
-                await this.customers.pathfinding
-                    .findPathToItem(
+            let path =
+                await this.physicalQueue.getPath(
+                    checkout,
+                    customer,
+                    0
+                );
+
+            // Fallback for small or crowded markets.
+            if (!path) {
+                path =
+                    await this.customers.pathfinding.findPathToItem(
                         {
                             x: customer.gridX,
                             y: customer.gridY
                         },
                         checkout
                     );
+            }
 
             if (!path) {
-                this.complain(
-                    customer,
-                    'checkoutPath'
-                );
+                this.complain(customer, 'checkoutPath');
 
                 return false;
             }
 
-            const moved =
-                await customer.moveAlong(path);
+            const moved = await customer.moveAlong(path);
 
             if (
                 !moved ||
@@ -347,17 +342,13 @@ export default class CheckoutSystem {
                 return false;
             }
 
-            if (
-                this.scene.time.now - started >= 8000
-            ) {
+            if (this.scene.time.now - started >= 8000) {
                 this.complain(customer, 'queue');
             }
 
             customer.setState('paying', '💵');
 
-            await customer.wait(
-                this.paymentTime
-            );
+            await customer.wait(this.paymentTime);
 
             if (
                 !customer.active ||
@@ -367,12 +358,9 @@ export default class CheckoutSystem {
                 return false;
             }
 
-            const total =
-                customer.getBasketTotal();
+            const total = customer.getBasketTotal();
 
-            this.customers.processPayment(
-                customer
-            );
+            this.customers.processPayment(customer);
 
             cashier.registerSale(total);
 
@@ -383,12 +371,13 @@ export default class CheckoutSystem {
                 cashier?.setBusy(false);
             }
 
-            const index =
-                queue.indexOf(customer);
+            const index = queue.indexOf(customer);
 
             if (index !== -1) {
                 queue.splice(index, 1);
             }
+
+            this.physicalQueue.release(checkout);
 
             this.ui.refresh();
         }
@@ -397,13 +386,23 @@ export default class CheckoutSystem {
     update() {
         this.syncCashiers();
 
-        for (
-            const cashier
-            of this.cashiers.values()
-        ) {
+        for (const cashier of this.cashiers.values()) {
             cashier.draw();
         }
 
         this.ui.refresh();
+    }
+
+    destroy() {
+        this.timer?.remove();
+
+        this.physicalQueue.destroy();
+
+        for (const cashier of this.cashiers.values()) {
+            cashier.destroy();
+        }
+
+        this.cashiers.clear();
+        this.queues.clear();
     }
 }

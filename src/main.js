@@ -32,24 +32,23 @@ import {
   installSpriteIntegration
 } from './visuals/SpriteIntegration.js';
 
+import VIPVisual, {
+  installVIPVisual
+} from './visuals/VIPVisual.js';
+
 import './style.css';
 
 registerExpandedCatalog();
-
 setupExpandedFurniture();
-
 installVisualUpgrade();
-
 installSpriteIntegration();
+installVIPVisual();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
 
     <div id="top-bar">
-
-        <div class="game-logo">
-            MARKETLAND
-        </div>
+        <div class="game-logo">MARKETLAND</div>
 
         <div class="stat" id="level">
             ⭐ Level 1
@@ -72,7 +71,6 @@ document.querySelector('#app').innerHTML = `
         </div>
 
         <div class="xp-container">
-
             <div class="xp-label">
                 XP 0 / 100
             </div>
@@ -80,13 +78,10 @@ document.querySelector('#app').innerHTML = `
             <div class="xp-track">
                 <div class="xp-fill"></div>
             </div>
-
         </div>
-
     </div>
 
     <div id="bottom-bar">
-
         <button id="shop-button">
             🛒 Shop
         </button>
@@ -110,7 +105,6 @@ document.querySelector('#app').innerHTML = `
         <button id="friends-button">
             👥 Friends
         </button>
-
     </div>
 `;
 
@@ -119,15 +113,11 @@ class ExtendedMarketScene extends MarketScene {
     super.create();
 
     this.initializeCatalog();
-
     this.initializeSystems();
-
     this.initializeMenuIntegration();
-
     this.initializeResetProtection();
 
     this.inventory.notify();
-
     this.productUI.refresh();
   }
 
@@ -165,17 +155,17 @@ class ExtendedMarketScene extends MarketScene {
     this.visualUpgrade =
       new VisualUpgrade(this);
 
+    this.vipVisual =
+      new VIPVisual(this);
+
     this.experienceSystem =
       new ExperienceSystem(this);
   }
 
   closeExtendedPanels() {
     this.ecommerceSystem?.ui?.close?.();
-
     this.advertisingSystem?.close?.();
-
     this.questSystem?.close?.();
-
     this.friendSystem?.close?.();
   }
 
@@ -185,9 +175,7 @@ class ExtendedMarketScene extends MarketScene {
     };
 
     const originalSelect =
-      this.placement.select.bind(
-        this.placement
-      );
+      this.placement.select.bind(this.placement);
 
     this.placement.select = type => {
       closePanels();
@@ -208,18 +196,13 @@ class ExtendedMarketScene extends MarketScene {
 
     for (const selector of selectors) {
       document.querySelector(selector)
-        ?.addEventListener(
-          'click',
-          closePanels
-        );
+        ?.addEventListener('click', closePanels);
     }
   }
 
   initializeResetProtection() {
     const originalReset =
-      this.saveSystem.resetGame.bind(
-        this.saveSystem
-      );
+      this.saveSystem.resetGame.bind(this.saveSystem);
 
     this.saveSystem.resetGame = () => {
       const result = originalReset();
@@ -250,15 +233,11 @@ const config = {
 
   backgroundColor: '#91bb79',
 
-  scene: [
-    ExtendedMarketScene
-  ],
+  scene: [ExtendedMarketScene],
 
   scale: {
     mode: Phaser.Scale.RESIZE,
-
-    autoCenter:
-      Phaser.Scale.CENTER_BOTH
+    autoCenter: Phaser.Scale.CENTER_BOTH
   },
 
   render: {
