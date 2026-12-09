@@ -3,25 +3,30 @@ import './advertising.css';
 export default class AdvertisingUI {
     constructor(system) {
         this.system = system;
-
         this.scene = system.scene;
-
         this.lastHTML = '';
 
         this.createButton();
-
         this.createPanel();
-
         this.refresh();
     }
 
     createButton() {
-        this.button =
-            document.createElement('button');
-
+        this.button = document.createElement('button');
         this.button.id = 'advertising-button';
 
-        this.button.textContent = '📢 Advertising';
+        this.iconElement = document.createElement('span');
+        this.iconElement.className = 'market-menu-icon';
+        this.iconElement.textContent = '📢';
+
+        this.labelElement = document.createElement('span');
+        this.labelElement.className = 'market-menu-label';
+        this.labelElement.textContent = 'Advertising';
+
+        this.button.append(
+            this.iconElement,
+            this.labelElement
+        );
 
         document.querySelector('#bottom-bar')
             .appendChild(this.button);
@@ -32,28 +37,18 @@ export default class AdvertisingUI {
         );
 
         document.querySelector('#bottom-bar')
-            .addEventListener(
-                'click',
-                event => {
-                    const button =
-                        event.target.closest('button');
+            .addEventListener('click', event => {
+                const button = event.target.closest('button');
 
-                    if (
-                        button &&
-                        button !== this.button
-                    ) {
-                        this.close();
-                    }
+                if (button && button !== this.button) {
+                    this.close();
                 }
-            );
+            });
     }
 
     createPanel() {
-        this.panel =
-            document.createElement('section');
-
+        this.panel = document.createElement('section');
         this.panel.id = 'advertising-panel';
-
         this.panel.className = 'hidden';
 
         this.panel.innerHTML = `
@@ -70,12 +65,11 @@ export default class AdvertisingUI {
 
         document.body.appendChild(this.panel);
 
-        this.panel.querySelector(
-            '#close-advertising'
-        ).addEventListener(
-            'click',
-            () => this.close()
-        );
+        this.panel.querySelector('#close-advertising')
+            .addEventListener(
+                'click',
+                () => this.close()
+            );
 
         this.panel.addEventListener(
             'click',
@@ -89,8 +83,7 @@ export default class AdvertisingUI {
     }
 
     handleClick(event) {
-        const button =
-            event.target.closest('button');
+        const button = event.target.closest('button');
 
         if (!button) return;
 
@@ -111,21 +104,13 @@ export default class AdvertisingUI {
         this.scene.placement.cancel();
 
         this.scene.productUI?.close?.();
-
         this.scene.decorationUI?.close?.();
-
         this.scene.checkoutSystem?.ui?.close?.();
-
         this.scene.attractionSystem?.ui?.close?.();
-
         this.scene.satisfactionSystem?.close?.();
-
         this.scene.securitySystem?.close?.();
-
         this.scene.cleaningSystem?.close?.();
-
         this.scene.deliveryCardSystem?.close?.();
-
         this.scene.ecommerceSystem?.ui?.close?.();
 
         this.scene.shopperCardSystem
@@ -145,18 +130,13 @@ export default class AdvertisingUI {
     }
 
     toggle() {
-        if (
-            !this.panel.classList.contains('hidden')
-        ) {
+        if (!this.panel.classList.contains('hidden')) {
             this.close();
-
             return;
         }
 
         this.closeOtherPanels();
-
         this.panel.classList.remove('hidden');
-
         this.refresh();
     }
 
@@ -166,17 +146,14 @@ export default class AdvertisingUI {
 
     formatTime(seconds) {
         const minutes = Math.floor(seconds / 60);
-
         const remaining = seconds % 60;
 
-        return `${minutes}:${String(
-            remaining
-        ).padStart(2, '0')}`;
+        return `${minutes}:${String(remaining)
+            .padStart(2, '0')}`;
     }
 
     renderActiveCampaign() {
-        const campaign =
-            this.system.activeCampaign;
+        const campaign = this.system.activeCampaign;
 
         if (!campaign) {
             return `
@@ -195,6 +172,7 @@ export default class AdvertisingUI {
 
         return `
             <div class="active-campaign">
+
                 <div class="active-campaign-heading">
                     <span>
                         ${campaign.icon}
@@ -224,6 +202,7 @@ export default class AdvertisingUI {
                 <button id="cancel-campaign">
                     Cancel Campaign
                 </button>
+
             </div>
         `;
     }
@@ -241,6 +220,7 @@ export default class AdvertisingUI {
 
             return `
                 <div class="advertising-card">
+
                     <div class="advertising-icon">
                         ${campaign.icon}
                     </div>
@@ -250,6 +230,7 @@ export default class AdvertisingUI {
                     <p>${campaign.description}</p>
 
                     <div class="advertising-details">
+
                         <div>
                             <span>Duration</span>
 
@@ -273,11 +254,11 @@ export default class AdvertisingUI {
                                 ⭐ ${campaign.requiredLevel}
                             </strong>
                         </div>
+
                     </div>
 
                     <button
                         data-campaign="${type}"
-
                         ${available ? '' : 'disabled'}
                     >
                         ${locked
@@ -285,17 +266,18 @@ export default class AdvertisingUI {
                     : `🪙 ${campaign.price.toLocaleString()}`
                 }
                     </button>
+
                 </div>
             `;
         }).join('');
     }
 
     renderStatistics() {
-        const stats =
-            this.system.getStatistics();
+        const stats = this.system.getStatistics();
 
         return `
             <div class="advertising-statistics">
+
                 <div>
                     <span>Campaigns started</span>
 
@@ -335,28 +317,31 @@ export default class AdvertisingUI {
                         🪙 ${stats.totalSpent.toLocaleString()}
                     </strong>
                 </div>
+
             </div>
         `;
     }
 
     refresh() {
-        const campaign =
-            this.system.activeCampaign;
+        const campaign = this.system.activeCampaign;
 
-        this.button.textContent = campaign
+        // Keep the icon unchanged.
+        // Update only the campaign label.
 
-            ? `📢 ×${campaign.multiplier}`
+        const label = campaign
+            ? `×${campaign.multiplier}`
+            : 'Advertising';
 
-            : '📢 Advertising';
+        if (this.labelElement.textContent !== label) {
+            this.labelElement.textContent = label;
+        }
 
         this.button.classList.toggle(
             'advertising-active-button',
             Boolean(campaign)
         );
 
-        if (
-            this.panel.classList.contains('hidden')
-        ) {
+        if (this.panel.classList.contains('hidden')) {
             return;
         }
 

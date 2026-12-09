@@ -1,5 +1,4 @@
 import { GameConfig } from '../config/GameConfig.js';
-
 import { toIso } from '../utils/Isometric.js';
 
 export default class MarketWalls {
@@ -13,83 +12,150 @@ export default class MarketWalls {
         this.draw();
     }
 
-    drawWall(start, end, color) {
+    interpolate(start, end, amount) {
+        return {
+            x: start.x + (end.x - start.x) * amount,
+            y: start.y + (end.y - start.y) * amount
+        };
+    }
+
+    wallPoint(start, end, amount, height) {
+        const point = this.interpolate(
+            start,
+            end,
+            amount
+        );
+
+        return {
+            x: point.x,
+            y: point.y - height
+        };
+    }
+
+    panel(
+        start,
+        end,
+        from,
+        to,
+        bottom,
+        top,
+        color,
+        alpha = 1
+    ) {
+        const points = [
+            this.wallPoint(start, end, from, bottom),
+            this.wallPoint(start, end, to, bottom),
+            this.wallPoint(start, end, to, top),
+            this.wallPoint(start, end, from, top)
+        ];
+
+        this.graphics.fillStyle(color, alpha);
+        this.graphics.fillPoints(points, true);
+
+        return points;
+    }
+
+    horizontalLine(start, end, height, color, width = 1) {
         const g = this.graphics;
+
+        g.lineStyle(width, color);
+
+        g.lineBetween(
+            start.x,
+            start.y - height,
+            end.x,
+            end.y - height
+        );
+    }
+
+    drawWall(start, end, color, length) {
+        const g = this.graphics;
+
         const h = GameConfig.wallHeight;
 
         // Main wall
-        g.fillStyle(color);
+        this.panel(
+            start, end,
+            0, 1,
+            0, h,
+            color
+        );
 
-        g.fillPoints([
-            start,
-            end,
-            {
-                x: end.x,
-                y: end.y - h
-            },
-            {
-                x: start.x,
-                y: start.y - h
-            }
-        ], true);
+        // Lower wooden wall
+        this.panel(
+            start, end,
+            0, 1,
+            0, 30,
+            0xc3a178
+        );
 
-        // Lower wall section
-        g.fillStyle(0xc5d9e8);
+        // Individual wooden panels
+        for (let i = 0; i < length * 2; i++) {
+            const from = i / (length * 2);
+            const to = (i + 1) / (length * 2);
 
-        g.fillPoints([
-            start,
-            end,
-            {
-                x: end.x,
-                y: end.y - 28
-            },
-            {
-                x: start.x,
-                y: start.y - 28
-            }
-        ], true);
+            this.panel(
+                start,
+                end,
+                from + 0.002,
+                to - 0.002,
+                5,
+                26,
+                i % 2 === 0
+                    ? 0xd6b58c
+                    : 0xcba77d
+            );
+        }
+
+        // Wall shadow
+        this.panel(
+            start, end,
+            0, 1,
+            h - 12, h,
+            0x74624c,
+            0.1
+        );
 
         // Baseboard
-        g.lineStyle(5, 0x7696aa);
-
-        g.lineBetween(
-            start.x,
-            start.y - 4,
-            end.x,
-            end.y - 4
+        this.horizontalLine(
+            start, end,
+            3,
+            0x806044,
+            6
         );
 
-        // Decorative stripe
-        g.lineStyle(4, 0x6fa9cc);
-
-        g.lineBetween(
-            start.x,
-            start.y - 30,
-            end.x,
-            end.y - 30
+        // Decorative wooden trim
+        this.horizontalLine(
+            start, end,
+            29,
+            0x987047,
+            5
         );
 
-        // Upper edge
-        g.lineStyle(4, 0xb6a68d);
-
-        g.lineBetween(
-            start.x,
-            start.y - h,
-            end.x,
-            end.y - h
+        this.horizontalLine(
+            start, end,
+            32,
+            0xe9cda5,
+            2
         );
 
-        g.lineStyle(2, 0xffffff, 0.7);
-
-        g.lineBetween(
-            start.x,
-            start.y - h + 3,
-            end.x,
-            end.y - h + 3
+        // Upper wall trim
+        this.horizontalLine(
+            start, end,
+            h,
+            0x9d805d,
+            6
         );
 
-        // Vertical edges
-        g.lineStyle(2, 0x9cabb5);
+        this.horizontalLine(
+            start, end,
+            h + 2,
+            0xe9d4b2,
+            2
+        );
+
+        // Vertical structural edges
+        g.lineStyle(4, 0xa48b6c);
 
         g.lineBetween(
             start.x,
@@ -115,63 +181,112 @@ export default class MarketWalls {
             ? toIso(x + 2, y)
             : toIso(x, y + 2);
 
-        const top = 82;
+        const top = GameConfig.wallHeight - 16;
         const bottom = 40;
 
-        const points = [
-            {
-                x: start.x,
-                y: start.y - top
-            },
-            {
-                x: end.x,
-                y: end.y - top
-            },
-            {
-                x: end.x,
-                y: end.y - bottom
-            },
-            {
-                x: start.x,
-                y: start.y - bottom
-            }
-        ];
-
-        g.fillStyle(0x9dcee8);
-        g.fillPoints(points, true);
-
-        g.lineStyle(4, 0xf9f3e4);
-        g.strokePoints(points, true);
-
-        const middleX =
-            (start.x + end.x) / 2;
-
-        const middleY =
-            (start.y + end.y) / 2;
-
-        g.lineStyle(3, 0xf9f3e4);
-
-        g.lineBetween(
-            middleX,
-            middleY - top,
-            middleX,
-            middleY - bottom
+        // Window shadow
+        this.panel(
+            start, end,
+            0, 1,
+            bottom - 4,
+            top + 2,
+            0x665746,
+            0.3
         );
 
-        g.lineBetween(
-            start.x,
-            start.y - 61,
-            end.x,
-            end.y - 61
+        // Wooden outer frame
+        this.panel(
+            start, end,
+            0, 1,
+            bottom,
+            top,
+            0xa98155
         );
 
-        g.lineStyle(2, 0xffffff, 0.45);
+        // Inner glass
+        this.panel(
+            start, end,
+            0.06, 0.94,
+            bottom + 4,
+            top - 4,
+            0x8dc8e4
+        );
+
+        // Sky reflection
+        this.panel(
+            start, end,
+            0.06, 0.94,
+            bottom + 22,
+            top - 4,
+            0xb8e1f0
+        );
+
+        // Window divisions
+        const middle = this.interpolate(
+            start,
+            end,
+            0.5
+        );
+
+        g.lineStyle(4, 0xfff1d7);
 
         g.lineBetween(
-            start.x + (end.x - start.x) * 0.15,
-            start.y - 75,
-            start.x + (end.x - start.x) * 0.35,
-            start.y - 54
+            middle.x,
+            middle.y - bottom - 3,
+            middle.x,
+            middle.y - top + 3
+        );
+
+        const middleHeight =
+            (top + bottom) / 2;
+
+        this.horizontalLine(
+            start,
+            end,
+            middleHeight,
+            0xfff1d7,
+            3
+        );
+
+        // Glass reflections
+        for (const offset of [0.15, 0.6]) {
+            const a = this.wallPoint(
+                start,
+                end,
+                offset,
+                top - 8
+            );
+
+            const b = this.wallPoint(
+                start,
+                end,
+                offset + 0.15,
+                bottom + 8
+            );
+
+            g.lineStyle(2, 0xffffff, 0.45);
+
+            g.lineBetween(
+                a.x, a.y,
+                b.x, b.y
+            );
+        }
+
+        // Window sill
+        this.horizontalLine(
+            start,
+            end,
+            bottom - 2,
+            0x795a3d,
+            6
+        );
+
+        this.horizontalLine(
+            start,
+            end,
+            bottom + 1,
+            0xe6c59b,
+            3
         );
     }
 
@@ -180,26 +295,25 @@ export default class MarketWalls {
 
         const {
             mapWidth,
-            mapHeight,
-            colors
+            mapHeight
         } = GameConfig;
 
         const origin = toIso(0, 0);
-
         const right = toIso(mapWidth, 0);
-
         const left = toIso(0, mapHeight);
 
         this.drawWall(
             origin,
             right,
-            colors.wall
+            0xfff2dc,
+            mapWidth
         );
 
         this.drawWall(
             origin,
             left,
-            colors.wallSide
+            0xe8d9c3,
+            mapHeight
         );
 
         for (
