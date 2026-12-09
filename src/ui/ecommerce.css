@@ -1,0 +1,363 @@
+#ecommerce-panel {
+    position: fixed;
+
+    bottom: 150px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 650px;
+    max-width: 94vw;
+    max-height: 72vh;
+
+    overflow-y: auto;
+
+    padding: 20px;
+
+    background: #fff3d4;
+
+    border: 5px solid #9b713b;
+    border-radius: 18px;
+
+    box-shadow:
+        0 7px 0 #79532c,
+        0 12px 30px #0004;
+
+    color: #704923;
+
+    z-index: 50;
+}
+
+.ecommerce-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+.ecommerce-header h2 {
+    font-size: 23px;
+}
+
+#close-ecommerce {
+    width: 35px;
+    min-width: 35px;
+    height: 35px;
+
+    background: linear-gradient(#ff7777,
+            #cc3939);
+
+    border-color: #9b3030;
+
+    box-shadow: 0 3px 0 #9b3030;
+}
+
+.ecommerce-shop-card {
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+    padding: 18px;
+
+    background: #fffdf4;
+
+    border: 2px solid #d7bf8d;
+    border-radius: 12px;
+}
+
+.ecommerce-machine-icon {
+    font-size: 65px;
+
+    padding: 15px;
+
+    background: #d9edf5;
+
+    border: 2px solid #83b6d1;
+    border-radius: 12px;
+}
+
+.ecommerce-shop-info {
+    flex: 1;
+}
+
+.ecommerce-shop-info h3 {
+    font-size: 18px;
+
+    margin-bottom: 8px;
+}
+
+.ecommerce-shop-info p {
+    font-size: 13px;
+
+    margin-bottom: 7px;
+}
+
+#buy-ecommerce-machine {
+    width: 100%;
+
+    height: 38px;
+
+    margin-top: 8px;
+
+    font-size: 13px;
+}
+
+.ecommerce-section-title {
+    margin: 22px 0 12px;
+
+    font-size: 17px;
+}
+
+.ecommerce-statistics {
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 10px;
+}
+
+.ecommerce-statistics>div {
+    padding: 12px 5px;
+
+    background: #fffdf4;
+
+    border: 2px solid #d7bf8d;
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+.ecommerce-statistics small {
+    display: block;
+
+    font-size: 11px;
+
+    margin-bottom: 6px;
+}
+
+.ecommerce-statistics strong {
+    color: #528f39;
+
+    font-size: 17px;
+}
+
+.ecommerce-machine-section {
+    padding: 14px;
+
+    margin-bottom: 15px;
+
+    background: #ead9b2;
+
+    border: 2px solid #c9aa72;
+    border-radius: 12px;
+}
+
+.ecommerce-machine-section h3 {
+    display: flex;
+
+    justify-content: space-between;
+
+    font-size: 16px;
+}
+
+.machine-revenue {
+    margin: 8px 0 12px;
+
+    font-size: 12px;
+}
+
+.ecommerce-order {
+    padding: 13px;
+
+    margin-bottom: 10px;
+
+    background: #fffdf4;
+
+    border: 2px solid #d7bf8d;
+    border-radius: 10px;
+}
+
+.ecommerce-order-header {
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.ecommerce-order-header strong {
+    font-size: 15px;
+}
+
+.ecommerce-order-header small {
+    color: #987b50;
+}
+
+.ecommerce-order-status {
+    margin: 9px 0;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    color: #b77b25;
+}
+
+.ecommerce-order-details {
+    display: flex;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    font-size: 13px;
+
+    margin: 12px 0;
+}
+
+.ecommerce-stock {
+    font-size: 12px;
+    font-weight: bold;
+
+    margin: 10px 0;
+}
+
+.stock-available {
+    color: #528f39;
+}
+
+.stock-insufficient {
+    color: #c04c40;
+}
+
+.ecommerce-order-actions {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+}
+
+.ecommerce-order-actions button {
+    width: 100%;
+
+    min-width: 0;
+    height: 38px;
+
+    font-size: 13px;
+}
+
+.ecommerce-reject {
+    background: linear-gradient(#ff8b7a,
+            #d65353);
+
+    border-color: #aa3d36;
+
+    box-shadow: 0 3px 0 #aa3d36;
+}
+
+.ecommerce-order.preparing {
+    border-color: #83b6d1;
+
+    background: #f1faff;
+}
+
+.ecommerce-progress {
+    height: 14px;
+
+    background: #d6e5ec;
+
+    border-radius: 8px;
+
+    overflow: hidden;
+}
+
+.ecommerce-progress>div {
+    height: 100%;
+
+    background: linear-gradient(#8dc6ed,
+            #468fc5);
+
+    transition: width 0.3s;
+}
+
+.ecommerce-preparing-text {
+    margin-top: 8px;
+
+    color: #468fc5;
+
+    font-size: 12px;
+}
+
+.ecommerce-order.ready {
+    border-color: #75b548;
+
+    background: #f3fae9;
+}
+
+.ecommerce-order.ready .ecommerce-order-status {
+    color: #528f39;
+}
+
+.ecommerce-collect {
+    width: 100%;
+
+    height: 38px;
+
+    font-size: 13px;
+}
+
+.ecommerce-empty {
+    padding: 22px 12px;
+
+    background: #fffdf4;
+
+    border: 2px dashed #d7bf8d;
+    border-radius: 10px;
+
+    text-align: center;
+
+    font-size: 13px;
+}
+
+.ecommerce-empty span {
+    font-size: 45px;
+}
+
+.ecommerce-empty p {
+    margin: 10px 0;
+}
+
+.ecommerce-empty small {
+    color: #987b50;
+}
+
+#ecommerce-button {
+    background: linear-gradient(#8dc6ed,
+            #468fc5);
+
+    border-color: #3673a2;
+
+    box-shadow: 0 4px 0 #3673a2;
+}
+
+@media (max-width: 600px) {
+    .ecommerce-statistics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ecommerce-machine-icon {
+        font-size: 40px;
+
+        padding: 8px;
+    }
+
+    .ecommerce-shop-card {
+        gap: 10px;
+    }
+}

@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
+
 import MarketScene from './scenes/MarketScene.js';
+
+import ECommerceSystem from './systems/ECommerceSystem.js';
 
 import './style.css';
 
@@ -69,27 +72,77 @@ document.querySelector('#app').innerHTML = `
     </div>
 `;
 
+class ExtendedMarketScene extends MarketScene {
+  create() {
+    super.create();
+
+    this.ecommerceSystem =
+      new ECommerceSystem(this);
+
+    const originalSelect =
+      this.placement.select.bind(
+        this.placement
+      );
+
+    this.placement.select = type => {
+      this.ecommerceSystem.ui.close();
+
+      return originalSelect(type);
+    };
+
+    const selectors = [
+      '#shopper-card-button',
+      '#product-card-button',
+      '#quick-delivery-card-button',
+      '#luxury-points',
+      '#satisfaction-button',
+      '#security-button',
+      '#cleaning-button'
+    ];
+
+    for (const selector of selectors) {
+      document.querySelector(selector)
+        ?.addEventListener(
+          'click',
+          () => {
+            this.ecommerceSystem.ui.close();
+          }
+        );
+    }
+  }
+}
+
 const config = {
   type: Phaser.AUTO,
 
   parent: 'game-container',
 
   width: window.innerWidth,
+
   height: window.innerHeight,
 
   backgroundColor: '#91bb79',
 
-  scene: [MarketScene],
+  scene: [
+    ExtendedMarketScene
+  ],
 
   scale: {
     mode: Phaser.Scale.RESIZE,
-    autoCenter: Phaser.Scale.CENTER_BOTH
+
+    autoCenter:
+      Phaser.Scale.CENTER_BOTH
   },
 
   render: {
     antialias: true,
+
     pixelArt: false
   }
 };
 
-new Phaser.Game(config);
+const game = new Phaser.Game(config);
+
+if (import.meta.env.DEV) {
+  window.marketGame = game;
+}
