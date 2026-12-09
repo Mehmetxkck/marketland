@@ -18,6 +18,7 @@ import AttractionSystem from '../systems/AttractionSystem.js';
 import SatisfactionSystem from '../systems/SatisfactionSystem.js';
 import SecuritySystem from '../systems/SecuritySystem.js';
 import CleaningSystem from '../systems/CleaningSystem.js';
+import DeliveryCardSystem from '../systems/DeliveryCardSystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
 import ProductUI from '../ui/ProductUI.js';
@@ -106,11 +107,17 @@ export default class MarketScene extends Phaser.Scene {
         this.cleaningSystem =
             new CleaningSystem(this);
 
+        this.deliveryCardSystem =
+            new DeliveryCardSystem(this);
+
         this.setupPlacementRules();
 
         this.setupMenuControls();
 
-        this.cameras.main.centerOn(32, 150);
+        this.cameras.main.centerOn(
+            32,
+            150
+        );
 
         this.setupCameraControls();
 
@@ -151,6 +158,8 @@ export default class MarketScene extends Phaser.Scene {
         this.securitySystem.close();
 
         this.cleaningSystem.close();
+
+        this.deliveryCardSystem.close();
     }
 
     setupPlacementRules() {
@@ -281,11 +290,20 @@ export default class MarketScene extends Phaser.Scene {
                 this.securitySystem.close();
 
                 this.cleaningSystem.close();
+
+                this.deliveryCardSystem.close();
             });
 
         document.querySelector('#security-button')
             ?.addEventListener('click', () => {
                 this.cleaningSystem.close();
+
+                this.deliveryCardSystem.close();
+            });
+
+        document.querySelector('#cleaning-button')
+            ?.addEventListener('click', () => {
+                this.deliveryCardSystem.close();
             });
     }
 
@@ -308,7 +326,8 @@ export default class MarketScene extends Phaser.Scene {
                 }
 
                 if (
-                    this.shopperCardSystem.active
+                    this.shopperCardSystem.active ||
+                    this.deliveryCardSystem.activeCard
                 ) {
                     return;
                 }
@@ -330,7 +349,9 @@ export default class MarketScene extends Phaser.Scene {
             (pointer, objects, dx, dy) => {
                 const zoom = Phaser.Math.Clamp(
                     camera.zoom - dy * 0.001,
+
                     GameConfig.minZoom,
+
                     GameConfig.maxZoom
                 );
 
@@ -346,11 +367,17 @@ export default class MarketScene extends Phaser.Scene {
 
         let wasPlacing = false;
 
+        let wasUsingDeliveryCard = false;
+
         this.game.canvas.addEventListener(
             'pointerdown',
             () => {
                 wasPlacing = Boolean(
                     this.placement.selectedType
+                );
+
+                wasUsingDeliveryCard = Boolean(
+                    this.deliveryCardSystem.activeCard
                 );
             },
             true
@@ -377,8 +404,10 @@ export default class MarketScene extends Phaser.Scene {
 
                 if (
                     wasPlacing ||
+                    wasUsingDeliveryCard ||
                     this.placement.selectedType ||
-                    this.shopperCardSystem.active
+                    this.shopperCardSystem.active ||
+                    this.deliveryCardSystem.activeCard
                 ) {
                     return;
                 }
@@ -399,6 +428,9 @@ export default class MarketScene extends Phaser.Scene {
                 this.securitySystem.close();
 
                 this.cleaningSystem.close();
+
+                this.deliveryCardSystem
+                    .ui.closePanel();
 
                 const clickedCustomer =
                     this.shopperCardSystem
