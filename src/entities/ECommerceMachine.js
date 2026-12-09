@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import {
     ECommerceConfig
 } from '../config/ECommerceConfig.js';
@@ -5,6 +6,8 @@ import {
 import {
     toIso
 } from '../utils/Isometric.js';
+
+
 
 export default class ECommerceMachine {
     constructor(scene, x, y, rotation = 0) {
