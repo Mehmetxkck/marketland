@@ -32,6 +32,14 @@ import {
   installSpriteIntegration
 } from './visuals/SpriteIntegration.js';
 
+import {
+  installCharacterDetails
+} from './visuals/CharacterDetails.js';
+
+import {
+  installEnvironmentDetails
+} from './visuals/EnvironmentDetails.js';
+
 import VIPVisual, {
   installVIPVisual
 } from './visuals/VIPVisual.js';
@@ -40,9 +48,12 @@ import './style.css';
 
 registerExpandedCatalog();
 setupExpandedFurniture();
+
+installCharacterDetails();
 installVisualUpgrade();
 installSpriteIntegration();
 installVIPVisual();
+installEnvironmentDetails();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
