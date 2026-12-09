@@ -1,3 +1,4 @@
+import './visuals/OriginalSupplierUI.js';
 import './visuals/RewardEffects.js';
 import './visuals/OriginalQuestUI.js';
 import Phaser from 'phaser';

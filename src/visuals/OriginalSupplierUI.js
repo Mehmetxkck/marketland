@@ -1,0 +1,660 @@
+import ProductUI from '../ui/ProductUI.js';
+
+import {
+    ProductData,
+    getSupplierOffer
+} from '../data/ProductData.js';
+
+import {
+    DeliveryConfig
+} from '../config/DeliveryConfig.js';
+
+import './original-suppliers.css';
+
+const BASE_URL = import.meta.env.BASE_URL;
+
+const CHARACTERS = {
+    janice: {
+        name: 'Janice',
+        image: 'janice.png'
+    },
+
+    laura: {
+        name: 'Laura',
+        image: 'laura.png'
+    },
+
+    bernard: {
+        name: 'Bernard',
+        image: 'bernard.png'
+    },
+
+    rupert: {
+        name: 'Rupert',
+        image: 'rupert.png'
+    },
+
+    eric: {
+        name: 'Eric',
+        image: 'eric.png'
+    }
+};
+
+const SUPPLIER_GROUPS = {
+    vegetable: [
+        'rupert',
+        'janice',
+        'eric'
+    ],
+
+    newspaper: [
+        'janice',
+        'laura',
+        'bernard'
+    ],
+
+    fruit: [
+        'rupert',
+        'janice',
+        'eric'
+    ],
+
+    books: [
+        'janice',
+        'laura',
+        'bernard'
+    ],
+
+    default: [
+        'janice',
+        'laura',
+        'bernard'
+    ]
+};
+
+const RIBBONS = [
+    'Quick Delivery!',
+    'Really Preferable!',
+    'Mass Shipment!'
+];
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(
+        /[&<>"']/g,
+        character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]
+    );
+}
+
+function formatNumber(value) {
+    return Number(value || 0)
+        .toLocaleString('en-US');
+}
+
+function formatDuration(seconds) {
+    seconds = Math.max(
+        0,
+        Math.ceil(Number(seconds) || 0)
+    );
+
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor(seconds / 3600) % 24;
+    const minutes = Math.floor(seconds / 60) % 60;
+    const remaining = seconds % 60;
+
+    const parts = [];
+
+    if (days) {
+        parts.push(
+            `${days} ${days === 1 ? 'day' : 'days'}`
+        );
+    }
+
+    if (hours) {
+        parts.push(`${hours} hrs`);
+    }
+
+    if (minutes) {
+        parts.push(`${minutes} mins`);
+    }
+
+    if (remaining || !parts.length) {
+        parts.push(`${remaining}s`);
+    }
+
+    return parts.join(' ');
+}
+
+function getProductImage(type) {
+    const product = ProductData[type];
+
+    if (!product) {
+        return '<span>📦</span>';
+    }
+
+    if (product.originalSprite) {
+        return `
+            <img
+                src="${BASE_URL}assets/shelves/${encodeURIComponent(product.originalSprite)}.png"
+                alt="${escapeHTML(product.name)}"
+                draggable="false"
+            >
+        `;
+    }
+
+    return `
+        <span class="supplier-product-emoji">
+            ${escapeHTML(product.icon ?? '📦')}
+        </span>
+    `;
+}
+
+function getCharacter(type, index) {
+    const group =
+        SUPPLIER_GROUPS[type] ??
+        SUPPLIER_GROUPS.default;
+
+    const id = group[index % group.length];
+
+    return CHARACTERS[id];
+}
+
+function getRewards(quantity) {
+    const rewards = DeliveryConfig.rewards;
+
+    return Math.max(
+        rewards.minimumXP,
+
+        Math.floor(
+            quantity / rewards.productsPerXP
+        )
+    );
+}
+
+function getStockableItems(ui) {
+    const scene = ui.delivery.scene;
+
+    return scene.placement.items.filter(
+        item =>
+            item.type === ui.selectedType &&
+            item.stock < item.data.capacity
+    );
+}
+
+function stockAll(ui) {
+    const scene = ui.delivery.scene;
+
+    if (
+        scene.buildSystem?.active ||
+        scene.buildSystem?.pending
+    ) {
+        ui.showMessage(
+            'Finish building first.',
+            false
+        );
+
+        return;
+    }
+
+    let total = 0;
+
+    for (const item of getStockableItems(ui)) {
+        const quantity =
+            ui.inventory.restockFurniture(item);
+
+        if (quantity > 0) {
+            total += quantity;
+
+            ui.economy.addXP(1);
+        }
+    }
+
+    if (total > 0) {
+        ui.showMessage(
+            `${total} products stocked!`,
+            true
+        );
+    } else {
+        ui.showMessage(
+            'No products available or shelves are full.',
+            false
+        );
+    }
+
+    ui.refresh();
+}
+
+function renderOriginalSelectedProduct() {
+    const product =
+        ProductData[this.selectedType];
+
+    if (!product) return;
+
+    const stock =
+        this.inventory.getStock(
+            this.selectedType
+        );
+
+    const totalStock =
+        this.inventory.getTotalStock();
+
+    const capacity =
+        this.inventory.capacity;
+
+    const canStock =
+        stock > 0 &&
+        getStockableItems(this).length > 0;
+
+    const selectedItem = this.selectedItem;
+
+    const validItem =
+        selectedItem &&
+        this.delivery.scene.placement.items
+            .includes(selectedItem);
+
+    if (!validItem) {
+        this.selectedItem = null;
+    }
+
+    const html = `
+        <div class="original-product-stars"
+             title="Product mastery — coming soon">
+
+            <span class="product-star star-gold">★</span>
+
+            <span class="product-star star-gray">★</span>
+
+            <span class="product-star star-gray">★</span>
+
+        </div>
+
+        <div class="original-product-header">
+
+            <div class="original-product-information">
+
+                <div class="original-product-picture">
+                    ${getProductImage(
+        this.selectedType
+    )}
+                </div>
+
+                <div class="original-product-description">
+
+                    <h2>
+                        ${escapeHTML(product.name)}
+                    </h2>
+
+                    <div class="original-unit-price">
+
+                        <span class="supplier-coin-icon">
+                            M
+                        </span>
+
+                        <div>
+                            Unit Price:
+
+                            <strong>
+                                ${formatNumber(
+        product.sellPrice
+    )}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    ${validItem
+            ? `
+                                <small class="selected-shelf-stock">
+                                    Shelf:
+                                    ${selectedItem.stock}
+                                    /
+                                    ${selectedItem.data.capacity}
+                                </small>
+                            `
+            : ''
+        }
+
+                </div>
+
+            </div>
+
+            <div class="original-stock-controls">
+
+                <div class="original-stock-buttons">
+
+                    <button
+                        id="original-stock-all"
+                        class="stock-action-button stock-all-button"
+                        ${canStock ? '' : 'disabled'}
+                    >
+                        <span>📦</span>
+
+                        <strong>Stock All</strong>
+                    </button>
+
+                    <button
+                        class="stock-action-button instant-serve-button"
+                        disabled
+                        title="Instant Serve will be added in the next product system update."
+                    >
+                        <span>🎁</span>
+
+                        <strong>Instant Serve</strong>
+                    </button>
+
+                </div>
+
+                <div class="original-stock-capacity"
+                     title="Total warehouse stock">
+
+                    <span>📦</span>
+
+                    <strong>
+                        ${formatNumber(totalStock)}
+                        /
+                        ${formatNumber(capacity)}
+                    </strong>
+
+                </div>
+
+                <small class="original-selected-stock">
+                    Selected product:
+                    ${formatNumber(stock)}
+                </small>
+
+            </div>
+
+        </div>
+    `;
+
+    this.setHTML(
+        '#selected-product',
+        html
+    );
+}
+
+function renderOriginalSuppliers() {
+    const product =
+        ProductData[this.selectedType];
+
+    if (!product) return;
+
+    const html = product.suppliers.map(
+        (supplier, index) => {
+
+            const offer = getSupplierOffer(
+                this.selectedType,
+                supplier.id
+            );
+
+            if (!offer) return '';
+
+            const character = getCharacter(
+                this.selectedType,
+                index
+            );
+
+            const validation =
+                this.delivery.canPlaceOrder(
+                    this.selectedType,
+                    supplier.id
+                );
+
+            const rewards =
+                getRewards(offer.quantity);
+
+            return `
+                <article class="classic-supplier-card">
+
+                    <div class="classic-supplier-ribbon">
+                        ${escapeHTML(
+                RIBBONS[index] ?? 'Delivery!'
+            )}
+                    </div>
+
+                    <div class="classic-character-picture">
+
+                        <img
+                            src="${BASE_URL}assets/suppliers/${character.image}"
+                            alt="${character.name}"
+                            draggable="false"
+                        >
+
+                    </div>
+
+                    <h3 class="classic-character-name">
+                        ${character.name}
+                    </h3>
+
+                    <div class="classic-delivery-time">
+
+                        <span class="classic-clock"></span>
+
+                        <strong>
+                            ${formatDuration(
+                offer.duration
+            )}
+                        </strong>
+
+                    </div>
+
+                    <div class="classic-supplier-stats">
+
+                        <div class="classic-stat-row">
+
+                            <span class="classic-stat-label">
+
+                                <span class="supplier-coin-icon">
+                                    M
+                                </span>
+
+                                Cost
+
+                            </span>
+
+                            <strong>
+                                ${formatNumber(offer.cost)}
+                            </strong>
+
+                        </div>
+
+                        <div class="classic-stat-row">
+
+                            <span class="classic-stat-label">
+
+                                <span class="classic-box-icon">
+                                    📦
+                                </span>
+
+                                Quantity
+
+                            </span>
+
+                            <strong>
+                                ${formatNumber(offer.quantity)}
+                            </strong>
+
+                        </div>
+
+                        <div class="classic-stat-row">
+
+                            <span class="classic-stat-label">
+
+                                <span class="classic-xp-icon">
+                                    ★
+                                </span>
+
+                                Rewards
+
+                            </span>
+
+                            <strong>
+                                ${formatNumber(rewards)}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="classic-order-button"
+
+                        data-supplier="${escapeHTML(offer.id)}"
+
+                        title="${escapeHTML(
+                validation.message
+            )}"
+
+                        ${validation.success ? '' : 'disabled'}
+                    >
+                        Order
+                    </button>
+
+                </article>
+            `;
+        }
+    ).join('');
+
+    this.setHTML(
+        '#supplier-grid',
+        html
+    );
+}
+
+function preparePanel(ui) {
+    const panel = ui.panel;
+
+    panel.classList.add(
+        'classic-supplier-panel'
+    );
+
+    const heading = document.createElement('h3');
+
+    heading.id = 'classic-order-heading';
+
+    heading.textContent = 'Order More!';
+
+    panel.querySelector(
+        '#supplier-grid'
+    )?.before(heading);
+
+    const productToggle =
+        document.createElement('button');
+
+    productToggle.id =
+        'classic-product-catalog-toggle';
+
+    productToggle.textContent =
+        'Products ▾';
+
+    productToggle.type = 'button';
+
+    panel.querySelector(
+        '#product-tabs'
+    )?.before(productToggle);
+
+    panel.classList.add(
+        'classic-catalog-collapsed'
+    );
+
+    productToggle.addEventListener(
+        'click',
+        () => {
+
+            const collapsed =
+                panel.classList.toggle(
+                    'classic-catalog-collapsed'
+                );
+
+            productToggle.textContent =
+                collapsed
+                    ? 'Products ▾'
+                    : 'Products ▴';
+        }
+    );
+
+    const deliveryTitle =
+        panel.querySelector('.delivery-title');
+
+    if (deliveryTitle) {
+
+        deliveryTitle.textContent =
+            '🚚 Deliveries';
+
+        deliveryTitle.classList.add(
+            'classic-delivery-heading'
+        );
+    }
+}
+
+export function installOriginalSupplierUI() {
+    const prototype =
+        ProductUI.prototype;
+
+    if (prototype.classicSupplierInstalled) {
+        return;
+    }
+
+    prototype.classicSupplierInstalled = true;
+
+    const originalCreate =
+        prototype.create;
+
+    const originalRefresh =
+        prototype.refresh;
+
+    const originalHandleClick =
+        prototype.handleClick;
+
+    prototype.create = function (...args) {
+
+        const result =
+            originalCreate.apply(this, args);
+
+        preparePanel(this);
+
+        return result;
+    };
+
+    prototype.renderSuppliers =
+        renderOriginalSuppliers;
+
+    prototype.refresh = function (...args) {
+
+        // Ensure the classic product renderer takes
+        // precedence over earlier catalog upgrades.
+
+        this.renderSelectedProduct =
+            renderOriginalSelectedProduct;
+
+        return originalRefresh.apply(
+            this,
+            args
+        );
+    };
+
+    prototype.handleClick = function (event) {
+
+        if (
+            event.target.closest(
+                '#original-stock-all'
+            )
+        ) {
+            stockAll(this);
+
+            return;
+        }
+
+        return originalHandleClick.call(
+            this,
+            event
+        );
+    };
+}
+
+installOriginalSupplierUI();
