@@ -1,0 +1,551 @@
+/* ==========================================
+   MARKETLAND - REWARD EFFECTS
+   Version 7.11.8
+   ========================================== */
+
+#reward-effects-layer {
+    position: fixed;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+    z-index: 150;
+}
+
+/* FLYING PARTICLES */
+
+.reward-particle {
+    position: absolute;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+
+    box-sizing: border-box;
+
+    pointer-events: none;
+
+    will-change: transform, opacity;
+}
+
+.reward-coin {
+    background: linear-gradient(135deg,
+            #fff3a3,
+            #ffcf43,
+            #e8a92b);
+
+    border: 2px solid #bc8821;
+    border-radius: 50%;
+
+    color: #a16d15;
+
+    box-shadow:
+        inset 0 0 0 2px #ffe68b,
+        0 2px 4px #00000025;
+}
+
+.reward-xp {
+    background: none;
+
+    color: #54b9f4;
+
+    font-size: 30px;
+
+    -webkit-text-stroke:
+        1px #287eae;
+
+    filter:
+        drop-shadow(0 2px 2px #00000025);
+}
+
+/* FLOATING REWARD TEXT */
+
+.reward-floating {
+    position: absolute;
+
+    font-size: 21px;
+    font-weight: 900;
+
+    white-space: nowrap;
+
+    pointer-events: none;
+
+    text-shadow:
+        1px 1px 0 #ffffff,
+        -1px -1px 0 #ffffff,
+        0 2px 3px #00000030;
+
+    animation:
+        rewardFloatingText 1000ms ease-out both;
+}
+
+.reward-floating-coin {
+    color: #67b63c;
+}
+
+.reward-floating-xp {
+    color: #369edb;
+}
+
+@keyframes rewardFloatingText {
+    0% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, 0) scale(0.8);
+    }
+
+    20% {
+        opacity: 1;
+
+        transform:
+            translate(-50%, -12px) scale(1.1);
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -65px) scale(0.95);
+    }
+}
+
+/* LEVEL UP OVERLAY */
+
+#level-up-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px;
+
+    background: #18364b65;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    z-index: 200;
+
+    animation:
+        levelOverlayAppear 180ms ease;
+}
+
+.level-up-window {
+    position: relative;
+
+    width: 390px;
+
+    max-width: 100%;
+    max-height: calc(100dvh - 32px);
+
+    padding: 20px;
+
+    background: linear-gradient(#ffffff,
+            #fff9e5);
+
+    border: 3px solid #d5ad4c;
+    border-radius: 15px;
+
+    box-shadow:
+        0 8px 35px #00000050,
+        inset 0 0 0 3px #fff4cd;
+
+    box-sizing: border-box;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    text-align: center;
+
+    z-index: 2;
+
+    animation:
+        levelWindowAppear 350ms ease both;
+}
+
+.level-up-rays {
+    position: absolute;
+
+    top: -100px;
+    left: 50%;
+
+    width: 600px;
+    height: 600px;
+
+    background: repeating-conic-gradient(from 0deg,
+            #f4cf6040 0deg 12deg,
+            transparent 12deg 24deg);
+
+    transform: translateX(-50%);
+
+    pointer-events: none;
+
+    animation:
+        levelRaysRotate 30s linear infinite;
+}
+
+.level-up-window> :not(.level-up-rays) {
+    position: relative;
+}
+
+/* TITLE RIBBON */
+
+.level-up-ribbon {
+    margin: 0 -12px 12px;
+
+    padding: 9px 6px;
+
+    background: linear-gradient(#ffe180,
+            #efb83c);
+
+    border: 1px solid #c38f27;
+    border-radius: 6px;
+
+    box-shadow:
+        0 3px 4px #a7792830;
+}
+
+.level-up-ribbon h2 {
+    margin: 0 !important;
+
+    color: #8a5b16 !important;
+
+    font-size: 29px !important;
+    font-weight: 900 !important;
+
+    letter-spacing: 1px;
+
+    text-shadow:
+        0 1px 0 #fff2b8 !important;
+}
+
+.level-up-subtitle {
+    color: #8b7446;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* GOLD LEVEL STAR */
+
+.level-up-star {
+    width: 125px;
+    height: 125px;
+
+    margin: 10px auto;
+
+    animation:
+        levelStarAppear 550ms ease both;
+}
+
+.level-up-star svg {
+    width: 100%;
+    height: 100%;
+
+    filter:
+        drop-shadow(0 4px 4px #ad842d40);
+}
+
+.level-up-star strong {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform:
+        translate(-50%, -43%);
+
+    color: #946319;
+
+    font-size: 43px;
+    font-weight: 900;
+
+    text-shadow:
+        0 1px 0 #fff2b8;
+}
+
+.level-up-description {
+    margin: 5px 0 12px;
+
+    color: #54718a;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.level-up-bonus {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    margin-bottom: 12px;
+
+    padding: 8px 17px;
+
+    background: #fff0b8;
+
+    border: 1px solid #e1c36b;
+    border-radius: 7px;
+
+    color: #a47a22;
+
+    font-size: 20px;
+    font-weight: 900;
+}
+
+/* UNLOCKED ITEMS */
+
+.level-unlock-title {
+    margin: 8px 0 !important;
+
+    color: #428ab5 !important;
+
+    font-size: 15px !important;
+    font-weight: 900;
+}
+
+.level-unlock-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(90px, 1fr));
+
+    gap: 7px;
+
+    max-height: 210px;
+
+    margin-bottom: 14px;
+
+    overflow-y: auto;
+}
+
+.level-unlock-card {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    min-height: 85px;
+
+    padding: 6px;
+
+    background: #f0f8ff;
+
+    border: 1px solid #a4c5da;
+    border-radius: 7px;
+}
+
+.level-unlock-card img {
+    display: block;
+
+    width: 58px;
+    height: 58px;
+
+    object-fit: contain;
+}
+
+.level-unlock-icon {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 58px;
+    height: 58px;
+
+    font-size: 36px;
+}
+
+.level-unlock-card span {
+    color: #45677f;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.level-unlock-empty {
+    margin: 8px 0 15px;
+
+    color: #7890a1;
+
+    font-size: 12px;
+}
+
+/* CONTINUE BUTTON */
+
+body #level-up-overlay .level-up-continue {
+    display: block;
+
+    width: 160px !important;
+    min-width: 0 !important;
+
+    height: 39px !important;
+    min-height: 39px !important;
+
+    margin: 8px auto 0 !important;
+
+    padding: 6px 12px !important;
+
+    background: linear-gradient(#b5e47d,
+            #72b643) !important;
+
+    border: 1px solid #649d39 !important;
+    border-radius: 7px !important;
+
+    color: #ffffff !important;
+
+    font-size: 15px !important;
+    font-weight: 900 !important;
+
+    text-shadow: none !important;
+
+    box-shadow:
+        0 3px 0 #568b30 !important;
+
+    transform: none !important;
+
+    cursor: pointer;
+}
+
+body #level-up-overlay .level-up-continue:hover {
+    filter: brightness(1.08);
+}
+
+.level-up-queue {
+    display: block;
+
+    margin-top: 10px;
+
+    color: #8292a0;
+
+    font-size: 10px;
+}
+
+/* CONFETTI */
+
+.level-confetti {
+    position: absolute;
+
+    top: -20px;
+
+    width: 8px;
+    height: 13px;
+
+    border-radius: 2px;
+
+    pointer-events: none;
+
+    z-index: 3;
+}
+
+/* ANIMATIONS */
+
+@keyframes levelOverlayAppear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes levelWindowAppear {
+    from {
+        opacity: 0;
+
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+
+        transform: scale(1);
+    }
+}
+
+@keyframes levelStarAppear {
+    0% {
+        transform:
+            scale(0.3) rotate(-25deg);
+    }
+
+    65% {
+        transform:
+            scale(1.18) rotate(5deg);
+    }
+
+    100% {
+        transform:
+            scale(1) rotate(0deg);
+    }
+}
+
+@keyframes levelRaysRotate {
+    from {
+        transform:
+            translateX(-50%) rotate(0deg);
+    }
+
+    to {
+        transform:
+            translateX(-50%) rotate(360deg);
+    }
+}
+
+@media (max-width: 480px) {
+    .level-up-window {
+        padding: 12px;
+    }
+
+    .level-up-star {
+        width: 100px;
+        height: 100px;
+    }
+
+    .level-up-star strong {
+        font-size: 35px;
+    }
+
+    .level-up-ribbon h2 {
+        font-size: 23px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .level-up-rays,
+    .level-up-star,
+    .level-up-window,
+    #level-up-overlay {
+        animation: none !important;
+    }
+}
