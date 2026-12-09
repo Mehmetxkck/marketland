@@ -13,6 +13,11 @@ export default class Dirt {
 
         this.active = true;
 
+        this.position = toIso(
+            this.gridX + 0.5,
+            this.gridY + 0.5
+        );
+
         this.graphics = scene.add.graphics();
 
         this.draw();
@@ -23,13 +28,13 @@ export default class Dirt {
 
         const g = this.graphics;
 
-        const position = toIso(
+        this.position = toIso(
             this.gridX + 0.5,
             this.gridY + 0.5
         );
 
-        const x = position.x;
-        const y = position.y;
+        const x = this.position.x;
+        const y = this.position.y;
 
         g.clear();
 
