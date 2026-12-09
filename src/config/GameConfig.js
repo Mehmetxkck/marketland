@@ -18,13 +18,19 @@ export const GameConfig = {
     maxZoom: 2,
 
     colors: {
-        floorLight: 0xf1e9d8,
-        floorDark: 0xe0d4be,
-        floorBorder: 0xc9bda7,
+        floorLight: 0xeae9e4,
+        floorDark: 0xdedfd9,
+        floorBorder: 0xc1c5bf,
 
-        wall: 0xfff5e5,
-        wallSide: 0xc5d9e8,
+        wall: 0x8ba7b5,
+        wallSide: 0x7895a5,
 
-        background: 0x91bb79
+        background: 0x8cc440,
+
+        grassLight: 0x94ca48,
+        grassDark: 0x85bd39,
+
+        asphalt: 0x777e82,
+        pavement: 0xdcded9
     }
 };

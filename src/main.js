@@ -17,6 +17,10 @@ import SaveSystem, {
 } from './systems/SaveSystem.js';
 
 import {
+  GameConfig
+} from './config/GameConfig.js';
+
+import {
   registerExpandedCatalog
 } from './data/ExpandedCatalog.js';
 
@@ -68,6 +72,10 @@ import {
   installShelfStockVisual
 } from './visuals/ShelfStockVisual.js';
 
+import {
+  installOriginalWorld
+} from './visuals/OriginalWorld.js';
+
 import './style.css';
 import './visuals/performance.css';
 
@@ -85,6 +93,9 @@ installCustomerSpriteIntegration();
 installOriginalShelfRenderer();
 installShelfStockVisual();
 installOriginalCatalogUI();
+
+// Install after EnvironmentDetails.
+installOriginalWorld();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
@@ -286,7 +297,7 @@ const config = {
   width: window.innerWidth,
   height: window.innerHeight,
 
-  backgroundColor: '#91bb79',
+  backgroundColor: GameConfig.colors.background,
 
   scene: [ExtendedMarketScene],
 

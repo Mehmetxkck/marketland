@@ -9,6 +9,7 @@ import {
 export default class MarketFloor {
     constructor(scene) {
         this.scene = scene;
+
         this.graphics = scene.add.graphics();
 
         this.graphics.setDepth(-2);
@@ -18,7 +19,17 @@ export default class MarketFloor {
 
     polygon(points, color, alpha = 1) {
         this.graphics.fillStyle(color, alpha);
+
         this.graphics.fillPoints(points, true);
+    }
+
+    rectangle(x, y, width, height, color, alpha = 1) {
+        this.polygon([
+            toIso(x, y),
+            toIso(x + width, y),
+            toIso(x + width, y + height),
+            toIso(x, y + height)
+        ], color, alpha);
     }
 
     draw() {
@@ -32,14 +43,14 @@ export default class MarketFloor {
     drawFoundation() {
         const g = this.graphics;
 
-        const width = GameConfig.mapWidth;
-        const height = GameConfig.mapHeight;
+        const w = GameConfig.mapWidth;
+        const h = GameConfig.mapHeight;
 
-        const left = toIso(0, height);
-        const bottom = toIso(width, height);
-        const right = toIso(width, 0);
+        const left = toIso(0, h);
+        const bottom = toIso(w, h);
+        const right = toIso(w, 0);
 
-        const thickness = 15;
+        const thickness = 9;
 
         this.polygon([
             left,
@@ -52,7 +63,7 @@ export default class MarketFloor {
                 x: left.x,
                 y: left.y + thickness
             }
-        ], 0xb39b79);
+        ], 0xb1b7b4);
 
         this.polygon([
             bottom,
@@ -65,25 +76,9 @@ export default class MarketFloor {
                 x: bottom.x,
                 y: bottom.y + thickness
             }
-        ], 0x927b60);
+        ], 0x959f9f);
 
-        g.lineStyle(3, 0x6d5944, 0.5);
-
-        g.lineBetween(
-            left.x,
-            left.y + thickness,
-            bottom.x,
-            bottom.y + thickness
-        );
-
-        g.lineBetween(
-            bottom.x,
-            bottom.y + thickness,
-            right.x,
-            right.y + thickness
-        );
-
-        g.lineStyle(2, 0xfff2d7, 0.8);
+        g.lineStyle(2, 0xf9faf6);
 
         g.lineBetween(
             left.x,
@@ -103,78 +98,34 @@ export default class MarketFloor {
     drawTiles() {
         const g = this.graphics;
 
-        const {
-            mapWidth,
-            mapHeight
-        } = GameConfig;
-
-        const lightColors = [
-            0xf7edda,
-            0xf4e9d5,
-            0xf8efdf
+        const colors = [
+            0xeaeae5,
+            0xe4e6e1,
+            0xe7e8e3,
+            0xdfe2dd
         ];
 
-        const darkColors = [
-            0xe6d8c0,
-            0xe9dbc5,
-            0xe4d6bd
-        ];
-
-        for (let y = 0; y < mapHeight; y++) {
-            for (let x = 0; x < mapWidth; x++) {
+        for (let y = 0; y < GameConfig.mapHeight; y++) {
+            for (let x = 0; x < GameConfig.mapWidth; x++) {
                 const points = getTilePoints(x, y);
 
-                const variation =
-                    (x * 17 + y * 13) % 3;
+                const index = (x * 7 + y * 13) % 4;
 
-                const color =
-                    (x + y) % 2 === 0
-                        ? lightColors[variation]
-                        : darkColors[variation];
+                this.polygon(
+                    points,
+                    colors[index]
+                );
 
-                this.polygon(points, color);
+                g.lineStyle(1, 0xbfc6c0, 0.8);
 
-                g.lineStyle(1, 0xbeb098, 0.7);
                 g.strokePoints(points, true);
 
-                g.lineStyle(1, 0xffffff, 0.6);
-
-                g.lineBetween(
-                    points[0].x,
-                    points[0].y,
-                    points[1].x,
-                    points[1].y
-                );
-
-                g.lineBetween(
-                    points[0].x,
-                    points[0].y,
-                    points[3].x,
-                    points[3].y
-                );
-
-                g.lineStyle(1, 0x96866e, 0.25);
-
-                g.lineBetween(
-                    points[1].x,
-                    points[1].y,
-                    points[2].x,
-                    points[2].y
-                );
-
-                g.lineBetween(
-                    points[2].x,
-                    points[2].y,
-                    points[3].x,
-                    points[3].y
-                );
-
-                this.drawTileTexture(x, y);
+                this.drawTileDetails(x, y);
 
                 if (x === 0 || y === 0) {
                     this.polygon(
                         points,
-                        0x625443,
+                        0x657b83,
                         0.08
                     );
                 }
@@ -182,27 +133,67 @@ export default class MarketFloor {
         }
     }
 
-    drawTileTexture(x, y) {
+    drawTileDetails(x, y) {
         const g = this.graphics;
 
+        this.rectangle(
+            x + 0.08,
+            y + 0.08,
+            0.84,
+            0.84,
+            0xffffff,
+            0.12
+        );
+
+        const top = toIso(x + 0.04, y + 0.04);
+        const right = toIso(x + 0.96, y + 0.04);
+        const left = toIso(x + 0.04, y + 0.96);
+
+        g.lineStyle(1, 0xffffff, 0.6);
+
+        g.lineBetween(
+            top.x,
+            top.y,
+            right.x,
+            right.y
+        );
+
+        g.lineBetween(
+            top.x,
+            top.y,
+            left.x,
+            left.y
+        );
+
         for (let i = 0; i < 4; i++) {
-            const offsetX =
+            const px =
                 ((x * 19 + y * 7 + i * 23) % 70) / 100;
 
-            const offsetY =
+            const py =
                 ((x * 11 + y * 29 + i * 17) % 70) / 100;
 
-            const point = toIso(
-                x + 0.15 + offsetX,
-                y + 0.15 + offsetY
+            const p = toIso(
+                x + 0.15 + px,
+                y + 0.15 + py
             );
 
-            g.fillStyle(0x99866a, 0.07);
+            g.fillStyle(0x8f9d98, 0.12);
 
             g.fillCircle(
-                point.x,
-                point.y,
+                p.x,
+                p.y,
                 0.7
+            );
+        }
+
+        if ((x + y) % 4 === 0) {
+            this.rectangle(
+                x + 0.43,
+                y + 0.43,
+                0.14,
+                0.14,
+                0xb9c6c5,
+                0.55
             );
         }
     }
@@ -212,61 +203,45 @@ export default class MarketFloor {
 
         const entrance = getEntrance();
 
-        const points = [
-            toIso(entrance.x + 0.08, entrance.y + 0.08),
-            toIso(entrance.x + 0.92, entrance.y + 0.08),
-            toIso(entrance.x + 0.92, entrance.y + 0.92),
-            toIso(entrance.x + 0.08, entrance.y + 0.92)
-        ];
+        const x = entrance.x;
+        const y = entrance.y;
 
-        this.polygon(points, 0x39774c);
+        this.rectangle(
+            x + 0.06,
+            y + 0.06,
+            0.88,
+            0.88,
+            0x78959d
+        );
 
-        g.lineStyle(2, 0x285639);
-        g.strokePoints(points, true);
+        this.rectangle(
+            x + 0.12,
+            y + 0.12,
+            0.76,
+            0.76,
+            0x96b0b6
+        );
 
-        for (let i = 1; i < 8; i++) {
-            const offset = i / 10;
-
-            const start = toIso(
-                entrance.x + 0.1,
-                entrance.y + offset
+        for (let i = 1; i < 9; i++) {
+            const a = toIso(
+                x + 0.14,
+                y + i / 10
             );
 
-            const end = toIso(
-                entrance.x + 0.9,
-                entrance.y + offset
+            const b = toIso(
+                x + 0.86,
+                y + i / 10
             );
 
-            g.lineStyle(1, 0x8db58a, 0.35);
+            g.lineStyle(1, 0xd5e4e5, 0.45);
 
             g.lineBetween(
-                start.x,
-                start.y,
-                end.x,
-                end.y
+                a.x,
+                a.y,
+                b.x,
+                b.y
             );
         }
-
-        const arrow = [
-            [0.5, 0.18],
-            [0.23, 0.48],
-            [0.39, 0.48],
-            [0.39, 0.78],
-            [0.61, 0.78],
-            [0.61, 0.48],
-            [0.77, 0.48]
-        ].map(([x, y]) =>
-            toIso(
-                entrance.x + x,
-                entrance.y + y
-            )
-        );
-
-        this.polygon(
-            arrow,
-            0xf8f2dd,
-            0.95
-        );
     }
 
     destroy() {

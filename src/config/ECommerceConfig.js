@@ -23,12 +23,26 @@ export const ECommerceConfig = {
         minimumQuantity: 5,
         maximumQuantity: 20,
 
-        expirationTime: 180,
+        expirationTime: 24 * 60 * 60,
 
         preparationTimePerProduct: 2,
 
         priceMultiplier: 1.15,
 
-        xpPerProduct: 2
+        xpPerProduct: 2,
+
+        minimumProductTypes: 1,
+        maximumProductTypes: 4,
+
+        minimumThumbs: 1,
+        maximumThumbs: 5
+    },
+
+    history: {
+        maximumRecords: 100
+    },
+
+    offline: {
+        enabled: true
     }
 };
