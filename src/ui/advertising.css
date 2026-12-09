@@ -1,0 +1,307 @@
+#advertising-panel {
+    position: fixed;
+
+    bottom: 150px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 700px;
+    max-width: 94vw;
+    max-height: 72vh;
+
+    overflow-y: auto;
+
+    padding: 20px;
+
+    background: #fff3d4;
+
+    border: 5px solid #9b713b;
+    border-radius: 18px;
+
+    box-shadow:
+        0 7px 0 #79532c,
+        0 12px 30px #0004;
+
+    color: #704923;
+
+    z-index: 51;
+}
+
+.advertising-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+.advertising-header h2 {
+    font-size: 23px;
+}
+
+#close-advertising {
+    width: 35px;
+    min-width: 35px;
+    height: 35px;
+
+    background: linear-gradient(#ff7777,
+            #cc3939);
+
+    border-color: #9b3030;
+
+    box-shadow: 0 3px 0 #9b3030;
+}
+
+.advertising-inactive {
+    padding: 20px;
+
+    background: #fffdf4;
+
+    border: 2px dashed #d7bf8d;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.advertising-inactive span {
+    font-size: 45px;
+}
+
+.advertising-inactive h3 {
+    margin: 10px 0;
+}
+
+.advertising-inactive p {
+    font-size: 13px;
+}
+
+.active-campaign {
+    padding: 18px;
+
+    background: linear-gradient(#f3fae9,
+            #dceec6);
+
+    border: 3px solid #75b548;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.active-campaign-heading {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    font-weight: bold;
+}
+
+.active-campaign-heading strong {
+    padding: 5px 9px;
+
+    background: #528f39;
+
+    border-radius: 6px;
+
+    color: white;
+
+    font-size: 11px;
+}
+
+.campaign-multiplier {
+    margin-top: 12px;
+
+    color: #528f39;
+
+    font-size: 42px;
+    font-weight: bold;
+}
+
+.active-campaign p {
+    font-size: 13px;
+}
+
+.campaign-timer {
+    margin: 15px 0 10px;
+
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.campaign-progress {
+    height: 14px;
+
+    background: #c9d9b5;
+
+    border-radius: 8px;
+
+    overflow: hidden;
+}
+
+.campaign-progress>div {
+    height: 100%;
+
+    background: linear-gradient(#9cdb66,
+            #528f39);
+
+    transition: width 0.3s;
+}
+
+#cancel-campaign {
+    height: 34px;
+
+    margin-top: 14px;
+    padding: 0 15px;
+
+    background: linear-gradient(#ff8b7a,
+            #d65353);
+
+    border-color: #aa3d36;
+
+    box-shadow: 0 3px 0 #aa3d36;
+
+    font-size: 12px;
+}
+
+.advertising-section-title {
+    margin: 22px 0 12px;
+
+    font-size: 17px;
+}
+
+.advertising-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+}
+
+.advertising-card {
+    padding: 15px;
+
+    background: #fffdf4;
+
+    border: 2px solid #d7bf8d;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.advertising-card:hover {
+    border-color: #a77b39;
+}
+
+.advertising-icon {
+    font-size: 45px;
+
+    margin-bottom: 10px;
+}
+
+.advertising-card h3 {
+    font-size: 17px;
+
+    margin-bottom: 8px;
+}
+
+.advertising-card p {
+    min-height: 32px;
+
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.advertising-details {
+    margin: 12px 0;
+
+    padding: 8px;
+
+    background: #f1e4c7;
+
+    border-radius: 8px;
+}
+
+.advertising-details>div {
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 8px;
+
+    padding: 6px;
+
+    font-size: 12px;
+}
+
+.advertising-details strong {
+    color: #528f39;
+}
+
+.advertising-card button {
+    width: 100%;
+
+    min-width: 0;
+    height: 38px;
+
+    font-size: 13px;
+}
+
+.advertising-statistics {
+    padding: 12px;
+
+    background: #ead9b2;
+
+    border-radius: 10px;
+}
+
+.advertising-statistics>div {
+    display: flex;
+
+    justify-content: space-between;
+
+    padding: 10px 5px;
+
+    border-bottom: 1px solid #d7bf8d;
+
+    font-size: 13px;
+}
+
+.advertising-statistics>div:last-child {
+    border-bottom: none;
+}
+
+.advertising-statistics strong {
+    color: #528f39;
+}
+
+#advertising-button {
+    background: linear-gradient(#f4c966,
+            #d89c39);
+
+    border-color: #a77b39;
+
+    box-shadow: 0 4px 0 #a77b39;
+}
+
+#advertising-button.advertising-active-button {
+    background: linear-gradient(#9cdb66,
+            #528f39);
+
+    border-color: #438b35;
+
+    box-shadow: 0 4px 0 #438b35;
+}
+
+@media (max-width: 600px) {
+    .advertising-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #advertising-panel {
+        bottom: 100px;
+
+        padding: 12px;
+    }
+}

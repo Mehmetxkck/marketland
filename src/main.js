@@ -4,6 +4,8 @@ import MarketScene from './scenes/MarketScene.js';
 
 import ECommerceSystem from './systems/ECommerceSystem.js';
 
+import AdvertisingSystem from './systems/AdvertisingSystem.js';
+
 import './style.css';
 
 document.querySelector('#app').innerHTML = `
@@ -79,6 +81,9 @@ class ExtendedMarketScene extends MarketScene {
     this.ecommerceSystem =
       new ECommerceSystem(this);
 
+    this.advertisingSystem =
+      new AdvertisingSystem(this);
+
     const originalSelect =
       this.placement.select.bind(
         this.placement
@@ -86,6 +91,8 @@ class ExtendedMarketScene extends MarketScene {
 
     this.placement.select = type => {
       this.ecommerceSystem.ui.close();
+
+      this.advertisingSystem.close();
 
       return originalSelect(type);
     };
@@ -97,7 +104,8 @@ class ExtendedMarketScene extends MarketScene {
       '#luxury-points',
       '#satisfaction-button',
       '#security-button',
-      '#cleaning-button'
+      '#cleaning-button',
+      '#outfits-button'
     ];
 
     for (const selector of selectors) {
@@ -106,6 +114,8 @@ class ExtendedMarketScene extends MarketScene {
           'click',
           () => {
             this.ecommerceSystem.ui.close();
+
+            this.advertisingSystem.close();
           }
         );
     }
