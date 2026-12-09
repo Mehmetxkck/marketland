@@ -1,0 +1,276 @@
+:root {
+    --market-gold: #ffdc72;
+    --market-brown: #805025;
+    --market-cream: #fff1cf;
+    --market-green: #65ae35;
+}
+
+body {
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    background: #91bb79;
+}
+
+#top-bar {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    gap: 8px;
+    align-items: center;
+}
+
+.game-logo {
+    font-size: 32px;
+    font-weight: 1000;
+    letter-spacing: -1.5px;
+    color: #ffdc42;
+    padding: 12px 16px;
+    transform: rotate(-3deg);
+
+    text-shadow:
+        -2px -2px 0 #75401d,
+        2px -2px 0 #75401d,
+        -2px 2px 0 #75401d,
+        2px 2px 0 #75401d,
+        0 5px 0 #75401d,
+        0 7px 8px #0005;
+}
+
+.stat {
+    padding: 9px 15px;
+    border: 3px solid #a47737;
+    border-radius: 13px;
+
+    background: linear-gradient(#fffbe8 0%,
+            #ffe7ab 50%,
+            #f1ce83 100%);
+
+    color: #69451e;
+    font-size: 15px;
+    font-weight: 900;
+
+    box-shadow:
+        inset 0 2px 0 #ffffff,
+        0 4px 0 #805025,
+        0 6px 8px #0003;
+}
+
+.xp-container {
+    background: #fff2ce;
+    border: 3px solid #a47737;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #805025;
+}
+
+.xp-track {
+    height: 13px;
+    border: 1px solid #b7a070;
+    background: #d9c69c;
+}
+
+.xp-fill {
+    background: linear-gradient(#c1ef70,
+            #80c63f 50%,
+            #539d29);
+}
+
+#bottom-bar {
+    bottom: 16px;
+    gap: 8px;
+    padding: 11px;
+
+    background: linear-gradient(#e7bc78,
+            #b78143);
+
+    border: 4px solid #805025;
+    border-radius: 20px;
+
+    box-shadow:
+        inset 0 3px 0 #ffe5af,
+        0 6px 0 #63401f,
+        0 10px 25px #0004;
+
+    overflow-x: auto;
+    max-width: 96vw;
+}
+
+#bottom-bar>button {
+    min-width: 83px;
+    height: 75px;
+    padding: 7px;
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    border: 3px solid #467b28;
+    border-radius: 12px;
+
+    background: linear-gradient(#b8e96e,
+            #82c844 48%,
+            #5ba82d 52%,
+            #4c9426);
+
+    box-shadow:
+        inset 0 2px 0 #e0ffab,
+        0 4px 0 #376a20;
+
+    font-size: 12px;
+    font-weight: 900;
+    text-shadow: 0 2px 1px #315a20;
+}
+
+#bottom-bar>button:hover {
+    filter: brightness(1.12);
+    transform: translateY(-3px);
+}
+
+#bottom-bar>button:active {
+    transform: translateY(3px);
+}
+
+.market-menu-icon {
+    font-size: 30px;
+    line-height: 34px;
+    filter: drop-shadow(0 3px 1px #0003);
+}
+
+.market-menu-label {
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+#bottom-bar>button#products-button {
+    background: linear-gradient(#ffc85c, #df932d);
+    border-color: #ac7024;
+    box-shadow: 0 4px 0 #945b20;
+}
+
+#bottom-bar>button#build-button {
+    background: linear-gradient(#90ccec, #428fc4);
+    border-color: #39729e;
+    box-shadow: 0 4px 0 #285c83;
+}
+
+#bottom-bar>button#quests-button {
+    background: linear-gradient(#cda6ed, #9364bf);
+    border-color: #77509d;
+    box-shadow: 0 4px 0 #654087;
+}
+
+#bottom-bar>button#save-game-button {
+    background: linear-gradient(#90ccec, #428fc4);
+    border-color: #39729e;
+    box-shadow: 0 4px 0 #285c83;
+}
+
+#shop-panel,
+#product-panel,
+#build-panel,
+#quests-panel,
+#advertising-panel,
+#cleaning-panel,
+#security-panel,
+#satisfaction-panel {
+    background: linear-gradient(#fff8e6,
+            #f5dfae);
+
+    border: 5px solid #a47737;
+    border-radius: 19px;
+
+    box-shadow:
+        inset 0 2px 0 #fff,
+        0 6px 0 #805025,
+        0 14px 35px #0004;
+}
+
+.shop-item,
+.product-card,
+.quest-card,
+.collection-card,
+.advertising-card {
+    background: linear-gradient(#ffffff,
+            #fff1cf);
+
+    border: 2px solid #d1af70;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 0 #d6bd8d;
+}
+
+.shop-item:hover,
+.product-card:hover {
+    border-color: #78b746;
+    box-shadow: 0 3px 0 #78b746;
+}
+
+.item-icon,
+.product-icon {
+    font-size: 52px;
+    filter: drop-shadow(0 4px 2px #0002);
+}
+
+button {
+    font-family: inherit;
+}
+
+button:disabled {
+    opacity: 0.55;
+    filter: grayscale(0.65);
+}
+
+#save-status {
+    background: #fff4d4;
+    border: 2px solid #a47737;
+    border-radius: 8px;
+}
+
+#market-visual-title {
+    position: fixed;
+    top: 105px;
+    left: 18px;
+
+    padding: 9px 15px;
+    border: 3px solid #805025;
+    border-radius: 10px;
+
+    background: linear-gradient(#fff0bf,
+            #e6b96c);
+
+    color: #805025;
+    font-size: 14px;
+    font-weight: 900;
+
+    box-shadow: 0 4px 0 #805025;
+
+    pointer-events: none;
+    z-index: 8;
+}
+
+@media (max-width: 850px) {
+    .game-logo {
+        font-size: 23px;
+    }
+
+    .stat {
+        font-size: 12px;
+        padding: 7px 9px;
+    }
+
+    #bottom-bar>button {
+        min-width: 65px;
+        height: 60px;
+    }
+
+    .market-menu-icon {
+        font-size: 23px;
+        line-height: 25px;
+    }
+
+    .market-menu-label {
+        font-size: 10px;
+    }
+}

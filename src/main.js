@@ -20,9 +20,15 @@ import {
 
 import './style.css';
 
+import VisualUpgrade, {
+  installVisualUpgrade
+} from './visuals/VisualUpgrade.js';
+
 registerExpandedCatalog();
 
 setupExpandedFurniture();
+
+installVisualUpgrade();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
@@ -62,29 +68,17 @@ document.querySelector('#app').innerHTML = `
     </div>
 
     <div id="bottom-bar">
-        <button id="shop-button">
-            🛒 Shop
-        </button>
+        <button id="shop-button">🛒 Shop</button>
 
-        <button id="products-button">
-            📦 Products
-        </button>
+        <button id="products-button">📦 Products</button>
 
-        <button id="decorate-button">
-            🪑 Decorate
-        </button>
+        <button id="decorate-button">🪑 Decorate</button>
 
-        <button id="build-button">
-            🔨 Build
-        </button>
+        <button id="build-button">🔨 Build</button>
 
-        <button id="quests-button">
-            📋 Quests
-        </button>
+        <button id="quests-button">📋 Quests</button>
 
-        <button id="friends-button">
-            👥 Friends
-        </button>
+        <button id="friends-button">👥 Friends</button>
     </div>
 `;
 
@@ -144,6 +138,9 @@ class ExtendedMarketScene extends MarketScene {
     this.saveSystem =
       new SaveSystem(this);
 
+    this.visualUpgrade =
+      new VisualUpgrade(this);
+
     this.inventory.notify();
 
     this.productUI.refresh();
@@ -171,7 +168,8 @@ const config = {
 
   render: {
     antialias: true,
-    pixelArt: false
+    pixelArt: false,
+    roundPixels: false
   }
 };
 
