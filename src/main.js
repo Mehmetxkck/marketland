@@ -3,8 +3,8 @@ import Phaser from 'phaser';
 import MarketScene from './scenes/MarketScene.js';
 
 import ECommerceSystem from './systems/ECommerceSystem.js';
-
 import AdvertisingSystem from './systems/AdvertisingSystem.js';
+import QuestSystem from './systems/QuestSystem.js';
 
 import './style.css';
 
@@ -12,9 +12,7 @@ document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
 
     <div id="top-bar">
-        <div class="game-logo">
-            MARKETLAND
-        </div>
+        <div class="game-logo">MARKETLAND</div>
 
         <div class="stat" id="level">
             ⭐ Level 1
@@ -48,29 +46,17 @@ document.querySelector('#app').innerHTML = `
     </div>
 
     <div id="bottom-bar">
-        <button id="shop-button">
-            🛒 Shop
-        </button>
+        <button id="shop-button">🛒 Shop</button>
 
-        <button id="products-button">
-            📦 Products
-        </button>
+        <button id="products-button">📦 Products</button>
 
-        <button id="decorate-button">
-            🪑 Decorate
-        </button>
+        <button id="decorate-button">🪑 Decorate</button>
 
-        <button id="build-button">
-            🔨 Build
-        </button>
+        <button id="build-button">🔨 Build</button>
 
-        <button id="quests-button">
-            📋 Quests
-        </button>
+        <button id="quests-button">📋 Quests</button>
 
-        <button id="friends-button">
-            👥 Friends
-        </button>
+        <button id="friends-button">👥 Friends</button>
     </div>
 `;
 
@@ -84,15 +70,22 @@ class ExtendedMarketScene extends MarketScene {
     this.advertisingSystem =
       new AdvertisingSystem(this);
 
+    this.questSystem =
+      new QuestSystem(this);
+
+    const closePanels = () => {
+      this.ecommerceSystem.ui.close();
+      this.advertisingSystem.close();
+      this.questSystem.close();
+    };
+
     const originalSelect =
       this.placement.select.bind(
         this.placement
       );
 
     this.placement.select = type => {
-      this.ecommerceSystem.ui.close();
-
-      this.advertisingSystem.close();
+      closePanels();
 
       return originalSelect(type);
     };
@@ -112,11 +105,7 @@ class ExtendedMarketScene extends MarketScene {
       document.querySelector(selector)
         ?.addEventListener(
           'click',
-          () => {
-            this.ecommerceSystem.ui.close();
-
-            this.advertisingSystem.close();
-          }
+          closePanels
         );
     }
   }
@@ -128,14 +117,11 @@ const config = {
   parent: 'game-container',
 
   width: window.innerWidth,
-
   height: window.innerHeight,
 
   backgroundColor: '#91bb79',
 
-  scene: [
-    ExtendedMarketScene
-  ],
+  scene: [ExtendedMarketScene],
 
   scale: {
     mode: Phaser.Scale.RESIZE,
@@ -146,7 +132,6 @@ const config = {
 
   render: {
     antialias: true,
-
     pixelArt: false
   }
 };
