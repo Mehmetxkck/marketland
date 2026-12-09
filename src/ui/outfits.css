@@ -1,0 +1,174 @@
+#outfits-panel {
+    position: fixed;
+
+    bottom: 130px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 700px;
+    max-width: 95vw;
+    max-height: 75vh;
+
+    overflow-y: auto;
+
+    padding: 18px;
+
+    background: #fff3d4;
+
+    border: 5px solid #9b713b;
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 0 #79532c,
+        0 12px 35px #0004;
+
+    color: #704923;
+
+    z-index: 35;
+}
+
+.outfits-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+#close-outfits {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+
+    background: linear-gradient(#ff7777,
+            #cc3939);
+
+    border-color: #9b3030;
+
+    box-shadow: 0 3px 0 #9b3030;
+}
+
+#checkout-summary {
+    padding: 12px;
+
+    background: #ead9b2;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#cashier-list {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin: 15px 0;
+}
+
+.cashier-select {
+    height: 40px;
+    min-width: 100px;
+
+    padding: 0 10px;
+
+    background: #ead9b2;
+
+    border: 2px solid #b69a65;
+
+    color: #704923;
+
+    text-shadow: none;
+    box-shadow: none;
+
+    font-size: 12px;
+}
+
+.cashier-select.selected {
+    background: #fff2a7;
+
+    border-color: #cda63d;
+
+    box-shadow: 0 3px 0 #b78b2c;
+}
+
+#cashier-details {
+    padding: 15px;
+
+    margin-bottom: 15px;
+
+    background: #fffdf4;
+
+    border: 2px solid #d7bf8d;
+    border-radius: 12px;
+}
+
+#cashier-details p {
+    margin-top: 8px;
+
+    font-size: 13px;
+}
+
+#outfit-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 10px;
+}
+
+.outfit-card {
+    padding: 12px;
+
+    background: #fffdf4;
+
+    border: 2px solid #d7bf8d;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.outfit-icon {
+    font-size: 45px;
+
+    margin-bottom: 12px;
+}
+
+.outfit-card h3 {
+    font-size: 13px;
+
+    margin-bottom: 12px;
+}
+
+.outfit-card button {
+    width: 100%;
+    min-width: 0;
+    height: 35px;
+
+    font-size: 12px;
+}
+
+#market-status-button.market-closed {
+    background: linear-gradient(#ef7979,
+            #c84b4b);
+
+    border-color: #a33434;
+
+    box-shadow: 0 4px 0 #a33434;
+}
+
+#bottom-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+@media (max-width: 600px) {
+    #outfit-grid {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+}

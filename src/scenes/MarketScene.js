@@ -13,6 +13,7 @@ import DeliverySystem from '../systems/DeliverySystem.js';
 import BuildSystem from '../systems/BuildSystem.js';
 import LuxurySystem from '../systems/LuxurySystem.js';
 import ShopperCardSystem from '../systems/ShopperCardSystem.js';
+import CheckoutSystem from '../systems/CheckoutSystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
 import ProductUI from '../ui/ProductUI.js';
@@ -81,6 +82,9 @@ export default class MarketScene extends Phaser.Scene {
 
         this.shopperCardSystem =
             new ShopperCardSystem(this);
+
+        this.checkoutSystem =
+            new CheckoutSystem(this);
 
         this.setupPlacementRules();
         this.setupMenuControls();
@@ -164,6 +168,8 @@ export default class MarketScene extends Phaser.Scene {
             this.productUI.close();
             this.decorationUI.close();
 
+            this.checkoutSystem.ui.close();
+
             this.shopperCardSystem.cancelSelection();
 
             this.shopperCardSystem.ui.closeCustomer();
@@ -182,6 +188,8 @@ export default class MarketScene extends Phaser.Scene {
                 this.productUI.close();
                 this.decorationUI.close();
 
+                this.checkoutSystem.ui.close();
+
                 document.querySelector('#build-panel')
                     ?.classList.add('hidden');
             });
@@ -189,6 +197,8 @@ export default class MarketScene extends Phaser.Scene {
         document.querySelector('#products-button')
             .addEventListener('click', () => {
                 this.decorationUI.close();
+
+                this.checkoutSystem.ui.close();
 
                 document.querySelector('#build-panel')
                     ?.classList.add('hidden');
@@ -201,6 +211,8 @@ export default class MarketScene extends Phaser.Scene {
                 this.productUI.close();
                 this.decorationUI.close();
 
+                this.checkoutSystem.ui.close();
+
                 this.shopperCardSystem.cancelSelection();
 
                 this.shopperCardSystem.ui.closeCustomer();
@@ -208,9 +220,16 @@ export default class MarketScene extends Phaser.Scene {
 
         document.querySelector('#luxury-points')
             ?.addEventListener('click', () => {
+                this.checkoutSystem.ui.close();
+
                 this.shopperCardSystem.cancelSelection();
 
                 this.shopperCardSystem.ui.closeCustomer();
+            });
+
+        document.querySelector('#shopper-card-button')
+            ?.addEventListener('click', () => {
+                this.checkoutSystem.ui.close();
             });
     }
 
@@ -303,6 +322,7 @@ export default class MarketScene extends Phaser.Scene {
                     .findCustomerAt(pointer);
 
             if (clickedCustomer) {
+                this.checkoutSystem.ui.close();
                 return;
             }
 
@@ -327,12 +347,33 @@ export default class MarketScene extends Phaser.Scene {
                     furniture.gridY + furniture.height
             );
 
-            if (
-                !item ||
-                !ProductData[item.type]
-            ) {
+            if (!item) return;
+
+            if (item.type === 'checkout') {
+                this.checkoutSystem.syncCashiers();
+
+                this.checkoutSystem.ui.selectedCashier =
+                    this.checkoutSystem.cashiers.get(
+                        item
+                    );
+
+                if (
+                    this.checkoutSystem.ui.panel.classList
+                        .contains('hidden')
+                ) {
+                    this.checkoutSystem.ui.toggle();
+                } else {
+                    this.checkoutSystem.ui.refresh();
+                }
+
                 return;
             }
+
+            if (!ProductData[item.type]) {
+                return;
+            }
+
+            this.checkoutSystem.ui.close();
 
             this.decorationUI.close();
 
