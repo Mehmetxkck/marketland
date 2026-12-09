@@ -5,6 +5,7 @@ import MarketScene from './scenes/MarketScene.js';
 import ECommerceSystem from './systems/ECommerceSystem.js';
 import AdvertisingSystem from './systems/AdvertisingSystem.js';
 import QuestSystem from './systems/QuestSystem.js';
+import FriendSystem from './systems/FriendSystem.js';
 
 import SaveSystem, {
   setupExpandedFurniture
@@ -68,17 +69,29 @@ document.querySelector('#app').innerHTML = `
     </div>
 
     <div id="bottom-bar">
-        <button id="shop-button">🛒 Shop</button>
+        <button id="shop-button">
+            🛒 Shop
+        </button>
 
-        <button id="products-button">📦 Products</button>
+        <button id="products-button">
+            📦 Products
+        </button>
 
-        <button id="decorate-button">🪑 Decorate</button>
+        <button id="decorate-button">
+            🪴 Decorate
+        </button>
 
-        <button id="build-button">🔨 Build</button>
+        <button id="build-button">
+            🔨 Build
+        </button>
 
-        <button id="quests-button">📋 Quests</button>
+        <button id="quests-button">
+            📋 Quests
+        </button>
 
-        <button id="friends-button">👥 Friends</button>
+        <button id="friends-button">
+            👥 Friends
+        </button>
     </div>
 `;
 
@@ -99,10 +112,20 @@ class ExtendedMarketScene extends MarketScene {
     this.questSystem =
       new QuestSystem(this);
 
+    this.saveSystem =
+      new SaveSystem(this);
+
+    this.friendSystem =
+      new FriendSystem(this);
+
+    this.visualUpgrade =
+      new VisualUpgrade(this);
+
     const closePanels = () => {
       this.ecommerceSystem.ui.close();
       this.advertisingSystem.close();
       this.questSystem.close();
+      this.friendSystem.close();
     };
 
     const originalSelect =
@@ -135,11 +158,22 @@ class ExtendedMarketScene extends MarketScene {
         );
     }
 
-    this.saveSystem =
-      new SaveSystem(this);
+    const originalReset =
+      this.saveSystem.resetGame.bind(
+        this.saveSystem
+      );
 
-    this.visualUpgrade =
-      new VisualUpgrade(this);
+    this.saveSystem.resetGame = () => {
+      const result = originalReset();
+
+      if (result) {
+        localStorage.removeItem(
+          'marketland-friends-v1'
+        );
+      }
+
+      return result;
+    };
 
     this.inventory.notify();
 
