@@ -80,17 +80,24 @@ import {
   installDeliveryTruckIntegration
 } from './visuals/DeliveryTruckIntegration.js';
 
-
 import {
-    installMarketEntrance
+  installMarketEntrance
 } from './visuals/MarketEntrance.js';
 
 import {
-    installCustomerEntranceIntegration
+  installCustomerEntranceIntegration
 } from './visuals/CustomerEntranceIntegration.js';
+
+import {
+  installOriginalHUD
+} from './visuals/OriginalHUD.js';
 
 import './style.css';
 import './visuals/performance.css';
+
+// Load the new visual styles last.
+import './visuals/nostalgia.css';
+import './visuals/original-hud.css';
 
 registerExpandedCatalog();
 registerOriginalShelfCatalog();
@@ -108,16 +115,19 @@ installShelfStockVisual();
 installOriginalCatalogUI();
 installOriginalWorld();
 
-// Install after OriginalWorld.
 installDeliveryTruckIntegration();
 installMarketEntrance();
 installCustomerEntranceIntegration();
+
+installOriginalHUD();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
 
     <div id="top-bar">
-        <div class="game-logo">MARKETLAND</div>
+        <div class="game-logo">
+            MARKETLAND
+        </div>
 
         <div class="stat" id="level">
             ⭐ Level 1
@@ -179,7 +189,10 @@ document.querySelector('#app').innerHTML = `
 
 class ExtendedMarketScene extends MarketScene {
   preload() {
-    if (typeof super.preload === 'function') {
+    if (
+      typeof super.preload ===
+      'function'
+    ) {
       super.preload();
     }
 
@@ -195,11 +208,16 @@ class ExtendedMarketScene extends MarketScene {
     this.initializeResetProtection();
 
     this.inventory.notify();
+
     this.productUI.refresh();
   }
 
   initializeCatalog() {
-    for (const type of Object.keys(ProductData)) {
+    for (
+      const type of Object.keys(
+        ProductData
+      )
+    ) {
       this.inventory.stock[type] ??= 0;
     }
   }
@@ -243,12 +261,20 @@ class ExtendedMarketScene extends MarketScene {
   }
 
   closeExtendedPanels() {
-    this.ecommerceSystem?.ui?.close?.();
-    this.advertisingSystem?.close?.();
-    this.questSystem?.close?.();
-    this.friendSystem?.close?.();
+    this.ecommerceSystem
+      ?.ui?.close?.();
 
-    this.performanceUpgrade?.closePanel();
+    this.advertisingSystem
+      ?.close?.();
+
+    this.questSystem
+      ?.close?.();
+
+    this.friendSystem
+      ?.close?.();
+
+    this.performanceUpgrade
+      ?.closePanel?.();
   }
 
   initializeMenuIntegration() {
@@ -257,7 +283,9 @@ class ExtendedMarketScene extends MarketScene {
     };
 
     const originalSelect =
-      this.placement.select.bind(this.placement);
+      this.placement.select.bind(
+        this.placement
+      );
 
     this.placement.select = type => {
       closePanels();
@@ -278,13 +306,18 @@ class ExtendedMarketScene extends MarketScene {
 
     for (const selector of selectors) {
       document.querySelector(selector)
-        ?.addEventListener('click', closePanels);
+        ?.addEventListener(
+          'click',
+          closePanels
+        );
     }
   }
 
   initializeResetProtection() {
     const originalReset =
-      this.saveSystem.resetGame.bind(this.saveSystem);
+      this.saveSystem.resetGame.bind(
+        this.saveSystem
+      );
 
     this.saveSystem.resetGame = () => {
       const result = originalReset();
@@ -313,7 +346,8 @@ const config = {
   width: window.innerWidth,
   height: window.innerHeight,
 
-  backgroundColor: GameConfig.colors.background,
+  backgroundColor:
+    GameConfig.colors.background,
 
   scene: [ExtendedMarketScene],
 
