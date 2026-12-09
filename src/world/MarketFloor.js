@@ -57,5 +57,30 @@ export default class MarketFloor {
                 this.graphics.strokePath();
             }
         }
+        const entrance = toIso(
+            6,
+            GameConfig.mapHeight - 1
+        );
+
+        this.graphics.fillStyle(0x52b95a, 0.8);
+
+        this.graphics.fillPoints([
+            {
+                x: entrance.x,
+                y: entrance.y + 3
+            },
+            {
+                x: entrance.x + 24,
+                y: entrance.y + 16
+            },
+            {
+                x: entrance.x,
+                y: entrance.y + 29
+            },
+            {
+                x: entrance.x - 24,
+                y: entrance.y + 16
+            }
+        ], true);
     }
 }

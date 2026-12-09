@@ -11,6 +11,8 @@ document.querySelector('#app').innerHTML = `
         <div class="stat" id="level">⭐ Level 1</div>
         <div class="stat" id="money">🪙 5,000</div>
         <div class="stat" id="cash">💵 10</div>
+        <div class="stat" id="customer-count">👥 0</div>
+        <div class="stat" id="total-sales">📈 0</div>
 
         <div class="xp-container">
             <div class="xp-label">XP 0 / 100</div>

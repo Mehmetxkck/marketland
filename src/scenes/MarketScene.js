@@ -10,6 +10,8 @@ import PlacementSystem from '../systems/PlacementSystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
 
+import CustomerSystem from '../systems/CustomerSystem.js';
+
 export default class MarketScene extends Phaser.Scene {
     constructor() {
         super('MarketScene');
@@ -34,6 +36,12 @@ export default class MarketScene extends Phaser.Scene {
         );
 
         this.shop = new ShopUI(this.placement);
+
+        this.customerSystem = new CustomerSystem(
+            this,
+            this.placement,
+            this.economy
+        );
 
         this.cameras.main.centerOn(32, 150);
 

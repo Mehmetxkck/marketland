@@ -109,7 +109,24 @@ export default class PlacementSystem {
 
         for (let dx = 0; dx < width; dx++) {
             for (let dy = 0; dy < height; dy++) {
-                if (this.isOccupied(x + dx, y + dy)) {
+                const tileX = x + dx;
+                const tileY = y + dy;
+
+                if (
+                    tileX === 6 &&
+                    tileY === GameConfig.mapHeight - 1
+                ) {
+                    return false;
+                }
+
+                if (this.isOccupied(tileX, tileY)) {
+                    return false;
+                }
+
+                const customers =
+                    this.scene.customerSystem?.customers ?? [];
+
+                if (customers.length > 0) {
                     return false;
                 }
             }

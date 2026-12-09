@@ -24,6 +24,18 @@ export default class Furniture {
 
         this.graphics = scene.add.graphics();
 
+        this.stockLabel = scene.add.text(0, 0, '', {
+            fontFamily: 'Arial',
+            fontSize: '11px',
+            fontStyle: 'bold',
+            color: '#ffffff',
+            backgroundColor: '#333333',
+            padding: {
+                x: 4,
+                y: 2
+            }
+        }).setOrigin(0.5);
+
         this.draw();
     }
 
@@ -128,6 +140,31 @@ export default class Furniture {
 
         this.graphics.setDepth(
             (x + y + w + d) * 100
+        );
+        const center = toIso(
+            this.gridX + this.width / 2,
+            this.gridY + this.height / 2
+        );
+
+        this.stockLabel.setPosition(
+            center.x,
+            center.y - this.data.visualHeight - 15
+        );
+
+        this.stockLabel.setDepth(100001);
+
+        this.stockLabel.setVisible(
+            this.data.capacity > 0
+        );
+
+        this.stockLabel.setText(
+            `${this.stock}/${this.data.capacity}`
+        );
+
+        this.stockLabel.setColor(
+            this.stock === 0
+                ? '#ff6666'
+                : '#ffffff'
         );
     }
 
@@ -293,5 +330,6 @@ export default class Furniture {
 
     destroy() {
         this.graphics.destroy();
+        this.stockLabel.destroy();
     }
 }
