@@ -12,6 +12,7 @@ import InventorySystem from '../systems/InventorySystem.js';
 import DeliverySystem from '../systems/DeliverySystem.js';
 import BuildSystem from '../systems/BuildSystem.js';
 import LuxurySystem from '../systems/LuxurySystem.js';
+import ShopperCardSystem from '../systems/ShopperCardSystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
 import ProductUI from '../ui/ProductUI.js';
@@ -77,6 +78,9 @@ export default class MarketScene extends Phaser.Scene {
         this.luxurySystem = new LuxurySystem(this);
 
         this.decorationUI = new DecorationUI(this);
+
+        this.shopperCardSystem =
+            new ShopperCardSystem(this);
 
         this.setupPlacementRules();
         this.setupMenuControls();
@@ -160,6 +164,10 @@ export default class MarketScene extends Phaser.Scene {
             this.productUI.close();
             this.decorationUI.close();
 
+            this.shopperCardSystem.cancelSelection();
+
+            this.shopperCardSystem.ui.closeCustomer();
+
             if (this.buildSystem.active) {
                 this.buildSystem.clearSelection();
             }
@@ -192,6 +200,17 @@ export default class MarketScene extends Phaser.Scene {
             .addEventListener('click', () => {
                 this.productUI.close();
                 this.decorationUI.close();
+
+                this.shopperCardSystem.cancelSelection();
+
+                this.shopperCardSystem.ui.closeCustomer();
+            });
+
+        document.querySelector('#luxury-points')
+            ?.addEventListener('click', () => {
+                this.shopperCardSystem.cancelSelection();
+
+                this.shopperCardSystem.ui.closeCustomer();
             });
     }
 
@@ -202,6 +221,7 @@ export default class MarketScene extends Phaser.Scene {
             if (!pointer.isDown) return;
             if (this.placement.selectedType) return;
             if (this.buildSystem.moving) return;
+            if (this.shopperCardSystem.active) return;
 
             camera.scrollX -=
                 (
@@ -265,6 +285,10 @@ export default class MarketScene extends Phaser.Scene {
                 return;
             }
 
+            if (this.shopperCardSystem.active) {
+                return;
+            }
+
             if (pointer.button !== 0) return;
 
             const distance = Math.hypot(
@@ -273,6 +297,14 @@ export default class MarketScene extends Phaser.Scene {
             );
 
             if (distance > 8) return;
+
+            const clickedCustomer =
+                this.shopperCardSystem
+                    .findCustomerAt(pointer);
+
+            if (clickedCustomer) {
+                return;
+            }
 
             const world =
                 this.cameras.main.getWorldPoint(
@@ -303,6 +335,8 @@ export default class MarketScene extends Phaser.Scene {
             }
 
             this.decorationUI.close();
+
+            this.shopperCardSystem.ui.closeCustomer();
 
             this.productUI.openForFurniture(item);
         });
