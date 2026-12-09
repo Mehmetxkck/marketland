@@ -1,0 +1,144 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #91bb79;
+  user-select: none;
+}
+
+#game-container {
+  position: fixed;
+  inset: 0;
+}
+
+#top-bar {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  right: 15px;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  z-index: 10;
+  pointer-events: none;
+}
+
+.game-logo {
+  font-size: 27px;
+  font-weight: 900;
+  color: #ffdf42;
+
+  text-shadow:
+    2px 2px #713a13,
+    -2px -2px #713a13,
+    2px -2px #713a13,
+    -2px 2px #713a13;
+
+  margin-right: 15px;
+}
+
+.stat {
+  background: linear-gradient(#fff9df, #ead6a2);
+
+  border: 3px solid #96723c;
+  border-radius: 12px;
+
+  padding: 10px 18px;
+
+  color: #634722;
+  font-weight: bold;
+  font-size: 17px;
+
+  box-shadow: 0 4px 0 #76552e;
+}
+
+.xp-container {
+  width: 170px;
+  background: #fff5d6;
+  padding: 7px;
+  border: 3px solid #96723c;
+  border-radius: 10px;
+}
+
+.xp-label {
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+  color: #634722;
+  margin-bottom: 5px;
+}
+
+.xp-track {
+  height: 10px;
+  background: #c9b88d;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.xp-fill {
+  width: 0%;
+  height: 100%;
+  background: #67b83b;
+}
+
+#bottom-bar {
+  position: fixed;
+
+  bottom: 20px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+  gap: 10px;
+
+  padding: 12px;
+
+  background: #fff2cc;
+  border: 4px solid #9b713b;
+  border-radius: 18px;
+
+  box-shadow: 0 6px 0 #79532c;
+
+  z-index: 10;
+}
+
+button {
+  min-width: 100px;
+  height: 65px;
+
+  border: 3px solid #447b2c;
+  border-radius: 12px;
+
+  background: linear-gradient(#a8df68, #65ad36);
+
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+
+  text-shadow: 1px 2px #376722;
+
+  box-shadow: 0 4px 0 #447b2c;
+
+  cursor: pointer;
+
+  transition: transform 0.15s;
+}
+
+button:hover {
+  transform: translateY(-4px);
+  filter: brightness(1.1);
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
