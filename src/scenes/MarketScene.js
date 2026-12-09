@@ -16,6 +16,7 @@ import ShopperCardSystem from '../systems/ShopperCardSystem.js';
 import CheckoutSystem from '../systems/CheckoutSystem.js';
 import AttractionSystem from '../systems/AttractionSystem.js';
 import SatisfactionSystem from '../systems/SatisfactionSystem.js';
+import SecuritySystem from '../systems/SecuritySystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
 import ProductUI from '../ui/ProductUI.js';
@@ -78,9 +79,11 @@ export default class MarketScene extends Phaser.Scene {
             this.buildSystem
         );
 
-        this.luxurySystem = new LuxurySystem(this);
+        this.luxurySystem =
+            new LuxurySystem(this);
 
-        this.decorationUI = new DecorationUI(this);
+        this.decorationUI =
+            new DecorationUI(this);
 
         this.shopperCardSystem =
             new ShopperCardSystem(this);
@@ -93,6 +96,9 @@ export default class MarketScene extends Phaser.Scene {
 
         this.satisfactionSystem =
             new SatisfactionSystem(this);
+
+        this.securitySystem =
+            new SecuritySystem(this);
 
         this.setupPlacementRules();
         this.setupMenuControls();
@@ -124,6 +130,16 @@ export default class MarketScene extends Phaser.Scene {
                 this.buildUI.refresh();
             }
         });
+    }
+
+    closeExtraPanels() {
+        this.checkoutSystem.ui.close();
+
+        this.attractionSystem.ui.close();
+
+        this.satisfactionSystem.close();
+
+        this.securitySystem.close();
     }
 
     setupPlacementRules() {
@@ -174,14 +190,13 @@ export default class MarketScene extends Phaser.Scene {
             }
 
             this.productUI.close();
+
             this.decorationUI.close();
 
-            this.checkoutSystem.ui.close();
-            this.attractionSystem.ui.close();
-
-            this.satisfactionSystem.close();
+            this.closeExtraPanels();
 
             this.shopperCardSystem.cancelSelection();
+
             this.shopperCardSystem.ui.closeCustomer();
 
             if (this.buildSystem.active) {
@@ -196,12 +211,10 @@ export default class MarketScene extends Phaser.Scene {
         document.querySelector('#shop-button')
             .addEventListener('click', () => {
                 this.productUI.close();
+
                 this.decorationUI.close();
 
-                this.checkoutSystem.ui.close();
-                this.attractionSystem.ui.close();
-
-                this.satisfactionSystem.close();
+                this.closeExtraPanels();
 
                 document.querySelector('#build-panel')
                     ?.classList.add('hidden');
@@ -211,10 +224,7 @@ export default class MarketScene extends Phaser.Scene {
             .addEventListener('click', () => {
                 this.decorationUI.close();
 
-                this.checkoutSystem.ui.close();
-                this.attractionSystem.ui.close();
-
-                this.satisfactionSystem.close();
+                this.closeExtraPanels();
 
                 document.querySelector('#build-panel')
                     ?.classList.add('hidden');
@@ -225,59 +235,71 @@ export default class MarketScene extends Phaser.Scene {
         document.querySelector('#build-button')
             .addEventListener('click', () => {
                 this.productUI.close();
+
                 this.decorationUI.close();
 
-                this.checkoutSystem.ui.close();
-                this.attractionSystem.ui.close();
-
-                this.satisfactionSystem.close();
+                this.closeExtraPanels();
 
                 this.shopperCardSystem.cancelSelection();
+
                 this.shopperCardSystem.ui.closeCustomer();
             });
 
         document.querySelector('#luxury-points')
             ?.addEventListener('click', () => {
-                this.checkoutSystem.ui.close();
-                this.attractionSystem.ui.close();
-
-                this.satisfactionSystem.close();
+                this.closeExtraPanels();
 
                 this.shopperCardSystem.cancelSelection();
+
                 this.shopperCardSystem.ui.closeCustomer();
             });
 
         document.querySelector('#shopper-card-button')
             ?.addEventListener('click', () => {
-                this.checkoutSystem.ui.close();
-                this.attractionSystem.ui.close();
+                this.closeExtraPanels();
+            });
 
-                this.satisfactionSystem.close();
+        document.querySelector('#satisfaction-button')
+            ?.addEventListener('click', () => {
+                this.securitySystem.close();
             });
     }
 
     setupCameraControls() {
         const camera = this.cameras.main;
 
-        this.input.on('pointermove', pointer => {
-            if (!pointer.isDown) return;
+        this.input.on(
+            'pointermove',
+            pointer => {
+                if (!pointer.isDown) return;
 
-            if (this.placement.selectedType) return;
+                if (
+                    this.placement.selectedType
+                ) {
+                    return;
+                }
 
-            if (this.buildSystem.moving) return;
+                if (this.buildSystem.moving) {
+                    return;
+                }
 
-            if (this.shopperCardSystem.active) return;
+                if (
+                    this.shopperCardSystem.active
+                ) {
+                    return;
+                }
 
-            camera.scrollX -= (
-                pointer.x -
-                pointer.prevPosition.x
-            ) / camera.zoom;
+                camera.scrollX -= (
+                    pointer.x -
+                    pointer.prevPosition.x
+                ) / camera.zoom;
 
-            camera.scrollY -= (
-                pointer.y -
-                pointer.prevPosition.y
-            ) / camera.zoom;
-        });
+                camera.scrollY -= (
+                    pointer.y -
+                    pointer.prevPosition.y
+                ) / camera.zoom;
+            }
+        );
 
         this.input.on(
             'wheel',
@@ -308,107 +330,131 @@ export default class MarketScene extends Phaser.Scene {
             true
         );
 
-        this.input.on('pointerdown', pointer => {
-            startX = pointer.x;
-            startY = pointer.y;
-        });
-
-        this.input.on('pointerup', pointer => {
-            if (
-                this.buildSystem.active ||
-                this.buildSystem.pending
-            ) {
-                return;
+        this.input.on(
+            'pointerdown',
+            pointer => {
+                startX = pointer.x;
+                startY = pointer.y;
             }
+        );
 
-            if (
-                wasPlacing ||
-                this.placement.selectedType ||
-                this.shopperCardSystem.active
-            ) {
-                return;
-            }
-
-            if (pointer.button !== 0) return;
-
-            const distance = Math.hypot(
-                pointer.x - startX,
-                pointer.y - startY
-            );
-
-            if (distance > 8) return;
-
-            this.satisfactionSystem.close();
-
-            const clickedCustomer =
-                this.shopperCardSystem
-                    .findCustomerAt(pointer);
-
-            if (clickedCustomer) {
-                this.checkoutSystem.ui.close();
-                this.attractionSystem.ui.close();
-
-                return;
-            }
-
-            const world =
-                this.cameras.main.getWorldPoint(
-                    pointer.x,
-                    pointer.y
-                );
-
-            const grid = toGrid(
-                world.x,
-                world.y
-            );
-
-            const item = this.placement.items.find(
-                furniture =>
-                    grid.x >= furniture.gridX &&
-                    grid.x <
-                    furniture.gridX + furniture.width &&
-                    grid.y >= furniture.gridY &&
-                    grid.y <
-                    furniture.gridY + furniture.height
-            );
-
-            if (!item) return;
-
-            if (item.type === 'checkout') {
-                this.attractionSystem.ui.close();
-
-                this.checkoutSystem.syncCashiers();
-
-                this.checkoutSystem.ui.selectedCashier =
-                    this.checkoutSystem.cashiers.get(
-                        item
-                    );
-
+        this.input.on(
+            'pointerup',
+            pointer => {
                 if (
-                    this.checkoutSystem.ui.panel.classList
-                        .contains('hidden')
+                    this.buildSystem.active ||
+                    this.buildSystem.pending
                 ) {
-                    this.checkoutSystem.ui.toggle();
-                } else {
-                    this.checkoutSystem.ui.refresh();
+                    return;
                 }
 
-                return;
+                if (
+                    wasPlacing ||
+                    this.placement.selectedType ||
+                    this.shopperCardSystem.active
+                ) {
+                    return;
+                }
+
+                if (pointer.button !== 0) {
+                    return;
+                }
+
+                const distance = Math.hypot(
+                    pointer.x - startX,
+                    pointer.y - startY
+                );
+
+                if (distance > 8) return;
+
+                this.satisfactionSystem.close();
+
+                this.securitySystem.close();
+
+                const clickedCustomer =
+                    this.shopperCardSystem
+                        .findCustomerAt(pointer);
+
+                if (clickedCustomer) {
+                    this.checkoutSystem.ui.close();
+
+                    this.attractionSystem.ui.close();
+
+                    if (
+                        clickedCustomer.isCaught
+                    ) {
+                        this.shopperCardSystem
+                            .ui.closeCustomer();
+                    }
+
+                    return;
+                }
+
+                const world =
+                    this.cameras.main.getWorldPoint(
+                        pointer.x,
+                        pointer.y
+                    );
+
+                const grid = toGrid(
+                    world.x,
+                    world.y
+                );
+
+                const item =
+                    this.placement.items.find(
+                        furniture =>
+                            grid.x >= furniture.gridX &&
+                            grid.x <
+                            furniture.gridX +
+                            furniture.width &&
+                            grid.y >= furniture.gridY &&
+                            grid.y <
+                            furniture.gridY +
+                            furniture.height
+                    );
+
+                if (!item) return;
+
+                if (item.type === 'checkout') {
+                    this.attractionSystem.ui.close();
+
+                    this.checkoutSystem.syncCashiers();
+
+                    this.checkoutSystem.ui.selectedCashier =
+                        this.checkoutSystem.cashiers.get(
+                            item
+                        );
+
+                    if (
+                        this.checkoutSystem.ui.panel
+                            .classList.contains('hidden')
+                    ) {
+                        this.checkoutSystem.ui.toggle();
+                    } else {
+                        this.checkoutSystem.ui.refresh();
+                    }
+
+                    return;
+                }
+
+                if (!ProductData[item.type]) {
+                    return;
+                }
+
+                this.checkoutSystem.ui.close();
+
+                this.attractionSystem.ui.close();
+
+                this.decorationUI.close();
+
+                this.shopperCardSystem.ui.closeCustomer();
+
+                this.productUI.openForFurniture(
+                    item
+                );
             }
-
-            if (!ProductData[item.type]) {
-                return;
-            }
-
-            this.checkoutSystem.ui.close();
-            this.attractionSystem.ui.close();
-
-            this.decorationUI.close();
-
-            this.shopperCardSystem.ui.closeCustomer();
-
-            this.productUI.openForFurniture(item);
-        });
+        );
     }
 
     showMessage(message) {
