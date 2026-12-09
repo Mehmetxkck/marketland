@@ -1,0 +1,188 @@
+import Furniture from '../entities/Furniture.js';
+
+import {
+    FurnitureData
+} from '../data/FurnitureData.js';
+
+import {
+    toIso
+} from '../utils/Isometric.js';
+
+import {
+    OriginalShelfCatalog
+} from '../data/OriginalShelfCatalog.js';
+
+function textureKey(name) {
+    return `original-shelf-${name}`;
+}
+
+function textureURL(name) {
+    return `${import.meta.env.BASE_URL}assets/shelves/${name}.png`;
+}
+
+export function preloadOriginalShelves(scene) {
+    for (const category of OriginalShelfCatalog) {
+        const key = textureKey(category.sprite);
+
+        if (!scene.textures.exists(key)) {
+            scene.load.image(
+                key,
+                textureURL(category.sprite)
+            );
+        }
+    }
+}
+
+function drawOriginalShelf(item) {
+    const data = FurnitureData[item.type];
+
+    if (!data?.originalSprite) {
+        return false;
+    }
+
+    const key = textureKey(data.originalSprite);
+
+    if (!item.scene.textures.exists(key)) {
+        return false;
+    }
+
+    const position = toIso(
+        item.gridX + item.width / 2,
+        item.gridY + item.height / 2
+    );
+
+    const depth = (
+        item.gridX +
+        item.gridY +
+        item.width +
+        item.height
+    ) * 100;
+
+    if (!item.originalShelfSprite) {
+        item.originalShelfSprite =
+            item.scene.add.image(
+                position.x,
+                position.y,
+                key
+            );
+
+        item.originalShelfSprite.setOrigin(
+            0.5,
+            1
+        );
+    }
+
+    const sprite = item.originalShelfSprite;
+
+    const targetWidth = (
+        item.width + item.height
+    ) * 32;
+
+    const scale = targetWidth /
+        Math.max(1, sprite.width);
+
+    sprite.setTexture(key);
+
+    sprite.setScale(scale);
+
+    sprite.setPosition(
+        position.x,
+        position.y + (
+            item.width + item.height
+        ) * 8
+    );
+
+    sprite.setFlipX(
+        item.rotation % 2 !== 0
+    );
+
+    sprite.setDepth(depth);
+
+    sprite.setVisible(true);
+
+    item.graphics.clear();
+
+    if (item.productSprite) {
+        item.productSprite.destroy();
+        item.productSprite = null;
+    }
+
+    const capacity = Math.max(
+        1,
+        data.capacity
+    );
+
+    const stock = Math.max(
+        0,
+        item.stock ?? 0
+    );
+
+    const ratio = stock / capacity;
+
+    const stockColor = ratio === 0
+        ? '#ff5555'
+        : ratio <= 0.25
+            ? '#ffcc44'
+            : '#ffffff';
+
+    item.stockLabel
+        .setVisible(true)
+        .setText(`${stock}/${capacity}`)
+        .setColor(stockColor)
+        .setPosition(
+            position.x,
+            sprite.y - sprite.displayHeight - 10
+        )
+        .setDepth(100001);
+
+    return true;
+}
+
+export function installOriginalShelfRenderer() {
+    if (
+        Furniture.prototype
+            .originalShelfRendererInstalled
+    ) {
+        return;
+    }
+
+    Furniture.prototype
+        .originalShelfRendererInstalled = true;
+
+    const originalDraw =
+        Furniture.prototype.draw;
+
+    const originalDestroy =
+        Furniture.prototype.destroy;
+
+    Furniture.prototype.draw = function (...args) {
+        try {
+            if (drawOriginalShelf(this)) {
+                return;
+            }
+        } catch (error) {
+            if (!this.originalShelfWarning) {
+                this.originalShelfWarning = true;
+
+                console.warn(
+                    'Original shelf error:',
+                    error
+                );
+            }
+        }
+
+        this.originalShelfSprite?.setVisible(false);
+
+        return originalDraw.apply(this, args);
+    };
+
+    Furniture.prototype.destroy = function (...args) {
+        if (this.originalShelfSprite) {
+            this.originalShelfSprite.destroy();
+
+            this.originalShelfSprite = null;
+        }
+
+        return originalDestroy.apply(this, args);
+    };
+}

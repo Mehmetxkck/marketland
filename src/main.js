@@ -21,6 +21,10 @@ import {
 } from './data/ExpandedCatalog.js';
 
 import {
+  registerOriginalShelfCatalog
+} from './data/OriginalShelfCatalog.js';
+
+import {
   ProductData
 } from './data/ProductData.js';
 
@@ -51,10 +55,17 @@ import {
   installCustomerSpriteIntegration
 } from './visuals/CustomerSpriteIntegration.js';
 
+import {
+  preloadOriginalShelves,
+  installOriginalShelfRenderer
+} from './visuals/OriginalShelfRenderer.js';
+
 import './style.css';
 import './visuals/performance.css';
 
 registerExpandedCatalog();
+registerOriginalShelfCatalog();
+
 setupExpandedFurniture();
 
 installCharacterDetails();
@@ -63,6 +74,7 @@ installSpriteIntegration();
 installVIPVisual();
 installEnvironmentDetails();
 installCustomerSpriteIntegration();
+installOriginalShelfRenderer();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
@@ -129,6 +141,14 @@ document.querySelector('#app').innerHTML = `
 `;
 
 class ExtendedMarketScene extends MarketScene {
+  preload() {
+    if (typeof super.preload === 'function') {
+      super.preload();
+    }
+
+    preloadOriginalShelves(this);
+  }
+
   create() {
     super.create();
 
