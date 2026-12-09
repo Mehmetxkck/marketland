@@ -44,7 +44,15 @@ import VIPVisual, {
   installVIPVisual
 } from './visuals/VIPVisual.js';
 
+import PerformanceUpgrade
+  from './visuals/PerformanceUpgrade.js';
+
+import {
+  installCustomerSpriteIntegration
+} from './visuals/CustomerSpriteIntegration.js';
+
 import './style.css';
+import './visuals/performance.css';
 
 registerExpandedCatalog();
 setupExpandedFurniture();
@@ -54,6 +62,7 @@ installVisualUpgrade();
 installSpriteIntegration();
 installVIPVisual();
 installEnvironmentDetails();
+installCustomerSpriteIntegration();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
@@ -171,6 +180,9 @@ class ExtendedMarketScene extends MarketScene {
 
     this.experienceSystem =
       new ExperienceSystem(this);
+
+    this.performanceUpgrade =
+      new PerformanceUpgrade(this);
   }
 
   closeExtendedPanels() {
@@ -178,6 +190,8 @@ class ExtendedMarketScene extends MarketScene {
     this.advertisingSystem?.close?.();
     this.questSystem?.close?.();
     this.friendSystem?.close?.();
+
+    this.performanceUpgrade?.closePanel();
   }
 
   initializeMenuIntegration() {

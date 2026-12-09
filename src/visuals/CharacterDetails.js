@@ -1,20 +1,44 @@
 import Customer from '../entities/Customer.js';
 import Cashier from '../entities/Cashier.js';
-import { OutfitData } from '../data/OutfitData.js';
 
-function rect(g, x, y, w, h, color, radius = 3) {
+import {
+    OutfitData
+} from '../data/OutfitData.js';
+
+import {
+    drawOriginalCustomer
+} from './OriginalCustomerRenderer.js';
+
+const OUTLINE = 0x30201e;
+
+function ellipse(
+    g, x, y, w, h, color,
+    outline = false
+) {
+    g.fillStyle(color);
+    g.fillEllipse(x, y, w, h);
+
+    if (outline) {
+        g.lineStyle(1.3, OUTLINE);
+        g.strokeEllipse(x, y, w, h);
+    }
+}
+
+function rect(
+    g, x, y, w, h,
+    color, radius = 3,
+    outline = false
+) {
     g.fillStyle(color);
     g.fillRoundedRect(x, y, w, h, radius);
-}
 
-function ellipse(g, x, y, w, h, color, alpha = 1) {
-    g.fillStyle(color, alpha);
-    g.fillEllipse(x, y, w, h);
-}
+    if (outline) {
+        g.lineStyle(1.3, OUTLINE);
 
-function circle(g, x, y, radius, color) {
-    g.fillStyle(color);
-    g.fillCircle(x, y, radius);
+        g.strokeRoundedRect(
+            x, y, w, h, radius
+        );
+    }
 }
 
 function line(g, x1, y1, x2, y2, color, width = 1) {
@@ -22,595 +46,296 @@ function line(g, x1, y1, x2, y2, color, width = 1) {
     g.lineBetween(x1, y1, x2, y2);
 }
 
-function shade(color, factor) {
-    const r = Math.min(255, ((color >> 16) & 255) * factor);
-    const g = Math.min(255, ((color >> 8) & 255) * factor);
-    const b = Math.min(255, (color & 255) * factor);
-
-    return (Math.floor(r) << 16) |
-        (Math.floor(g) << 8) |
-        Math.floor(b);
-}
-
-const trousers = [
-    0x43566d,
-    0x454448,
-    0x8b765d,
-    0x62765c,
-    0x354456
-];
-
-function drawHair(g, x, y, color, style, back) {
-    if (back) {
-        ellipse(g, x, y - 63, 28, 29, color);
-
-        if (style === 2) {
-            rect(g, x - 13, y - 66, 26, 22, color, 7);
-        }
-
-        if (style === 3) {
-            circle(g, x, y - 78, 7, color);
-        }
-    } else {
-        switch (style) {
-            case 0:
-                ellipse(g, x, y - 72, 28, 15, color);
-                rect(g, x - 13, y - 72, 6, 13, color);
-                break;
-
-            case 1:
-                ellipse(g, x, y - 73, 28, 16, color);
-
-                for (let i = -2; i <= 2; i++) {
-                    circle(
-                        g,
-                        x + i * 5,
-                        y - 77 + Math.abs(i),
-                        4,
-                        color
-                    );
-                }
-                break;
-
-            case 2:
-                rect(g, x - 15, y - 73, 7, 29, color, 4);
-                rect(g, x + 8, y - 73, 7, 29, color, 4);
-                ellipse(g, x, y - 73, 29, 15, color);
-                break;
-
-            case 3:
-                circle(g, x, y - 80, 7, color);
-                ellipse(g, x, y - 72, 27, 14, color);
-                break;
-
-            default:
-                ellipse(g, x, y - 73, 28, 13, color);
-                ellipse(g, x - 7, y - 68, 13, 12, color);
-        }
-    }
+function drawCashierEye(g, x, y) {
+    ellipse(
+        g, x, y,
+        12, 9, 0xffffff, true
+    );
 
     ellipse(
-        g,
-        x - 5,
-        y - 76,
-        12,
-        4,
-        shade(color, 1.4)
+        g, x, y,
+        7, 8, 0x527747
     );
-}
 
-function drawFace(g, x, y, options) {
-    const {
-        skin,
-        hair,
-        hairStyle,
-        back,
-        facing,
-        happiness,
-        blinking
-    } = options;
-
-    // Ears
-    circle(g, x - 12, y - 61, 4, shade(skin, 0.9));
-    circle(g, x + 12, y - 61, 4, shade(skin, 0.9));
-
-    // Head
-    ellipse(g, x, y - 62, 27, 29, shade(skin, 0.88));
-    ellipse(g, x - 1, y - 63, 25, 27, skin);
-
-    drawHair(g, x, y, hair, hairStyle, back);
-
-    if (back) return;
-
-    // Eyebrows
-    line(g, x - 9, y - 67, x - 3, y - 68, hair, 1.5);
-    line(g, x + 3, y - 68, x + 9, y - 67, hair, 1.5);
-
-    if (blinking) {
-        line(g, x - 9, y - 62, x - 3, y - 62, hair);
-        line(g, x + 3, y - 62, x + 9, y - 62, hair);
-    } else {
-        for (const side of [-1, 1]) {
-            const eyeX = x + side * 6;
-
-            ellipse(g, eyeX, y - 62, 7, 6, 0xffffff);
-
-            circle(
-                g,
-                eyeX + facing,
-                y - 62,
-                2,
-                0x34434c
-            );
-
-            circle(
-                g,
-                eyeX + facing - 0.5,
-                y - 63,
-                0.7,
-                0xffffff
-            );
-        }
-    }
-
-    // Nose
     ellipse(
-        g,
-        x + facing,
-        y - 57,
-        4,
-        5,
-        shade(skin, 0.87)
+        g, x, y,
+        4, 6, 0x241c20
     );
 
-    // Cheeks
-    ellipse(g, x - 9, y - 56, 5, 3, 0xe39b87, 0.4);
-    ellipse(g, x + 9, y - 56, 5, 3, 0xe39b87, 0.4);
-
-    // Expression
-    g.lineStyle(1.4, 0x995f4c);
-    g.beginPath();
-    g.moveTo(x - 4, y - 53);
-    g.lineTo(x, y - (happiness >= 50 ? 51 : 55));
-    g.lineTo(x + 4, y - 53);
-    g.strokePath();
-}
-
-function drawCustomerClothes(g, customer, x, y, stride) {
-    const skin = customer.skinColor;
-    const shirt = customer.shirtColor ?? 0x638ab3;
-
-    const pants =
-        trousers[customer.id % trousers.length];
-
-    const back = customer.direction === 'back';
-
-    // Legs
-    for (const side of [-1, 1]) {
-        const footX = x + side * 6 + stride * side;
-
-        line(
-            g,
-            x + side * 6,
-            y - 25,
-            footX,
-            y - 5,
-            shade(pants, side === 1 ? 0.85 : 1),
-            9
-        );
-
-        ellipse(
-            g,
-            footX,
-            y - 3,
-            12,
-            7,
-            0x302d2b
-        );
-
-        ellipse(
-            g,
-            footX - 1,
-            y - 4,
-            8,
-            3,
-            0x59534e
-        );
-    }
-
-    // Arms and sleeves
-    for (const side of [-1, 1]) {
-        const handX =
-            x + side * 17 + stride * side * 0.5;
-
-        line(
-            g,
-            x + side * 12,
-            y - 43,
-            handX,
-            y - 25,
-            skin,
-            7
-        );
-
-        line(
-            g,
-            x + side * 12,
-            y - 43,
-            x + side * 16,
-            y - 36,
-            shade(shirt, 0.9),
-            9
-        );
-
-        circle(g, handX, y - 25, 4, skin);
-    }
-
-    // Torso
-    rect(g, x - 14, y - 48, 28, 29, shade(shirt, 0.85), 7);
-    rect(g, x - 13, y - 48, 25, 27, shirt, 6);
-
-    rect(
-        g,
-        x - 10,
-        y - 44,
-        5,
-        19,
-        shade(shirt, 1.2),
-        2
-    );
-
-    rect(
-        g,
-        x + 8,
-        y - 44,
-        4,
-        21,
-        shade(shirt, 0.78),
-        2
-    );
-
-    // Waist seam
-    line(
-        g,
-        x - 11,
-        y - 21,
-        x + 11,
-        y - 21,
-        shade(shirt, 0.75)
-    );
-
-    if (!back) {
-        // Collar
-        g.fillStyle(shade(shirt, 0.8));
-
-        g.fillTriangle(
-            x - 8, y - 48,
-            x, y - 41,
-            x + 8, y - 48
-        );
-
-        // Shirt buttons
-        for (let i = 0; i < 3; i++) {
-            circle(
-                g,
-                x,
-                y - 37 + i * 5,
-                1,
-                shade(shirt, 0.65)
-            );
-        }
-
-        // Small pocket
-        rect(
-            g,
-            x + 5,
-            y - 38,
-            6,
-            7,
-            shade(shirt, 0.9),
-            1
-        );
-    }
-
-    // Neck
-    rect(
-        g,
-        x - 5,
-        y - 54,
-        10,
-        10,
-        shade(skin, 0.92)
+    ellipse(
+        g, x - 1.5, y - 2,
+        3, 3, 0xffffff
     );
 }
 
-function drawCustomerBasket(g, customer, x, y) {
-    if (!customer.basket.length) return;
-
-    const bx = x + customer.facing * 21;
-
-    // Handle
-    g.lineStyle(2, 0x79513a);
-    g.strokeRoundedRect(bx - 7, y - 33, 14, 17, 5);
-
-    // Basket body
-    rect(g, bx - 12, y - 23, 24, 16, 0x8e5135, 4);
-    rect(g, bx - 10, y - 21, 20, 12, 0xc98a58, 3);
-
-    const colors = [
-        0xe8bd45,
-        0x75a84f,
-        0x75b3d5,
-        0xd66a50
-    ];
-
-    // Purchased products
-    for (
-        let i = 0;
-        i < Math.min(customer.basket.length, 4);
-        i++
-    ) {
-        rect(
-            g,
-            bx - 9 + i * 5,
-            y - 29 - i % 2 * 2,
-            5,
-            9,
-            colors[i],
-            1
-        );
+function drawOriginalCashier(cashier) {
+    if (!cashier.active || !cashier.graphics) {
+        return;
     }
-
-    // Woven texture
-    for (let i = -8; i <= 8; i += 4) {
-        line(
-            g,
-            bx + i,
-            y - 20,
-            bx + i,
-            y - 10,
-            0x98603e
-        );
-    }
-
-    for (let i = 0; i < 3; i++) {
-        line(
-            g,
-            bx - 10,
-            y - 19 + i * 4,
-            bx + 10,
-            y - 19 + i * 4,
-            0xe1ae77
-        );
-    }
-
-    rect(g, bx - 12, y - 24, 24, 3, 0x77452e, 1);
-}
-
-function drawDetailedCustomer(customer) {
-    if (!customer.active) return;
-
-    const g = customer.graphics;
-
-    const x = customer.position.x;
-    const groundY = customer.position.y;
-
-    const phase = customer.walking
-        ? customer.scene.time.now / 65
-        : 0;
-
-    const stride = customer.walking
-        ? Math.sin(phase) * 5
-        : 0;
-
-    const bounce = customer.walking
-        ? Math.abs(Math.sin(phase)) * 2
-        : 0;
-
-    const y = groundY - bounce;
-
-    const blinking =
-        (customer.scene.time.now + customer.id * 137)
-        % 4200 < 120;
-
-    g.clear();
-
-    ellipse(g, x, groundY, 31, 11, 0x000000, 0.16);
-
-    drawCustomerClothes(g, customer, x, y, stride);
-
-    drawFace(g, x, y, {
-        skin: customer.skinColor,
-        hair: customer.hairColor,
-        hairStyle: customer.id % 5,
-        back: customer.direction === 'back',
-        facing: customer.facing,
-        happiness: customer.happiness,
-        blinking
-    });
-
-    // Preserve category-specific accessories.
-    customer.drawAccessories(g, x, y);
-
-    drawCustomerBasket(g, customer, x, y);
-
-    const depth =
-        (groundY / 16 + 0.01) * 100;
-
-    g.setDepth(depth);
-
-    customer.label
-        .setPosition(x, y - 96)
-        .setDepth(depth + 1);
-}
-
-function drawDetailedCashier(cashier) {
-    if (!cashier.active) return;
 
     const g = cashier.graphics;
     const position = cashier.getPosition();
 
+    const outfit =
+        OutfitData[cashier.outfit]
+        ?? OutfitData.classic;
+
+    const shirt =
+        (outfit.shirtColor ?? 0xffffff)
+        & 0xffffff;
+
+    const apron =
+        (outfit.apronColor ?? 0x428ac2)
+        & 0xffffff;
+
+    const hair =
+        (outfit.hairColor ?? 0x583627)
+        & 0xffffff;
+
+    const skin = 0xffd9ba;
+
     const x = position.x;
     const y = position.y - 20;
 
-    const outfit =
-        OutfitData[cashier.outfit] ??
-        OutfitData.classic;
+    const headY = y - 53;
 
-    const shirt = outfit.shirtColor & 0xffffff;
-    const apron = outfit.apronColor & 0xffffff;
-    const hair = outfit.hairColor & 0xffffff;
-
-    const skin = 0xf1c49b;
-
-    const movement = cashier.busy
-        ? Math.sin(cashier.scene.time.now / 100) * 5
+    const swing = cashier.busy
+        ? Math.sin(cashier.scene.time.now / 100) * 4
         : 0;
 
     g.clear();
 
-    // Body and uniform
-    rect(g, x - 15, y - 49, 30, 31, shade(shirt, 0.8), 7);
-    rect(g, x - 13, y - 49, 26, 29, shirt, 6);
+    // Legs
+    rect(
+        g, x - 9, y - 17,
+        7, 15, 0x3a3b45, 3, true
+    );
 
-    // Apron straps
-    line(g, x - 9, y - 47, x - 6, y - 38, apron, 4);
-    line(g, x + 9, y - 47, x + 6, y - 38, apron, 4);
+    rect(
+        g, x + 2, y - 17,
+        7, 15, 0x3a3b45, 3, true
+    );
 
-    // Apron
-    rect(g, x - 10, y - 40, 20, 22, shade(apron, 0.8));
-    rect(g, x - 9, y - 40, 18, 20, apron);
+    ellipse(
+        g, x - 6, y - 2,
+        11, 6, 0x29252a, true
+    );
 
-    // Apron pocket
-    rect(g, x - 6, y - 29, 12, 7, shade(apron, 0.85), 2);
+    ellipse(
+        g, x + 6, y - 2,
+        11, 6, 0x29252a, true
+    );
+
+    // Uniform
+    rect(
+        g, x - 11, y - 34,
+        22, 22, shirt, 5, true
+    );
+
+    rect(
+        g, x - 9, y - 28,
+        18, 17, apron, 3, true
+    );
 
     line(
         g,
-        x - 5,
-        y - 28,
-        x + 5,
-        y - 28,
-        shade(apron, 1.25)
+        x - 6, y - 34,
+        x - 6, y - 27,
+        apron, 3
     );
 
-    // Moving arms
+    line(
+        g,
+        x + 6, y - 34,
+        x + 6, y - 27,
+        apron, 3
+    );
+
+    // Apron pocket
+    rect(
+        g, x - 5, y - 22,
+        10, 7, apron, 2, true
+    );
+
+    // Arms
     for (const side of [-1, 1]) {
-        const handX = x + side * 15;
-        const handY = y - 25 + movement * side;
-
         line(
             g,
-            x + side * 13,
-            y - 43,
-            handX,
-            handY,
-            skin,
-            8
+            x + side * 10, y - 30,
+            x + side * 16 + swing, y - 18,
+            OUTLINE, 7
         );
 
         line(
             g,
-            x + side * 12,
-            y - 43,
-            x + side * 15,
-            y - 36,
-            shirt,
-            9
+            x + side * 10, y - 30,
+            x + side * 16 + swing, y - 18,
+            skin, 5
         );
 
-        circle(g, handX, handY, 4, skin);
+        ellipse(
+            g,
+            x + side * 16 + swing,
+            y - 18,
+            7, 7, skin, true
+        );
     }
 
     // Neck
-    rect(g, x - 5, y - 54, 10, 10, shade(skin, 0.9));
+    rect(
+        g, x - 4, y - 41,
+        8, 10, skin, 3, true
+    );
 
-    drawFace(g, x, y, {
-        skin,
-        hair,
-        hairStyle: 0,
-        back: false,
-        facing: 1,
-        happiness: 100,
-        blinking: cashier.scene.time.now % 4500 < 120
-    });
+    // Hair behind the head
+    ellipse(
+        g, x, headY,
+        47, 46, hair, true
+    );
+
+    // Ears
+    ellipse(
+        g, x - 20, headY + 3,
+        8, 10, skin, true
+    );
+
+    ellipse(
+        g, x + 20, headY + 3,
+        8, 10, skin, true
+    );
+
+    // Face
+    ellipse(
+        g, x, headY,
+        42, 43, skin, true
+    );
+
+    // Fringe
+    ellipse(
+        g, x - 7, headY - 17,
+        29, 20, hair, true
+    );
+
+    ellipse(
+        g, x + 12, headY - 15,
+        22, 19, hair, true
+    );
+
+    rect(
+        g, x - 22, headY - 16,
+        8, 23, hair, 4
+    );
+
+    rect(
+        g, x + 14, headY - 16,
+        8, 23, hair, 4
+    );
+
+    // Hair highlight
+    ellipse(
+        g, x - 9, headY - 22,
+        19, 4, 0x986e52
+    );
+
+    // Eyes
+    drawCashierEye(g, x - 9, headY + 1);
+    drawCashierEye(g, x + 9, headY + 1);
+
+    // Eyebrows
+    line(
+        g,
+        x - 14, headY - 7,
+        x - 5, headY - 8,
+        hair, 1.6
+    );
+
+    line(
+        g,
+        x + 5, headY - 8,
+        x + 14, headY - 7,
+        hair, 1.6
+    );
+
+    // Cheeks
+    ellipse(
+        g, x - 13, headY + 10,
+        7, 4, 0xefac9f
+    );
+
+    ellipse(
+        g, x + 13, headY + 10,
+        7, 4, 0xefac9f
+    );
+
+    // Smile
+    g.lineStyle(1.5, 0x9e5650);
+
+    g.beginPath();
+    g.moveTo(x - 4, headY + 13);
+    g.lineTo(x, headY + 15);
+    g.lineTo(x + 4, headY + 13);
+    g.strokePath();
 
     // Name badge
-    rect(g, x + 4, y - 44, 8, 5, 0xf4d45c, 1);
+    rect(
+        g, x + 3, y - 31,
+        7, 4, 0xfff3ce, 1, true
+    );
 
-    line(g, x + 6, y - 42, x + 10, y - 42, 0x886c35);
-
-    // Payment animation
+    // Payment card
     if (cashier.busy) {
-        const cardX = x + 16;
-        const cardY = y - 27 + movement;
-
         rect(
             g,
-            cardX - 5,
-            cardY - 3,
-            10,
-            7,
-            0x497eae,
-            2
-        );
-
-        rect(
-            g,
-            cardX - 3,
-            cardY - 1,
-            3,
-            2,
-            0xf3d17b,
-            1
+            x + 15 + swing,
+            y - 23,
+            12, 8,
+            0x7ab5e0,
+            2, true
         );
 
         line(
             g,
-            cardX - 3,
-            cardY + 2,
-            cardX + 3,
-            cardY + 2,
-            0xdce9f1
+            x + 16 + swing, y - 20,
+            x + 26 + swing, y - 20,
+            0x355f89, 2
         );
     }
 
+    const checkout = cashier.checkout;
+
     const depth = (
-        cashier.checkout.gridX +
-        cashier.checkout.gridY +
-        cashier.checkout.width +
-        cashier.checkout.height
+        checkout.gridX +
+        checkout.gridY +
+        checkout.width +
+        checkout.height
     ) * 100 + 1;
 
     g.setDepth(depth);
 
     cashier.label
-        .setPosition(x, y - 90)
+        .setPosition(x, y - 91)
         .setDepth(depth + 1)
         .setText(cashier.busy ? '💳' : '');
 }
 
 export function installCharacterDetails() {
-    const customerPrototype = Customer.prototype;
-    const cashierPrototype = Cashier.prototype;
+    if (!Customer.prototype.characterDetailsInstalled) {
+        Customer.prototype.characterDetailsInstalled = true;
 
-    if (!customerPrototype.characterDetailsInstalled) {
-        customerPrototype.characterDetailsInstalled = true;
+        const originalDraw =
+            Customer.prototype.draw;
 
-        const originalDraw = customerPrototype.draw;
-
-        customerPrototype.draw = function (...args) {
-            if (!this.active) return;
-
+        Customer.prototype.draw = function (...args) {
             try {
-                drawDetailedCustomer(this);
+                return drawOriginalCustomer(this);
             } catch (error) {
                 if (!this.characterRenderWarning) {
+                    this.characterRenderWarning = true;
+
                     console.warn(
-                        'Customer detail rendering failed:',
+                        'Original customer rendering failed:',
                         error
                     );
-
-                    this.characterRenderWarning = true;
                 }
 
                 return originalDraw.apply(this, args);
@@ -618,24 +343,23 @@ export function installCharacterDetails() {
         };
     }
 
-    if (!cashierPrototype.characterDetailsInstalled) {
-        cashierPrototype.characterDetailsInstalled = true;
+    if (!Cashier.prototype.characterDetailsInstalled) {
+        Cashier.prototype.characterDetailsInstalled = true;
 
-        const originalDraw = cashierPrototype.draw;
+        const originalDraw =
+            Cashier.prototype.draw;
 
-        cashierPrototype.draw = function (...args) {
-            if (!this.active) return;
-
+        Cashier.prototype.draw = function (...args) {
             try {
-                drawDetailedCashier(this);
+                return drawOriginalCashier(this);
             } catch (error) {
                 if (!this.characterRenderWarning) {
+                    this.characterRenderWarning = true;
+
                     console.warn(
-                        'Cashier detail rendering failed:',
+                        'Original cashier rendering failed:',
                         error
                     );
-
-                    this.characterRenderWarning = true;
                 }
 
                 return originalDraw.apply(this, args);
