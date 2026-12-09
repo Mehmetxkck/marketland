@@ -6,6 +6,7 @@ import ECommerceSystem from './systems/ECommerceSystem.js';
 import AdvertisingSystem from './systems/AdvertisingSystem.js';
 import QuestSystem from './systems/QuestSystem.js';
 import FriendSystem from './systems/FriendSystem.js';
+import ExperienceSystem from './systems/ExperienceSystem.js';
 
 import SaveSystem, {
   setupExpandedFurniture
@@ -26,9 +27,7 @@ import VisualUpgrade, {
 } from './visuals/VisualUpgrade.js';
 
 registerExpandedCatalog();
-
 setupExpandedFurniture();
-
 installVisualUpgrade();
 
 document.querySelector('#app').innerHTML = `
@@ -121,6 +120,9 @@ class ExtendedMarketScene extends MarketScene {
     this.visualUpgrade =
       new VisualUpgrade(this);
 
+    this.experienceSystem =
+      new ExperienceSystem(this);
+
     const closePanels = () => {
       this.ecommerceSystem.ui.close();
       this.advertisingSystem.close();
@@ -176,7 +178,6 @@ class ExtendedMarketScene extends MarketScene {
     };
 
     this.inventory.notify();
-
     this.productUI.refresh();
   }
 }
