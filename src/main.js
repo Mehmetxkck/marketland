@@ -1,21 +1,41 @@
 import Phaser from 'phaser';
 import MarketScene from './scenes/MarketScene.js';
+
 import './style.css';
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
 
     <div id="top-bar">
-        <div class="game-logo">MARKETLAND</div>
+        <div class="game-logo">
+            MARKETLAND
+        </div>
 
-        <div class="stat" id="level">⭐ Level 1</div>
-        <div class="stat" id="money">🪙 5,000</div>
-        <div class="stat" id="cash">💵 10</div>
-        <div class="stat" id="customer-count">👥 0</div>
-        <div class="stat" id="total-sales">📈 0</div>
+        <div class="stat" id="level">
+            ⭐ Level 1
+        </div>
+
+        <div class="stat" id="money">
+            🪙 5,000
+        </div>
+
+        <div class="stat" id="cash">
+            💵 10
+        </div>
+
+        <div class="stat" id="customer-count">
+            👥 0
+        </div>
+
+        <div class="stat" id="total-sales">
+            📈 0
+        </div>
 
         <div class="xp-container">
-            <div class="xp-label">XP 0 / 100</div>
+            <div class="xp-label">
+                XP 0 / 100
+            </div>
+
             <div class="xp-track">
                 <div class="xp-fill"></div>
             </div>
@@ -23,12 +43,29 @@ document.querySelector('#app').innerHTML = `
     </div>
 
     <div id="bottom-bar">
-        <button id="shop-button">🛒 Shop</button>
-        <button>📦 Products</button>
-        <button>🪑 Decorate</button>
-        <button>🔨 Build</button>
-        <button>📋 Quests</button>
-        <button>👥 Friends</button>
+        <button id="shop-button">
+            🛒 Shop
+        </button>
+
+        <button id="products-button">
+            📦 Products
+        </button>
+
+        <button id="decorate-button">
+            🪑 Decorate
+        </button>
+
+        <button id="build-button">
+            🔨 Build
+        </button>
+
+        <button id="quests-button">
+            📋 Quests
+        </button>
+
+        <button id="friends-button">
+            👥 Friends
+        </button>
     </div>
 `;
 

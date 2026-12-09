@@ -7,10 +7,15 @@ import MarketWalls from '../world/MarketWalls.js';
 
 import EconomySystem from '../systems/EconomySystem.js';
 import PlacementSystem from '../systems/PlacementSystem.js';
+import CustomerSystem from '../systems/CustomerSystem.js';
+import InventorySystem from '../systems/InventorySystem.js';
+import DeliverySystem from '../systems/DeliverySystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
+import ProductUI from '../ui/ProductUI.js';
 
-import CustomerSystem from '../systems/CustomerSystem.js';
+import { toGrid } from '../utils/Isometric.js';
+import { ProductData } from '../data/ProductData.js';
 
 export default class MarketScene extends Phaser.Scene {
     constructor() {
@@ -30,12 +35,26 @@ export default class MarketScene extends Phaser.Scene {
 
         this.economy = new EconomySystem();
 
+        this.inventory = new InventorySystem();
+
         this.placement = new PlacementSystem(
             this,
             this.economy
         );
 
+        this.delivery = new DeliverySystem(
+            this,
+            this.economy,
+            this.inventory
+        );
+
         this.shop = new ShopUI(this.placement);
+
+        this.productUI = new ProductUI(
+            this.inventory,
+            this.delivery,
+            this.economy
+        );
 
         this.customerSystem = new CustomerSystem(
             this,
@@ -46,14 +65,14 @@ export default class MarketScene extends Phaser.Scene {
         this.cameras.main.centerOn(32, 150);
 
         this.setupCameraControls();
+        this.setupRestockControls();
     }
 
     setupCameraControls() {
         const camera = this.cameras.main;
 
-        this.input.on('pointermove', (pointer) => {
+        this.input.on('pointermove', pointer => {
             if (!pointer.isDown) return;
-
             if (this.placement.selectedType) return;
 
             camera.scrollX -=
@@ -77,5 +96,110 @@ export default class MarketScene extends Phaser.Scene {
                 camera.setZoom(zoom);
             }
         );
+    }
+
+    setupRestockControls() {
+        let startX = 0;
+        let startY = 0;
+        let wasPlacing = false;
+
+        this.input.on('pointerdown', pointer => {
+            startX = pointer.x;
+            startY = pointer.y;
+        });
+
+        // Capture placement mode before Phaser handles the click.
+        this.game.canvas.addEventListener(
+            'pointerdown',
+            () => {
+                wasPlacing = Boolean(
+                    this.placement.selectedType
+                );
+            },
+            true
+        );
+
+        this.input.on('pointerup', pointer => {
+            if (wasPlacing || this.placement.selectedType) {
+                return;
+            }
+
+            if (pointer.button !== 0) {
+                return;
+            }
+
+            const distance = Math.hypot(
+                pointer.x - startX,
+                pointer.y - startY
+            );
+
+            if (distance > 8) {
+                return;
+            }
+
+            const world = this.cameras.main.getWorldPoint(
+                pointer.x,
+                pointer.y
+            );
+
+            const grid = toGrid(
+                world.x,
+                world.y
+            );
+
+            const item = this.placement.items.find(
+                furniture =>
+                    grid.x >= furniture.gridX &&
+                    grid.x < furniture.gridX + furniture.width &&
+                    grid.y >= furniture.gridY &&
+                    grid.y < furniture.gridY + furniture.height
+            );
+
+            if (!item || !ProductData[item.type]) {
+                return;
+            }
+
+            this.restockItem(item);
+        });
+    }
+
+    restockItem(item) {
+        if (item.stock >= item.data.capacity) {
+            this.showMessage('Shelf is already full.');
+            return;
+        }
+
+        const quantity = this.inventory.restockFurniture(
+            item
+        );
+
+        if (quantity <= 0) {
+            this.showMessage(
+                'Warehouse empty! Order more products.'
+            );
+
+            return;
+        }
+
+        this.economy.addXP(1);
+
+        this.productUI.refresh();
+
+        this.showMessage(
+            `📦 Restocked ${quantity} products!`
+        );
+    }
+
+    showMessage(message) {
+        const notification = document.createElement('div');
+
+        notification.className = 'delivery-notification';
+        notification.textContent = message;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 2500);
     }
 }
