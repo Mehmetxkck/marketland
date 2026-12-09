@@ -76,6 +76,10 @@ import {
   installOriginalWorld
 } from './visuals/OriginalWorld.js';
 
+import {
+  installDeliveryTruckIntegration
+} from './visuals/DeliveryTruckIntegration.js';
+
 import './style.css';
 import './visuals/performance.css';
 
@@ -93,9 +97,10 @@ installCustomerSpriteIntegration();
 installOriginalShelfRenderer();
 installShelfStockVisual();
 installOriginalCatalogUI();
-
-// Install after EnvironmentDetails.
 installOriginalWorld();
+
+// Install after OriginalWorld.
+installDeliveryTruckIntegration();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
