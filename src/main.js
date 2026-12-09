@@ -6,7 +6,23 @@ import ECommerceSystem from './systems/ECommerceSystem.js';
 import AdvertisingSystem from './systems/AdvertisingSystem.js';
 import QuestSystem from './systems/QuestSystem.js';
 
+import SaveSystem, {
+  setupExpandedFurniture
+} from './systems/SaveSystem.js';
+
+import {
+  registerExpandedCatalog
+} from './data/ExpandedCatalog.js';
+
+import {
+  ProductData
+} from './data/ProductData.js';
+
 import './style.css';
+
+registerExpandedCatalog();
+
+setupExpandedFurniture();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
@@ -46,23 +62,39 @@ document.querySelector('#app').innerHTML = `
     </div>
 
     <div id="bottom-bar">
-        <button id="shop-button">🛒 Shop</button>
+        <button id="shop-button">
+            🛒 Shop
+        </button>
 
-        <button id="products-button">📦 Products</button>
+        <button id="products-button">
+            📦 Products
+        </button>
 
-        <button id="decorate-button">🪑 Decorate</button>
+        <button id="decorate-button">
+            🪑 Decorate
+        </button>
 
-        <button id="build-button">🔨 Build</button>
+        <button id="build-button">
+            🔨 Build
+        </button>
 
-        <button id="quests-button">📋 Quests</button>
+        <button id="quests-button">
+            📋 Quests
+        </button>
 
-        <button id="friends-button">👥 Friends</button>
+        <button id="friends-button">
+            👥 Friends
+        </button>
     </div>
 `;
 
 class ExtendedMarketScene extends MarketScene {
   create() {
     super.create();
+
+    for (const type of Object.keys(ProductData)) {
+      this.inventory.stock[type] ??= 0;
+    }
 
     this.ecommerceSystem =
       new ECommerceSystem(this);
@@ -108,6 +140,13 @@ class ExtendedMarketScene extends MarketScene {
           closePanels
         );
     }
+
+    this.saveSystem =
+      new SaveSystem(this);
+
+    this.inventory.notify();
+
+    this.productUI.refresh();
   }
 }
 

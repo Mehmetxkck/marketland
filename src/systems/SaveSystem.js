@@ -1,0 +1,868 @@
+import Phaser from 'phaser';
+
+import { GameConfig } from '../config/GameConfig.js';
+import { FurnitureData } from '../data/FurnitureData.js';
+import { ProductData } from '../data/ProductData.js';
+
+import Furniture from '../entities/Furniture.js';
+import Attraction from '../entities/Attraction.js';
+import ECommerceMachine from '../entities/ECommerceMachine.js';
+
+import { toIso } from '../utils/Isometric.js';
+
+import '../ui/save.css';
+
+const SAVE_KEY = 'marketland-save-v1';
+
+const clone = value =>
+    JSON.parse(JSON.stringify(value));
+
+export function setupExpandedFurniture() {
+    const originalDraw = Furniture.prototype.draw;
+
+    Furniture.prototype.draw = function () {
+        if (!this.data.expandedCatalog) {
+            return originalDraw.call(this);
+        }
+
+        this.graphics.clear();
+
+        const x = this.gridX;
+        const y = this.gridY;
+        const w = this.width;
+        const h = this.height;
+
+        this.box(
+            x, y, w, h,
+            6, 0x8c765a
+        );
+
+        if (this.data.capacity > 0) {
+            this.box(
+                x + 0.05,
+                y + 0.05,
+                w - 0.1,
+                h - 0.1,
+                this.data.visualHeight,
+                this.data.color,
+                6
+            );
+
+            const center = toIso(
+                x + w / 2,
+                y + h / 2
+            );
+
+            if (this.stock > 0) {
+                for (let row = 0; row < 3; row++) {
+                    for (let col = 0; col < 4; col++) {
+                        const index = row * 4 + col;
+
+                        if (
+                            index >=
+                            Math.ceil(
+                                this.stock /
+                                this.data.capacity * 12
+                            )
+                        ) continue;
+
+                        const colors = [
+                            0xffd45a,
+                            0xe97757,
+                            0x83bd61,
+                            0x79b7dc
+                        ];
+
+                        this.graphics.fillStyle(
+                            colors[col]
+                        );
+
+                        this.graphics.fillRoundedRect(
+                            center.x - 23 + col * 12,
+                            center.y - 25 - row * 18,
+                            9,
+                            13,
+                            2
+                        );
+                    }
+                }
+            }
+
+            this.stockLabel.setPosition(
+                center.x,
+                center.y -
+                this.data.visualHeight - 15
+            );
+
+            this.stockLabel.setVisible(true);
+
+            this.stockLabel.setText(
+                `${this.stock}/${this.data.capacity}`
+            );
+
+            this.stockLabel.setColor(
+                this.stock > 0
+                    ? '#ffffff'
+                    : '#ff5555'
+            );
+
+            this.stockLabel.setDepth(100001);
+        } else {
+            this.box(
+                x + 0.15,
+                y + 0.15,
+                w - 0.3,
+                h - 0.3,
+                this.data.visualHeight,
+                this.data.color,
+                6
+            );
+
+            const center = toIso(
+                x + w / 2,
+                y + h / 2
+            );
+
+            this.stockLabel.setPosition(
+                center.x,
+                center.y -
+                this.data.visualHeight / 2
+            );
+
+            this.stockLabel.setText(
+                this.data.icon
+            );
+
+            this.stockLabel.setVisible(true);
+
+            this.stockLabel.setDepth(100001);
+        }
+
+        this.graphics.setDepth(
+            (x + y + w + h) * 100
+        );
+    };
+}
+
+export default class SaveSystem {
+    constructor(scene) {
+        this.scene = scene;
+
+        this.loading = false;
+        this.lastSavedAt = null;
+
+        this.createUI();
+
+        this.load();
+
+        this.scene.time.addEvent({
+            delay: 10000,
+            loop: true,
+            callback: () => this.save(false)
+        });
+
+        window.addEventListener(
+            'pagehide',
+            () => this.save(false)
+        );
+
+        document.addEventListener(
+            'visibilitychange',
+            () => {
+                if (document.hidden) {
+                    this.save(false);
+                }
+            }
+        );
+    }
+
+    createUI() {
+        this.button = document.createElement('button');
+
+        this.button.id = 'save-game-button';
+        this.button.textContent = '💾 Save';
+
+        document.querySelector('#bottom-bar')
+            .appendChild(this.button);
+
+        this.button.addEventListener(
+            'click',
+            () => this.save(true)
+        );
+
+        this.status = document.createElement('div');
+
+        this.status.id = 'save-status';
+        this.status.textContent = 'Autosave enabled';
+
+        document.body.appendChild(this.status);
+    }
+
+    getStatistics(system, keys) {
+        const result = {};
+
+        if (!system) return result;
+
+        for (const key of keys) {
+            if (typeof system[key] === 'number') {
+                result[key] = system[key];
+            }
+        }
+
+        return result;
+    }
+
+    serializeFurniture(item) {
+        const result = {
+            type: item.type,
+            gridX: item.gridX,
+            gridY: item.gridY,
+            rotation: item.rotation ?? 0,
+            stock: item.stock ?? 0,
+            entity: 'furniture'
+        };
+
+        if (item instanceof Attraction) {
+            result.entity = 'attraction';
+
+            for (const key of [
+                'uses',
+                'loads',
+                'remainingLoads',
+                'totalRevenue'
+            ]) {
+                if (typeof item[key] === 'number') {
+                    result[key] = item[key];
+                }
+            }
+        }
+
+        if (item instanceof ECommerceMachine) {
+            result.entity = 'ecommerce';
+
+            result.completedOrders =
+                item.completedOrders;
+
+            result.totalSales =
+                item.totalSales;
+
+            result.orders = item.orders.map(order => ({
+                ...order,
+
+                remainingExpiration: Math.max(
+                    0,
+                    order.expiresAt -
+                    this.scene.time.now
+                ),
+
+                remainingPreparation:
+                    order.readyAt === null
+                        ? null
+                        : Math.max(
+                            0,
+                            order.readyAt -
+                            this.scene.time.now
+                        )
+            }));
+        }
+
+        return result;
+    }
+
+    createSnapshot() {
+        const s = this.scene;
+        const q = s.questSystem;
+
+        const furniture =
+            s.placement.items.map(
+                item => this.serializeFurniture(item)
+            );
+
+        const inventoryStock =
+            clone(s.inventory.stock);
+
+        // Preserve unpaid products currently
+        // carried by ordinary customers.
+        for (const customer of s.customerSystem.customers) {
+            for (const entry of customer.basket ?? []) {
+                if (!ProductData[entry.type]) continue;
+
+                const index =
+                    s.placement.items.indexOf(entry.shelf);
+
+                const shelf = furniture[index];
+
+                const capacity =
+                    FurnitureData[entry.type]?.capacity ?? 0;
+
+                if (
+                    shelf &&
+                    shelf.type === entry.type &&
+                    shelf.stock < capacity
+                ) {
+                    shelf.stock++;
+                } else {
+                    inventoryStock[entry.type] =
+                        (inventoryStock[entry.type] ?? 0) + 1;
+                }
+            }
+        }
+
+        return {
+            version: 1,
+
+            savedAt: Date.now(),
+
+            economy: {
+                money: s.economy.money,
+                cash: s.economy.cash,
+                level: s.economy.level,
+                xp: s.economy.xp,
+                requiredXP: s.economy.requiredXP
+            },
+
+            map: {
+                width: GameConfig.mapWidth,
+                height: GameConfig.mapHeight,
+                expansionCount:
+                    s.buildSystem.expansionCount
+            },
+
+            inventory: {
+                capacity: s.inventory.capacity,
+                stock: inventoryStock,
+                reserved: s.inventory.reserved
+            },
+
+            furniture,
+
+            deliveries: {
+                orders: clone(s.delivery.orders),
+                nextId: s.delivery.nextId
+            },
+
+            customers: this.getStatistics(
+                s.customerSystem,
+                [
+                    'totalCustomers',
+                    'totalSales',
+                    'totalProductsSold'
+                ]
+            ),
+
+            security: this.getStatistics(
+                s.securitySystem,
+                [
+                    'totalShoplifters',
+                    'totalCaught',
+                    'totalEscaped',
+                    'totalStolen',
+                    'totalLostRevenue',
+                    'totalRewards'
+                ]
+            ),
+
+            cleaning: this.getStatistics(
+                s.cleaningSystem,
+                [
+                    'totalGenerated',
+                    'totalCleaned',
+                    'manualCleaned',
+                    'robotCleaned',
+                    'totalRewards'
+                ]
+            ),
+
+            ecommerce: {
+                nextOrderId:
+                    s.ecommerceSystem.nextOrderId,
+
+                statistics:
+                    clone(s.ecommerceSystem.statistics)
+            },
+
+            advertising: {
+                statistics:
+                    clone(s.advertisingSystem.statistics),
+
+                campaign:
+                    s.advertisingSystem.activeCampaign
+                        ? {
+                            ...s.advertisingSystem.activeCampaign,
+
+                            remaining: Math.max(
+                                0,
+                                s.advertisingSystem
+                                    .activeCampaign.endsAt -
+                                s.time.now
+                            )
+                        }
+                        : null
+            },
+
+            quests: {
+                claimedQuests:
+                    [...q.claimedQuests],
+
+                claimedDaily:
+                    [...q.claimedDaily],
+
+                collectionItems:
+                    clone(q.collectionItems),
+
+                completedCollections:
+                    clone(q.completedCollections),
+
+                dailyDate:
+                    q.dailyDate,
+
+                dailyBaseline:
+                    clone(q.dailyBaseline)
+            },
+
+            marketOpen:
+                s.checkoutSystem.marketOpen
+        };
+    }
+
+    save(showMessage = false) {
+        if (this.loading) return false;
+
+        try {
+            const snapshot =
+                this.createSnapshot();
+
+            localStorage.setItem(
+                SAVE_KEY,
+                JSON.stringify(snapshot)
+            );
+
+            this.lastSavedAt = Date.now();
+
+            this.status.textContent =
+                '✓ Saved ' +
+                new Date().toLocaleTimeString();
+
+            this.status.classList.remove(
+                'save-error'
+            );
+
+            if (showMessage) {
+                this.scene.showMessage(
+                    'Game saved successfully!'
+                );
+            }
+
+            return true;
+        } catch (error) {
+            console.error('Save failed:', error);
+
+            this.status.textContent =
+                '⚠ Save failed';
+
+            this.status.classList.add(
+                'save-error'
+            );
+
+            return false;
+        }
+    }
+
+    validate(data) {
+        if (
+            !data ||
+            data.version !== 1 ||
+            !data.economy ||
+            !data.map ||
+            !data.inventory ||
+            !Array.isArray(data.furniture)
+        ) {
+            throw new Error('Invalid save format.');
+        }
+
+        if (
+            !Number.isInteger(data.map.width) ||
+            !Number.isInteger(data.map.height) ||
+            data.map.width < 1 ||
+            data.map.height < 1 ||
+            data.map.width > 30 ||
+            data.map.height > 30
+        ) {
+            throw new Error('Invalid map dimensions.');
+        }
+
+        for (const key of [
+            'money',
+            'cash',
+            'level',
+            'xp',
+            'requiredXP'
+        ]) {
+            if (
+                !Number.isFinite(data.economy[key]) ||
+                data.economy[key] < 0
+            ) {
+                throw new Error(
+                    `Invalid economy field: ${key}`
+                );
+            }
+        }
+
+        if (
+            data.economy.level < 1 ||
+            data.economy.requiredXP < 1
+        ) {
+            throw new Error('Invalid level or XP target.');
+        }
+
+        for (const item of data.furniture) {
+            if (!FurnitureData[item.type]) {
+                throw new Error(
+                    `Unknown furniture: ${item.type}`
+                );
+            }
+        }
+    }
+
+    restoreFurniture(items) {
+        const s = this.scene;
+
+        for (const item of s.placement.items) {
+            item.destroy();
+        }
+
+        s.placement.items = [];
+
+        for (const saved of items) {
+            let item;
+
+            if (saved.entity === 'ecommerce') {
+                item = new ECommerceMachine(
+                    s,
+                    saved.gridX,
+                    saved.gridY,
+                    saved.rotation
+                );
+
+                item.totalSales =
+                    saved.totalSales ?? 0;
+
+                item.completedOrders =
+                    saved.completedOrders ?? 0;
+
+                item.orders =
+                    (saved.orders ?? []).map(order => ({
+                        ...order,
+
+                        expiresAt:
+                            s.time.now +
+                            order.remainingExpiration,
+
+                        readyAt:
+                            order.remainingPreparation === null
+                                ? null
+                                : s.time.now +
+                                order.remainingPreparation
+                    }));
+            } else if (
+                saved.entity === 'attraction'
+            ) {
+                item = new Attraction(
+                    s,
+                    saved.type,
+                    saved.gridX,
+                    saved.gridY,
+                    saved.rotation
+                );
+
+                for (const key of [
+                    'uses',
+                    'loads',
+                    'remainingLoads',
+                    'totalRevenue'
+                ]) {
+                    if (typeof saved[key] === 'number') {
+                        item[key] = saved[key];
+                    }
+                }
+            } else {
+                item = new Furniture(
+                    s,
+                    saved.type,
+                    saved.gridX,
+                    saved.gridY,
+                    saved.rotation
+                );
+            }
+
+            item.stock = saved.stock ?? 0;
+
+            item.draw();
+
+            s.placement.items.push(item);
+        }
+    }
+
+    restoreStatistics(system, data) {
+        if (!system || !data) return;
+
+        for (const [key, value] of Object.entries(data)) {
+            if (
+                typeof system[key] === 'number' &&
+                Number.isFinite(value)
+            ) {
+                system[key] = value;
+            }
+        }
+    }
+
+    load() {
+        const s = this.scene;
+
+        try {
+            const raw =
+                localStorage.getItem(SAVE_KEY);
+
+            if (!raw) {
+                this.status.textContent =
+                    'New game · Autosave enabled';
+
+                return false;
+            }
+
+            const data = JSON.parse(raw);
+
+            this.validate(data);
+
+            this.loading = true;
+
+            Object.assign(
+                s.economy,
+                data.economy
+            );
+
+            GameConfig.mapWidth =
+                data.map.width;
+
+            GameConfig.mapHeight =
+                data.map.height;
+
+            s.buildSystem.expansionCount =
+                data.map.expansionCount ?? 0;
+
+            s.customerSystem.entrance = {
+                x: 6,
+                y: GameConfig.mapHeight - 1
+            };
+
+            s.floor.graphics.clear();
+            s.floor.draw();
+
+            s.walls.graphics.clear();
+            s.walls.draw();
+
+            s.inventory.capacity =
+                data.inventory.capacity;
+
+            s.inventory.stock =
+                data.inventory.stock;
+
+            for (const type of Object.keys(ProductData)) {
+                s.inventory.stock[type] ??= 0;
+            }
+
+            s.inventory.reserved =
+                data.inventory.reserved ?? 0;
+
+            this.restoreFurniture(
+                data.furniture
+            );
+
+            if (data.deliveries) {
+                s.delivery.orders =
+                    data.deliveries.orders ?? [];
+
+                s.delivery.nextId =
+                    data.deliveries.nextId ?? 1;
+            }
+
+            this.restoreStatistics(
+                s.customerSystem,
+                data.customers
+            );
+
+            this.restoreStatistics(
+                s.securitySystem,
+                data.security
+            );
+
+            this.restoreStatistics(
+                s.cleaningSystem,
+                data.cleaning
+            );
+
+            if (data.ecommerce) {
+                s.ecommerceSystem.nextOrderId =
+                    data.ecommerce.nextOrderId ?? 1;
+
+                Object.assign(
+                    s.ecommerceSystem.statistics,
+                    data.ecommerce.statistics
+                );
+            }
+
+            if (data.advertising) {
+                Object.assign(
+                    s.advertisingSystem.statistics,
+                    data.advertising.statistics
+                );
+
+                const campaign =
+                    data.advertising.campaign;
+
+                if (campaign?.remaining > 0) {
+                    s.advertisingSystem.activeCampaign = {
+                        ...campaign,
+                        startedAt: s.time.now,
+                        endsAt:
+                            s.time.now +
+                            campaign.remaining
+                    };
+
+                    s.advertisingSystem.nextExtraSpawnAt =
+                        s.time.now +
+                        s.advertisingSystem
+                            .getExtraSpawnInterval();
+                }
+            }
+
+            if (data.quests) {
+                const q = s.questSystem;
+
+                q.claimedQuests = new Set(
+                    data.quests.claimedQuests ?? []
+                );
+
+                q.claimedDaily = new Set(
+                    data.quests.claimedDaily ?? []
+                );
+
+                q.collectionItems =
+                    data.quests.collectionItems ?? {};
+
+                q.completedCollections =
+                    data.quests.completedCollections ?? {};
+
+                q.dailyDate =
+                    data.quests.dailyDate;
+
+                q.dailyBaseline =
+                    data.quests.dailyBaseline ??
+                    q.getMetrics();
+
+                q.checkDailyReset();
+            }
+
+            s.checkoutSystem.marketOpen =
+                data.marketOpen ?? true;
+
+            s.economy.updateUI();
+
+            s.inventory.notify();
+
+            s.customerSystem.updateUI();
+
+            s.checkoutSystem.syncCashiers?.();
+
+            s.luxurySystem?.updateUI?.();
+
+            s.productUI?.refresh?.();
+
+            s.ecommerceSystem.ui.refresh();
+
+            s.advertisingSystem.ui.refresh();
+
+            s.questSystem.refresh();
+
+            this.lastSavedAt = data.savedAt;
+
+            this.status.textContent =
+                '✓ Saved game loaded';
+
+            s.showMessage(
+                'Welcome back to Marketland!'
+            );
+
+            return true;
+        } catch (error) {
+            console.error('Load failed:', error);
+
+            this.status.textContent =
+                '⚠ Could not load save';
+
+            this.status.classList.add(
+                'save-error'
+            );
+
+            // Prevent autosave from overwriting
+            // a failed or incompatible save.
+            this.loading = true;
+
+            return false;
+        } finally {
+            if (
+                !this.status.classList.contains(
+                    'save-error'
+                )
+            ) {
+                this.loading = false;
+            }
+        }
+    }
+
+    exportSave() {
+        const raw =
+            localStorage.getItem(SAVE_KEY);
+
+        if (!raw) return false;
+
+        const blob = new Blob(
+            [raw],
+            { type: 'application/json' }
+        );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const link =
+            document.createElement('a');
+
+        link.href = url;
+        link.download = 'marketland-save.json';
+
+        link.click();
+
+        setTimeout(
+            () => URL.revokeObjectURL(url),
+            1000
+        );
+
+        return true;
+    }
+
+    resetGame() {
+        if (!window.confirm(
+            'Delete your saved market permanently?'
+        )) {
+            return false;
+        }
+
+        this.loading = true;
+
+        localStorage.removeItem(SAVE_KEY);
+
+        window.location.reload();
+
+        return true;
+    }
+}
