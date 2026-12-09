@@ -92,17 +92,25 @@ import {
   installOriginalHUD
 } from './visuals/OriginalHUD.js';
 
+/* CSS */
+
 import './style.css';
 import './visuals/performance.css';
-
-// Load the new visual styles last.
 import './visuals/nostalgia.css';
 import './visuals/original-hud.css';
+
+/* Final HUD layout corrections */
+
+import './visuals/HUDLayoutFix.css';
+
+/* Register catalogs */
 
 registerExpandedCatalog();
 registerOriginalShelfCatalog();
 
 setupExpandedFurniture();
+
+/* Visual integrations */
 
 installCharacterDetails();
 installVisualUpgrade();
@@ -120,6 +128,8 @@ installMarketEntrance();
 installCustomerEntranceIntegration();
 
 installOriginalHUD();
+
+/* Main interface */
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>
@@ -187,7 +197,10 @@ document.querySelector('#app').innerHTML = `
     </div>
 `;
 
+/* Extended scene */
+
 class ExtendedMarketScene extends MarketScene {
+
   preload() {
     if (
       typeof super.preload ===
@@ -337,6 +350,8 @@ class ExtendedMarketScene extends MarketScene {
     };
   }
 }
+
+/* Phaser configuration */
 
 const config = {
   type: Phaser.AUTO,
