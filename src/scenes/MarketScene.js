@@ -17,6 +17,7 @@ import CheckoutSystem from '../systems/CheckoutSystem.js';
 import AttractionSystem from '../systems/AttractionSystem.js';
 import SatisfactionSystem from '../systems/SatisfactionSystem.js';
 import SecuritySystem from '../systems/SecuritySystem.js';
+import CleaningSystem from '../systems/CleaningSystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
 import ProductUI from '../ui/ProductUI.js';
@@ -37,9 +38,11 @@ export default class MarketScene extends Phaser.Scene {
         );
 
         this.floor = new MarketFloor(this);
+
         this.walls = new MarketWalls(this);
 
         this.floor.graphics.setDepth(-2);
+
         this.walls.graphics.setDepth(-1);
 
         this.economy = new EconomySystem();
@@ -73,11 +76,11 @@ export default class MarketScene extends Phaser.Scene {
             this.economy
         );
 
-        this.buildSystem = new BuildSystem(this);
+        this.buildSystem =
+            new BuildSystem(this);
 
-        this.buildUI = new BuildUI(
-            this.buildSystem
-        );
+        this.buildUI =
+            new BuildUI(this.buildSystem);
 
         this.luxurySystem =
             new LuxurySystem(this);
@@ -100,16 +103,22 @@ export default class MarketScene extends Phaser.Scene {
         this.securitySystem =
             new SecuritySystem(this);
 
+        this.cleaningSystem =
+            new CleaningSystem(this);
+
         this.setupPlacementRules();
+
         this.setupMenuControls();
 
         this.cameras.main.centerOn(32, 150);
 
         this.setupCameraControls();
+
         this.setupProductControls();
 
         this.time.addEvent({
             delay: 500,
+
             loop: true,
 
             callback: () => {
@@ -140,6 +149,8 @@ export default class MarketScene extends Phaser.Scene {
         this.satisfactionSystem.close();
 
         this.securitySystem.close();
+
+        this.cleaningSystem.close();
     }
 
     setupPlacementRules() {
@@ -195,9 +206,11 @@ export default class MarketScene extends Phaser.Scene {
 
             this.closeExtraPanels();
 
-            this.shopperCardSystem.cancelSelection();
+            this.shopperCardSystem
+                .cancelSelection();
 
-            this.shopperCardSystem.ui.closeCustomer();
+            this.shopperCardSystem
+                .ui.closeCustomer();
 
             if (this.buildSystem.active) {
                 this.buildSystem.clearSelection();
@@ -240,18 +253,22 @@ export default class MarketScene extends Phaser.Scene {
 
                 this.closeExtraPanels();
 
-                this.shopperCardSystem.cancelSelection();
+                this.shopperCardSystem
+                    .cancelSelection();
 
-                this.shopperCardSystem.ui.closeCustomer();
+                this.shopperCardSystem
+                    .ui.closeCustomer();
             });
 
         document.querySelector('#luxury-points')
             ?.addEventListener('click', () => {
                 this.closeExtraPanels();
 
-                this.shopperCardSystem.cancelSelection();
+                this.shopperCardSystem
+                    .cancelSelection();
 
-                this.shopperCardSystem.ui.closeCustomer();
+                this.shopperCardSystem
+                    .ui.closeCustomer();
             });
 
         document.querySelector('#shopper-card-button')
@@ -262,6 +279,13 @@ export default class MarketScene extends Phaser.Scene {
         document.querySelector('#satisfaction-button')
             ?.addEventListener('click', () => {
                 this.securitySystem.close();
+
+                this.cleaningSystem.close();
+            });
+
+        document.querySelector('#security-button')
+            ?.addEventListener('click', () => {
+                this.cleaningSystem.close();
             });
     }
 
@@ -317,7 +341,9 @@ export default class MarketScene extends Phaser.Scene {
 
     setupProductControls() {
         let startX = 0;
+
         let startY = 0;
+
         let wasPlacing = false;
 
         this.game.canvas.addEventListener(
@@ -334,6 +360,7 @@ export default class MarketScene extends Phaser.Scene {
             'pointerdown',
             pointer => {
                 startX = pointer.x;
+
                 startY = pointer.y;
             }
         );
@@ -371,6 +398,8 @@ export default class MarketScene extends Phaser.Scene {
 
                 this.securitySystem.close();
 
+                this.cleaningSystem.close();
+
                 const clickedCustomer =
                     this.shopperCardSystem
                         .findCustomerAt(pointer);
@@ -380,9 +409,7 @@ export default class MarketScene extends Phaser.Scene {
 
                     this.attractionSystem.ui.close();
 
-                    if (
-                        clickedCustomer.isCaught
-                    ) {
+                    if (clickedCustomer.isCaught) {
                         this.shopperCardSystem
                             .ui.closeCustomer();
                     }
@@ -448,7 +475,8 @@ export default class MarketScene extends Phaser.Scene {
 
                 this.decorationUI.close();
 
-                this.shopperCardSystem.ui.closeCustomer();
+                this.shopperCardSystem
+                    .ui.closeCustomer();
 
                 this.productUI.openForFurniture(
                     item
