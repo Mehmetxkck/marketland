@@ -10,9 +10,11 @@ import PlacementSystem from '../systems/PlacementSystem.js';
 import CustomerSystem from '../systems/CustomerSystem.js';
 import InventorySystem from '../systems/InventorySystem.js';
 import DeliverySystem from '../systems/DeliverySystem.js';
+import BuildSystem from '../systems/BuildSystem.js';
 
 import ShopUI from '../ui/ShopUI.js';
 import ProductUI from '../ui/ProductUI.js';
+import BuildUI from '../ui/BuildUI.js';
 
 import { toGrid } from '../utils/Isometric.js';
 import { ProductData } from '../data/ProductData.js';
@@ -62,10 +64,84 @@ export default class MarketScene extends Phaser.Scene {
             this.economy
         );
 
+        this.buildSystem = new BuildSystem(this);
+
+        this.buildUI = new BuildUI(
+            this.buildSystem
+        );
+
+        this.setupPlacementRules();
+        this.setupMenuControls();
+
         this.cameras.main.centerOn(32, 150);
 
         this.setupCameraControls();
         this.setupRestockControls();
+
+        this.time.addEvent({
+            delay: 500,
+            loop: true,
+
+            callback: () => {
+                this.productUI.refresh();
+                this.buildUI.refresh();
+            }
+        });
+    }
+
+    setupPlacementRules() {
+        const originalCanPlace =
+            this.placement.canPlace.bind(
+                this.placement
+            );
+
+        this.placement.canPlace = (x, y) => {
+            if (this.buildSystem.pending) {
+                return false;
+            }
+
+            return originalCanPlace(x, y);
+        };
+
+        const originalSelect =
+            this.placement.select.bind(
+                this.placement
+            );
+
+        this.placement.select = type => {
+            if (this.buildSystem.pending) {
+                this.showMessage(
+                    'Wait for customers to leave.'
+                );
+
+                return;
+            }
+
+            if (this.buildSystem.active) {
+                this.buildSystem.clearSelection();
+            }
+
+            originalSelect(type);
+        };
+    }
+
+    setupMenuControls() {
+        document.querySelector('#shop-button')
+            .addEventListener('click', () => {
+                document.querySelector('#product-panel')
+                    ?.classList.add('hidden');
+
+                document.querySelector('#build-panel')
+                    ?.classList.add('hidden');
+            });
+
+        document.querySelector('#products-button')
+            .addEventListener('click', () => {
+                document.querySelector('#build-panel')
+                    ?.classList.add('hidden');
+
+                this.placement.cancel();
+            });
     }
 
     setupCameraControls() {
@@ -74,6 +150,7 @@ export default class MarketScene extends Phaser.Scene {
         this.input.on('pointermove', pointer => {
             if (!pointer.isDown) return;
             if (this.placement.selectedType) return;
+            if (this.buildSystem.moving) return;
 
             camera.scrollX -=
                 (pointer.x - pointer.prevPosition.x)
@@ -108,7 +185,6 @@ export default class MarketScene extends Phaser.Scene {
             startY = pointer.y;
         });
 
-        // Capture placement mode before Phaser handles the click.
         this.game.canvas.addEventListener(
             'pointerdown',
             () => {
@@ -120,27 +196,34 @@ export default class MarketScene extends Phaser.Scene {
         );
 
         this.input.on('pointerup', pointer => {
-            if (wasPlacing || this.placement.selectedType) {
+            if (
+                this.buildSystem.active ||
+                this.buildSystem.pending
+            ) {
                 return;
             }
 
-            if (pointer.button !== 0) {
+            if (
+                wasPlacing ||
+                this.placement.selectedType
+            ) {
                 return;
             }
+
+            if (pointer.button !== 0) return;
 
             const distance = Math.hypot(
                 pointer.x - startX,
                 pointer.y - startY
             );
 
-            if (distance > 8) {
-                return;
-            }
+            if (distance > 8) return;
 
-            const world = this.cameras.main.getWorldPoint(
-                pointer.x,
-                pointer.y
-            );
+            const world =
+                this.cameras.main.getWorldPoint(
+                    pointer.x,
+                    pointer.y
+                );
 
             const grid = toGrid(
                 world.x,
@@ -150,9 +233,11 @@ export default class MarketScene extends Phaser.Scene {
             const item = this.placement.items.find(
                 furniture =>
                     grid.x >= furniture.gridX &&
-                    grid.x < furniture.gridX + furniture.width &&
+                    grid.x < furniture.gridX +
+                    furniture.width &&
                     grid.y >= furniture.gridY &&
-                    grid.y < furniture.gridY + furniture.height
+                    grid.y < furniture.gridY +
+                    furniture.height
             );
 
             if (!item || !ProductData[item.type]) {
@@ -165,13 +250,15 @@ export default class MarketScene extends Phaser.Scene {
 
     restockItem(item) {
         if (item.stock >= item.data.capacity) {
-            this.showMessage('Shelf is already full.');
+            this.showMessage(
+                'Shelf is already full.'
+            );
+
             return;
         }
 
-        const quantity = this.inventory.restockFurniture(
-            item
-        );
+        const quantity =
+            this.inventory.restockFurniture(item);
 
         if (quantity <= 0) {
             this.showMessage(
@@ -191,9 +278,12 @@ export default class MarketScene extends Phaser.Scene {
     }
 
     showMessage(message) {
-        const notification = document.createElement('div');
+        const notification =
+            document.createElement('div');
 
-        notification.className = 'delivery-notification';
+        notification.className =
+            'delivery-notification';
+
         notification.textContent = message;
 
         document.body.appendChild(notification);
