@@ -1,3 +1,13 @@
+import Attraction from '../entities/Attraction.js';
+import Dirt from '../entities/Dirt.js';
+
+import { CleaningConfig } from '../config/CleaningConfig.js';
+import { GameConfig } from '../config/GameConfig.js';
+import { toIso } from '../utils/Isometric.js';
+
+const SAVE_KEY = 'marketland-save-v1';
+const FRIEND_KEY = 'marketland-friends-v1';
+
 export default class ExperienceSystem {
     constructor(scene) {
         this.scene = scene;
@@ -31,20 +41,15 @@ export default class ExperienceSystem {
         try {
             const audio = this.getAudio();
 
-            if (!audio) return;
-
-            if (audio.state === 'suspended') {
+            if (!audio || audio.state !== 'running') {
                 return;
             }
 
             let start = audio.currentTime;
 
             for (const [frequency, duration] of notes) {
-                const oscillator =
-                    audio.createOscillator();
-
-                const gain =
-                    audio.createGain();
+                const oscillator = audio.createOscillator();
+                const gain = audio.createGain();
 
                 oscillator.type = type;
 
@@ -53,10 +58,7 @@ export default class ExperienceSystem {
                     start
                 );
 
-                gain.gain.setValueAtTime(
-                    0.001,
-                    start
-                );
+                gain.gain.setValueAtTime(0.001, start);
 
                 gain.gain.exponentialRampToValueAtTime(
                     volume,
@@ -73,6 +75,11 @@ export default class ExperienceSystem {
 
                 oscillator.start(start);
                 oscillator.stop(start + duration);
+
+                oscillator.onended = () => {
+                    oscillator.disconnect();
+                    gain.disconnect();
+                };
 
                 start += duration * 0.8;
             }
@@ -119,9 +126,7 @@ export default class ExperienceSystem {
         document.addEventListener('pointerdown', () => {
             if (this.muted) return;
 
-            const audio = this.getAudio();
-
-            audio?.resume().catch(() => { });
+            this.getAudio()?.resume().catch(() => { });
         });
 
         document.addEventListener('click', event => {
@@ -137,7 +142,6 @@ export default class ExperienceSystem {
 
         s.economy.earn = (...args) => {
             const before = s.economy.money;
-
             const result = originalEarn(...args);
 
             if (s.economy.money > before) {
@@ -152,7 +156,6 @@ export default class ExperienceSystem {
 
         s.economy.addXP = (...args) => {
             const before = s.economy.level;
-
             const result = originalXP(...args);
 
             if (s.economy.level > before) {
@@ -167,7 +170,6 @@ export default class ExperienceSystem {
 
         s.delivery.completeDelivery = order => {
             const before = order.status;
-
             const result = originalDelivery(order);
 
             if (
@@ -181,6 +183,345 @@ export default class ExperienceSystem {
         };
     }
 
+    safeNumber(value, fallback = 0) {
+        return Number.isFinite(value)
+            ? Math.max(0, value)
+            : fallback;
+    }
+
+    isValidTile(x, y) {
+        return (
+            Number.isInteger(x) &&
+            Number.isInteger(y) &&
+            x >= 0 &&
+            y >= 0 &&
+            x < GameConfig.mapWidth &&
+            y < GameConfig.mapHeight &&
+            !this.scene.placement.isOccupied(x, y)
+        );
+    }
+
+    serializeCleaning() {
+        const cleaning = this.scene.cleaningSystem;
+        const robot = cleaning.robot;
+
+        return {
+            nextId: cleaning.nextId,
+
+            dirt: cleaning.dirt
+                .filter(item => item.active)
+                .map(item => ({
+                    id: item.id,
+                    x: item.gridX,
+                    y: item.gridY,
+                    type: item.type.id
+                })),
+
+            robot: robot ? {
+                x: robot.gridX,
+                y: robot.gridY,
+                battery: robot.battery,
+                enabled: robot.enabled,
+                charging: robot.charging,
+                cleaned: robot.cleaned,
+
+                remainingRecharge: Math.max(
+                    0,
+                    robot.rechargeUntil -
+                    this.scene.time.now
+                )
+            } : null
+        };
+    }
+
+    restoreCleaning(data) {
+        if (!data) return;
+
+        const s = this.scene;
+        const cleaning = s.cleaningSystem;
+
+        for (const item of cleaning.dirt) {
+            item.destroy();
+        }
+
+        cleaning.dirt = [];
+
+        const usedIds = new Set();
+        const usedTiles = new Set();
+
+        for (const saved of data.dirt ?? []) {
+            const type = CleaningConfig.dirtTypes.find(
+                item => item.id === saved.type
+            );
+
+            const tileKey = `${saved.x}:${saved.y}`;
+
+            if (
+                !type ||
+                !this.isValidTile(saved.x, saved.y) ||
+                !Number.isInteger(saved.id) ||
+                saved.id < 1 ||
+                usedIds.has(saved.id) ||
+                usedTiles.has(tileKey)
+            ) {
+                continue;
+            }
+
+            const dirt = new Dirt(
+                s,
+                saved.id,
+                saved.x,
+                saved.y,
+                type
+            );
+
+            cleaning.dirt.push(dirt);
+
+            usedIds.add(saved.id);
+            usedTiles.add(tileKey);
+        }
+
+        cleaning.nextId = Math.max(
+            1,
+            this.safeNumber(data.nextId, 1),
+            ...cleaning.dirt.map(item => item.id + 1)
+        );
+
+        if (cleaning.robot) {
+            cleaning.robot.graphics.destroy();
+            cleaning.robot = null;
+        }
+
+        if (data.robot) {
+            const saved = data.robot;
+
+            let tile = {
+                x: saved.x,
+                y: saved.y
+            };
+
+            if (!this.isValidTile(tile.x, tile.y)) {
+                tile = cleaning.findRobotSpawnTile();
+            }
+
+            if (tile) {
+                const remaining = this.safeNumber(
+                    saved.remainingRecharge
+                );
+
+                const capacity =
+                    CleaningConfig.robot.batteryCapacity;
+
+                cleaning.robot = {
+                    gridX: tile.x,
+                    gridY: tile.y,
+
+                    position: toIso(
+                        tile.x + 0.5,
+                        tile.y + 0.5
+                    ),
+
+                    battery: Math.min(
+                        capacity,
+                        this.safeNumber(saved.battery)
+                    ),
+
+                    enabled: saved.enabled !== false,
+                    busy: false,
+
+                    charging:
+                        saved.charging === true &&
+                        remaining > 0,
+
+                    rechargeUntil:
+                        s.time.now + remaining,
+
+                    cleaned:
+                        this.safeNumber(saved.cleaned),
+
+                    graphics: s.add.graphics()
+                };
+
+                if (
+                    saved.charging &&
+                    remaining === 0
+                ) {
+                    cleaning.robot.battery = capacity;
+                }
+
+                cleaning.drawRobot();
+            }
+        }
+
+        cleaning.refresh();
+    }
+
+    serializeAttractions() {
+        const s = this.scene;
+
+        return s.placement.items
+            .filter(item => item instanceof Attraction)
+            .map(item => ({
+                type: item.type,
+                x: item.gridX,
+                y: item.gridY,
+
+                loads: item.loads,
+                totalUses: item.totalUses,
+                totalRevenue: item.totalRevenue,
+
+                remainingCharge: Math.max(
+                    0,
+                    item.chargedUntil - s.time.now
+                )
+            }));
+    }
+
+    restoreAttractions(data) {
+        if (!Array.isArray(data)) return;
+
+        const s = this.scene;
+
+        for (const saved of data) {
+            const item = s.placement.items.find(
+                entry =>
+                    entry instanceof Attraction &&
+                    entry.type === saved.type &&
+                    entry.gridX === saved.x &&
+                    entry.gridY === saved.y
+            );
+
+            if (!item) continue;
+
+            item.loads = Math.min(
+                item.data.maxLoads ?? 0,
+                this.safeNumber(saved.loads)
+            );
+
+            item.totalUses =
+                this.safeNumber(saved.totalUses);
+
+            item.totalRevenue =
+                this.safeNumber(saved.totalRevenue);
+
+            item.chargedUntil =
+                s.time.now +
+                this.safeNumber(saved.remainingCharge);
+
+            item.busy = false;
+
+            item.draw();
+        }
+
+        s.attractionSystem.ui?.refresh?.();
+    }
+
+    serializeFriends() {
+        const f = this.scene.friendSystem;
+
+        return {
+            version: 1,
+            friends: f.friends,
+            dailyDate: f.dailyDate,
+            visited: [...f.visited],
+            helped: [...f.helped],
+            gifted: [...f.gifted],
+            inbox: f.inbox,
+            statistics: f.statistics
+        };
+    }
+
+    restoreFriends(data) {
+        if (
+            !data ||
+            data.version !== 1 ||
+            !Array.isArray(data.friends)
+        ) {
+            return;
+        }
+
+        const f = this.scene.friendSystem;
+
+        f.friends = data.friends;
+        f.dailyDate = data.dailyDate ?? f.getDate();
+
+        f.visited = new Set(data.visited ?? []);
+        f.helped = new Set(data.helped ?? []);
+        f.gifted = new Set(data.gifted ?? []);
+
+        f.inbox = data.inbox ?? [];
+
+        Object.assign(
+            f.statistics,
+            data.statistics ?? {}
+        );
+
+        localStorage.setItem(
+            FRIEND_KEY,
+            JSON.stringify(data)
+        );
+
+        f.checkDailyReset();
+        f.refresh();
+    }
+
+    serializeCards() {
+        const s = this.scene;
+
+        return {
+            shopperCards:
+                s.shopperCardSystem.amount,
+
+            deliveryCards: {
+                ...s.deliveryCardSystem.amounts
+            },
+
+            deliveryCardStatistics: {
+                ...s.deliveryCardSystem.statistics
+            }
+        };
+    }
+
+    restoreCards(data) {
+        const s = this.scene;
+
+        if (data) {
+            if (
+                Number.isInteger(data.shopperCards) &&
+                data.shopperCards >= 0
+            ) {
+                s.shopperCardSystem.amount =
+                    data.shopperCards;
+            }
+
+            for (const type of Object.keys(
+                s.deliveryCardSystem.amounts
+            )) {
+                const amount =
+                    data.deliveryCards?.[type];
+
+                if (
+                    Number.isInteger(amount) &&
+                    amount >= 0
+                ) {
+                    s.deliveryCardSystem.amounts[type] =
+                        amount;
+                }
+            }
+
+            Object.assign(
+                s.deliveryCardSystem.statistics,
+                data.deliveryCardStatistics ?? {}
+            );
+        }
+
+        s.shopperCardSystem.lastLevel =
+            s.economy.level;
+
+        s.deliveryCardSystem.lastLevel =
+            s.economy.level;
+    }
+
     installPersistence() {
         const s = this.scene;
         const save = s.saveSystem;
@@ -192,25 +533,25 @@ export default class ExperienceSystem {
             const snapshot = originalSnapshot();
 
             snapshot.experience = {
-                shopperCards:
-                    s.shopperCardSystem.amount,
+                ...this.serializeCards(),
 
-                deliveryCards: {
-                    ...s.deliveryCardSystem.amounts
-                },
+                cleaning:
+                    this.serializeCleaning(),
 
-                deliveryCardStatistics: {
-                    ...s.deliveryCardSystem.statistics
-                }
+                attractions:
+                    this.serializeAttractions(),
+
+                friends:
+                    this.serializeFriends()
             };
 
             return snapshot;
         };
 
         try {
-            const raw = localStorage.getItem(
-                'marketland-save-v1'
-            );
+            if (save.loading) return;
+
+            const raw = localStorage.getItem(SAVE_KEY);
 
             const data = raw
                 ? JSON.parse(raw)
@@ -218,47 +559,37 @@ export default class ExperienceSystem {
 
             const experience = data?.experience;
 
+            this.restoreCards(experience);
+
             if (experience) {
-                if (
-                    Number.isInteger(experience.shopperCards) &&
-                    experience.shopperCards >= 0
-                ) {
-                    s.shopperCardSystem.amount =
-                        experience.shopperCards;
-                }
+                this.restoreCleaning(
+                    experience.cleaning
+                );
 
-                for (const type of Object.keys(
-                    s.deliveryCardSystem.amounts
-                )) {
-                    const amount =
-                        experience.deliveryCards?.[type];
+                this.restoreAttractions(
+                    experience.attractions
+                );
 
-                    if (
-                        Number.isInteger(amount) &&
-                        amount >= 0
-                    ) {
-                        s.deliveryCardSystem.amounts[type] =
-                            amount;
-                    }
-                }
-
-                Object.assign(
-                    s.deliveryCardSystem.statistics,
-                    experience.deliveryCardStatistics ?? {}
+                this.restoreFriends(
+                    experience.friends
                 );
             }
 
-            s.shopperCardSystem.lastLevel =
-                s.economy.level;
-
-            s.deliveryCardSystem.lastLevel =
-                s.economy.level;
+            save.save(false);
 
         } catch (error) {
             console.error(
-                'Card restoration failed:',
+                'Extended restoration failed:',
                 error
             );
+
+            // Protect the existing save.
+            save.loading = true;
+
+            save.status.textContent =
+                '⚠ Extended save could not load';
+
+            save.status.classList.add('save-error');
         }
     }
 
