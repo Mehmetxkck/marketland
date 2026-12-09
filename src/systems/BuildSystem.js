@@ -1,3 +1,4 @@
+import { getEntrance } from '../utils/Isometric.js';
 import { GameConfig } from '../config/GameConfig.js';
 import { ProductData } from '../data/ProductData.js';
 import { toIso, toGrid } from '../utils/Isometric.js';
@@ -473,10 +474,7 @@ export default class BuildSystem {
         GameConfig.mapWidth = newWidth;
         GameConfig.mapHeight = newHeight;
 
-        this.customers.entrance = {
-            x: 6,
-            y: newHeight - 1
-        };
+        this.customers.entrance = getEntrance();
 
         this.scene.floor.draw();
         this.scene.walls.graphics.clear();

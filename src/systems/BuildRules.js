@@ -1,3 +1,4 @@
+import { isEntranceTile } from '../utils/Isometric.js';
 import { GameConfig } from '../config/GameConfig.js';
 
 import { BuildConfig } from '../config/BuildConfig.js';
@@ -63,10 +64,7 @@ export default class BuildRules {
     }
 
     isEntrance(x, y) {
-        return (
-            x === 6 &&
-            y === GameConfig.mapHeight - 1
-        );
+        return isEntranceTile(x, y);
     }
 
     isInsideMap(x, y) {

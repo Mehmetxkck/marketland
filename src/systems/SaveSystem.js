@@ -1,3 +1,4 @@
+import { getEntrance } from '../utils/Isometric.js';
 import Phaser from 'phaser';
 
 import { GameConfig } from '../config/GameConfig.js';
@@ -650,10 +651,7 @@ export default class SaveSystem {
             s.buildSystem.expansionCount =
                 data.map.expansionCount ?? 0;
 
-            s.customerSystem.entrance = {
-                x: 6,
-                y: GameConfig.mapHeight - 1
-            };
+            s.customerSystem.entrance = getEntrance();
 
             s.floor.graphics.clear();
             s.floor.draw();

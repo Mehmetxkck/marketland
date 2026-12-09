@@ -80,6 +80,15 @@ import {
   installDeliveryTruckIntegration
 } from './visuals/DeliveryTruckIntegration.js';
 
+
+import {
+    installMarketEntrance
+} from './visuals/MarketEntrance.js';
+
+import {
+    installCustomerEntranceIntegration
+} from './visuals/CustomerEntranceIntegration.js';
+
 import './style.css';
 import './visuals/performance.css';
 
@@ -101,6 +110,8 @@ installOriginalWorld();
 
 // Install after OriginalWorld.
 installDeliveryTruckIntegration();
+installMarketEntrance();
+installCustomerEntranceIntegration();
 
 document.querySelector('#app').innerHTML = `
     <div id="game-container"></div>

@@ -39,8 +39,24 @@ export function isInsideMap(x, y) {
 export function getEntrance() {
     return {
         x: 6,
-        y: GameConfig.mapHeight - 1
+        y: 0
     };
+}
+
+export function getEntranceApproach() {
+    return {
+        x: getEntrance().x,
+        y: -3
+    };
+}
+
+export function isEntranceTile(x, y) {
+    const entrance = getEntrance();
+
+    return (
+        x === entrance.x &&
+        y === entrance.y
+    );
 }
 
 export function getTileDepth(x, y) {

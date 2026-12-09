@@ -1,3 +1,4 @@
+import { getEntrance } from '../utils/Isometric.js';
 import Customer from '../entities/Customer.js';
 
 import PathfindingSystem from './PathfindingSystem.js';
@@ -32,10 +33,7 @@ export default class CustomerSystem {
 
         this.busyCheckouts = new Set();
 
-        this.entrance = {
-            x: 6,
-            y: GameConfig.mapHeight - 1
-        };
+        this.entrance = getEntrance();
 
         this.customerUI = new CustomerUI(scene);
 

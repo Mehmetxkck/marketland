@@ -501,8 +501,8 @@ function drawOriginalEnvironment() {
 
             const entrancePath =
                 x === entrance.x &&
-                y > h &&
-                y < h + 4;
+                y >= -3 &&
+                y < 0;
 
             if (
                 rearPavement ||
@@ -559,13 +559,13 @@ function drawOriginalEnvironment() {
     drawPlanter(
         g,
         entrance.x - 2,
-        h + 1
+        -1.5
     );
 
     drawPlanter(
         g,
         entrance.x + 2,
-        h + 1
+        -1.5
     );
 }
 
