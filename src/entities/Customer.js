@@ -7,6 +7,23 @@ import {
     generateBudget
 } from '../data/CustomerData.js';
 
+const HAIR_COLORS = [
+    0x493021,
+    0x765039,
+    0xc39a52,
+    0x292929,
+    0x8e4931
+];
+
+const SKIN_COLORS = [
+    0xf2c59e,
+    0xe0ac80,
+    0xc68d61,
+    0x956342
+];
+
+const WALK_FRAMES = 8;
+
 export default class Customer {
     constructor(
         scene,
@@ -22,10 +39,9 @@ export default class Customer {
         this.gridY = y;
 
         this.type = customerType;
-        this.budget = generateBudget(customerType);
 
-        this.maxPurchases =
-            customerType.maxPurchases;
+        this.budget = generateBudget(customerType);
+        this.maxPurchases = customerType.maxPurchases;
 
         this.state = 'entering';
         this.basket = [];
@@ -35,7 +51,32 @@ export default class Customer {
 
         this.shirtColor = customerType.color;
 
+        this.skinColor =
+            SKIN_COLORS[id % SKIN_COLORS.length];
+
+        this.hairColor =
+            HAIR_COLORS[id % HAIR_COLORS.length];
+
+        this.direction = 'front';
+        this.walking = false;
+        this.walkFrame = 0;
+
+        this.position = toIso(
+            x + 0.5,
+            y + 0.5
+        );
+
         this.graphics = scene.add.graphics();
+
+        this.createTextures();
+
+        this.sprite = scene.add.image(
+            this.position.x,
+            this.position.y,
+            this.getTextureKey(0)
+        );
+
+        this.sprite.setOrigin(0.5, 1);
 
         this.label = scene.add.text(
             0,
@@ -51,12 +92,491 @@ export default class Customer {
             }
         ).setOrigin(0.5);
 
-        this.position = toIso(
-            x + 0.5,
-            y + 0.5
+        this.draw();
+    }
+
+    getTextureKey(frame, direction = this.direction) {
+        return [
+            'market-customer-v2',
+            this.type.id,
+            this.shirtColor,
+            this.skinColor,
+            this.hairColor,
+            direction,
+            frame
+        ].join('-');
+    }
+
+    shade(color, amount) {
+        const c =
+            Phaser.Display.Color.IntegerToColor(color);
+
+        return Phaser.Display.Color.GetColor(
+            Phaser.Math.Clamp(c.red + amount, 0, 255),
+            Phaser.Math.Clamp(c.green + amount, 0, 255),
+            Phaser.Math.Clamp(c.blue + amount, 0, 255)
+        );
+    }
+
+    createTextures() {
+        for (const direction of ['front', 'back']) {
+            for (
+                let frame = 0;
+                frame < WALK_FRAMES;
+                frame++
+            ) {
+                const key =
+                    this.getTextureKey(frame, direction);
+
+                if (this.scene.textures.exists(key)) {
+                    continue;
+                }
+
+                const g = this.scene.make.graphics({
+                    x: 0,
+                    y: 0,
+                    add: false
+                });
+
+                this.drawCharacterFrame(
+                    g,
+                    frame,
+                    direction
+                );
+
+                g.generateTexture(key, 72, 96);
+
+                g.destroy();
+            }
+        }
+    }
+
+    drawCharacterFrame(g, frame, direction) {
+        const x = 36;
+        const y = 91;
+
+        const phase =
+            frame / WALK_FRAMES * Math.PI * 2;
+
+        const stride = Math.sin(phase) * 6;
+
+        const bounce =
+            Math.abs(Math.sin(phase)) * 1.5;
+
+        const bodyY = y - bounce;
+
+        const back = direction === 'back';
+
+        const trousers = 0x40516a;
+
+        // Shadow
+        g.fillStyle(0x000000, 0.16);
+        g.fillEllipse(x, y, 32, 10);
+
+        // Legs
+        g.lineStyle(8, trousers);
+
+        g.lineBetween(
+            x - 6,
+            bodyY - 25,
+            x - 7 + stride,
+            y - 5
         );
 
-        this.draw();
+        g.lineBetween(
+            x + 6,
+            bodyY - 25,
+            x + 7 - stride,
+            y - 5
+        );
+
+        // Shoes
+        g.fillStyle(0x302d2a);
+
+        g.fillEllipse(
+            x - 7 + stride,
+            y - 3,
+            12,
+            7
+        );
+
+        g.fillEllipse(
+            x + 7 - stride,
+            y - 3,
+            12,
+            7
+        );
+
+        // Arms
+        g.lineStyle(8, this.skinColor);
+
+        g.lineBetween(
+            x - 13,
+            bodyY - 43,
+            x - 16 - stride * 0.4,
+            bodyY - 24
+        );
+
+        g.lineBetween(
+            x + 13,
+            bodyY - 43,
+            x + 16 + stride * 0.4,
+            bodyY - 24
+        );
+
+        // Body outline
+        g.fillStyle(
+            this.shade(this.shirtColor, -35)
+        );
+
+        g.fillRoundedRect(
+            x - 14,
+            bodyY - 49,
+            28,
+            29,
+            8
+        );
+
+        // Shirt
+        g.fillStyle(this.shirtColor);
+
+        g.fillRoundedRect(
+            x - 12,
+            bodyY - 48,
+            24,
+            26,
+            7
+        );
+
+        // Shirt lighting
+        g.fillStyle(
+            this.shade(this.shirtColor, 35)
+        );
+
+        g.fillRoundedRect(
+            x - 10,
+            bodyY - 45,
+            6,
+            19,
+            3
+        );
+
+        // Neck
+        g.fillStyle(
+            this.shade(this.skinColor, -15)
+        );
+
+        g.fillRoundedRect(
+            x - 5,
+            bodyY - 54,
+            10,
+            10,
+            3
+        );
+
+        // Head outline
+        g.fillStyle(
+            this.shade(this.skinColor, -30)
+        );
+
+        g.fillEllipse(
+            x,
+            bodyY - 64,
+            29,
+            30
+        );
+
+        // Head
+        g.fillStyle(this.skinColor);
+
+        g.fillEllipse(
+            x,
+            bodyY - 65,
+            27,
+            28
+        );
+
+        // Ears
+        g.fillCircle(
+            x - 13,
+            bodyY - 63,
+            4
+        );
+
+        g.fillCircle(
+            x + 13,
+            bodyY - 63,
+            4
+        );
+
+        // Hair
+        g.fillStyle(this.hairColor);
+
+        if (back) {
+            g.fillEllipse(
+                x,
+                bodyY - 66,
+                28,
+                29
+            );
+        } else {
+            g.fillEllipse(
+                x,
+                bodyY - 74,
+                29,
+                15
+            );
+
+            g.fillRoundedRect(
+                x - 13,
+                bodyY - 73,
+                6,
+                13,
+                3
+            );
+
+            // Eyes
+            g.fillStyle(0xffffff);
+
+            g.fillEllipse(
+                x - 5,
+                bodyY - 64,
+                7,
+                6
+            );
+
+            g.fillEllipse(
+                x + 5,
+                bodyY - 64,
+                7,
+                6
+            );
+
+            g.fillStyle(0x302c28);
+
+            g.fillCircle(
+                x - 4,
+                bodyY - 64,
+                2
+            );
+
+            g.fillCircle(
+                x + 6,
+                bodyY - 64,
+                2
+            );
+
+            // Nose
+            g.fillStyle(
+                this.shade(this.skinColor, -15)
+            );
+
+            g.fillEllipse(
+                x + 1,
+                bodyY - 59,
+                4,
+                5
+            );
+
+            // Smile
+            g.lineStyle(1.5, 0x975d48);
+
+            g.beginPath();
+
+            g.moveTo(
+                x - 4,
+                bodyY - 55
+            );
+
+            g.lineTo(
+                x,
+                bodyY - 53
+            );
+
+            g.lineTo(
+                x + 4,
+                bodyY - 55
+            );
+
+            g.strokePath();
+        }
+
+        // Hair highlight
+        g.fillStyle(
+            this.shade(this.hairColor, 25)
+        );
+
+        g.fillEllipse(
+            x - 5,
+            bodyY - 77,
+            13,
+            5
+        );
+
+        this.drawAccessories(
+            g,
+            x,
+            bodyY,
+            back
+        );
+    }
+
+    drawAccessories(g, x, y, back = false) {
+        switch (this.type.id) {
+            case 'student':
+                g.fillStyle(0x95643d);
+
+                g.fillRoundedRect(
+                    back ? x - 12 : x - 19,
+                    y - 46,
+                    back ? 24 : 10,
+                    23,
+                    5
+                );
+                break;
+
+            case 'sporty':
+                g.fillStyle(0xffffff);
+
+                g.fillRoundedRect(
+                    x - 14,
+                    y - 76,
+                    28,
+                    5,
+                    2
+                );
+                break;
+
+            case 'fashionista':
+                g.fillStyle(0xd26ca0);
+
+                g.fillRoundedRect(
+                    x + 12,
+                    y - 37,
+                    12,
+                    17,
+                    4
+                );
+                break;
+
+            case 'tourist':
+                g.fillStyle(0x363636);
+
+                g.fillRoundedRect(
+                    x - 8,
+                    y - 43,
+                    16,
+                    12,
+                    3
+                );
+
+                g.fillStyle(0x9dc8dd);
+
+                g.fillCircle(
+                    x,
+                    y - 37,
+                    4
+                );
+                break;
+
+            case 'geek':
+                if (!back) {
+                    g.lineStyle(2, 0x353535);
+
+                    g.strokeRoundedRect(
+                        x - 10,
+                        y - 69,
+                        9,
+                        8,
+                        2
+                    );
+
+                    g.strokeRoundedRect(
+                        x + 1,
+                        y - 69,
+                        9,
+                        8,
+                        2
+                    );
+
+                    g.lineBetween(
+                        x - 1,
+                        y - 65,
+                        x + 1,
+                        y - 65
+                    );
+                }
+                break;
+
+            case 'clubber':
+                g.lineStyle(4, 0x454545);
+
+                g.strokeEllipse(
+                    x,
+                    y - 72,
+                    29,
+                    22
+                );
+
+                g.fillStyle(0x454545);
+
+                g.fillRoundedRect(
+                    x - 17,
+                    y - 68,
+                    6,
+                    13,
+                    3
+                );
+
+                g.fillRoundedRect(
+                    x + 11,
+                    y - 68,
+                    6,
+                    13,
+                    3
+                );
+                break;
+
+            case 'celebrity':
+                if (!back) {
+                    g.fillStyle(0x292929);
+
+                    g.fillRoundedRect(
+                        x - 11,
+                        y - 69,
+                        22,
+                        8,
+                        3
+                    );
+                }
+                break;
+
+            case 'tycoon':
+                g.fillStyle(0x68452c);
+
+                g.fillRoundedRect(
+                    x + 12,
+                    y - 27,
+                    18,
+                    16,
+                    3
+                );
+                break;
+
+            case 'royal':
+                g.fillStyle(0xffd34e);
+
+                g.fillPoints([
+                    { x: x - 13, y: y - 76 },
+                    { x: x - 15, y: y - 90 },
+                    { x: x - 6, y: y - 84 },
+                    { x: x, y: y - 94 },
+                    { x: x + 6, y: y - 84 },
+                    { x: x + 15, y: y - 90 },
+                    { x: x + 13, y: y - 76 }
+                ], true);
+                break;
+        }
     }
 
     getBasketTotal() {
@@ -70,7 +590,10 @@ export default class Customer {
     getRemainingBudget() {
         return Math.max(
             0,
-            Math.floor(this.budget * (0.5 + this.happiness / 200)) - this.getBasketTotal()
+            Math.floor(
+                this.budget *
+                (0.5 + this.happiness / 200)
+            ) - this.getBasketTotal()
         );
     }
 
@@ -99,250 +622,117 @@ export default class Customer {
 
     setState(state, icon = '') {
         this.state = state;
-
         this.label.setText(icon);
     }
 
-    draw() {
+    drawBasket() {
+        if (!this.basket.length) return;
+
         const g = this.graphics;
+
+        const x = this.position.x + 17;
+        const y = this.position.y - 14;
+
+        // Basket shadow
+        g.fillStyle(0x000000, 0.12);
+        g.fillEllipse(x, y + 13, 20, 6);
+
+        // Handle
+        g.lineStyle(2, 0x68452c);
+
+        g.strokeRoundedRect(
+            x - 6,
+            y - 14,
+            12,
+            16,
+            4
+        );
+
+        // Basket
+        g.fillStyle(0x9b5136);
+
+        g.fillRoundedRect(
+            x - 11,
+            y - 4,
+            22,
+            16,
+            3
+        );
+
+        g.fillStyle(0xd17b50);
+
+        g.fillRoundedRect(
+            x - 9,
+            y - 3,
+            18,
+            12,
+            2
+        );
+
+        g.lineStyle(1, 0x9b5136);
+
+        for (let i = -6; i <= 6; i += 4) {
+            g.lineBetween(
+                x + i,
+                y,
+                x + i,
+                y + 8
+            );
+        }
+
+        const colors = [
+            0xf4d34e,
+            0x76b64a,
+            0x71aee0,
+            0xe97757
+        ];
+
+        for (
+            let i = 0;
+            i < Math.min(this.basket.length, 4);
+            i++
+        ) {
+            g.fillStyle(colors[i]);
+
+            g.fillRoundedRect(
+                x - 9 + i * 5,
+                y - 9,
+                5,
+                9,
+                1
+            );
+        }
+    }
+
+    draw() {
+        if (!this.active) return;
 
         const x = this.position.x;
         const y = this.position.y;
 
-        g.clear();
-
-        // Shadow
-        g.fillStyle(0x000000, 0.18);
-        g.fillEllipse(x, y, 27, 12);
-
-        // Legs
-        g.fillStyle(0x39475c);
-        g.fillRoundedRect(
-            x - 9, y - 23, 8, 21, 3
-        );
-        g.fillRoundedRect(
-            x + 1, y - 23, 8, 21, 3
-        );
-
-        // Shoes
-        g.fillStyle(0x292929);
-        g.fillEllipse(x - 5, y - 2, 11, 6);
-        g.fillEllipse(x + 6, y - 2, 11, 6);
-
-        // Body
-        g.fillStyle(this.shirtColor);
-
-        g.fillRoundedRect(
-            x - 13, y - 46, 26, 28, 7
-        );
-
-        // Arms
-        g.fillStyle(0xf1c49b);
-
-        g.fillRoundedRect(
-            x - 17, y - 43, 7, 20, 3
-        );
-
-        g.fillRoundedRect(
-            x + 10, y - 43, 7, 20, 3
-        );
-
-        // Head
-        g.fillStyle(0xf1c49b);
-
-        g.fillCircle(x, y - 56, 13);
-
-        // Hair
-        g.fillStyle(0x523a28);
-
-        g.fillEllipse(
-            x, y - 65, 25, 12
-        );
-
-        // Eyes
-        g.fillStyle(0x292929);
-
-        g.fillCircle(x - 4, y - 57, 1.5);
-        g.fillCircle(x + 4, y - 57, 1.5);
-
-        // Mouth
-        g.lineStyle(1.5, 0x955c46);
-
-        g.beginPath();
-        g.moveTo(x - 3, y - 51);
-        g.lineTo(x + 3, y - 51);
-        g.strokePath();
-
-        this.drawAccessories(g, x, y);
-
-        // Shopping basket
-        if (this.basket.length > 0) {
-            g.fillStyle(0xb84d3c);
-
-            g.fillRoundedRect(
-                x + 10, y - 23, 18, 13, 3
-            );
-
-            g.lineStyle(2, 0x63402b);
-
-            g.strokeRoundedRect(
-                x + 13, y - 28, 12, 10, 3
-            );
-
-            const visibleProducts = Math.min(
-                this.basket.length,
-                3
-            );
-
-            const colors = [
-                0xf4d34e,
-                0x76b64a,
-                0x71aee0
-            ];
-
-            for (
-                let i = 0;
-                i < visibleProducts;
-                i++
-            ) {
-                g.fillStyle(colors[i]);
-
-                g.fillRect(
-                    x + 12 + i * 5,
-                    y - 25,
-                    5,
-                    7
-                );
-            }
-        }
-
         const depth =
-            (this.position.y / 16 + 0.01) * 100;
+            (y / 16 + 0.01) * 100;
 
-        this.graphics.setDepth(depth);
+        const frame = this.walking
+            ? this.walkFrame
+            : 0;
+
+        this.sprite
+            .setTexture(this.getTextureKey(frame))
+            .setPosition(x, y + 5)
+            .setDepth(depth);
+
+        this.graphics.clear();
+
+        this.graphics.setPosition(0, 0);
+
+        this.graphics.setDepth(depth + 0.5);
+
+        this.drawBasket();
 
         this.label
-            .setPosition(x, y - 83)
+            .setPosition(x, y - 95)
             .setDepth(depth + 1);
-    }
-
-    drawAccessories(g, x, y) {
-        switch (this.type.id) {
-            case 'student':
-                g.fillStyle(0x815b3e);
-
-                g.fillRoundedRect(
-                    x - 17, y - 44, 9, 23, 3
-                );
-                break;
-
-            case 'sporty':
-                g.fillStyle(0xffffff);
-
-                g.fillRect(
-                    x - 12, y - 62, 24, 4
-                );
-                break;
-
-            case 'fashionista':
-                g.fillStyle(0xd58ab8);
-
-                g.fillRoundedRect(
-                    x - 21, y - 25, 13, 15, 4
-                );
-                break;
-
-            case 'tourist':
-                g.fillStyle(0xd3ad6a);
-
-                g.fillEllipse(
-                    x, y - 66, 34, 9
-                );
-
-                g.fillRoundedRect(
-                    x - 10, y - 76, 20, 13, 5
-                );
-                break;
-
-            case 'clubber':
-                g.lineStyle(4, 0x333333);
-
-                g.strokeCircle(
-                    x, y - 60, 12
-                );
-
-                g.fillStyle(0x333333);
-
-                g.fillCircle(
-                    x - 12, y - 55, 4
-                );
-
-                g.fillCircle(
-                    x + 12, y - 55, 4
-                );
-                break;
-
-            case 'geek':
-            case 'celebrity':
-                g.fillStyle(0x222222);
-
-                g.fillRoundedRect(
-                    x - 10, y - 60, 9, 6, 2
-                );
-
-                g.fillRoundedRect(
-                    x + 1, y - 60, 9, 6, 2
-                );
-
-                g.fillRect(
-                    x - 2, y - 58, 4, 2
-                );
-                break;
-
-            case 'tycoon':
-                g.fillStyle(0xffffff);
-
-                g.fillTriangle(
-                    x - 5, y - 45,
-                    x + 5, y - 45,
-                    x, y - 29
-                );
-
-                g.fillStyle(0x9c3030);
-
-                g.fillTriangle(
-                    x - 2, y - 42,
-                    x + 2, y - 42,
-                    x, y - 30
-                );
-                break;
-
-            case 'royal':
-                g.fillStyle(0xf4ce45);
-
-                g.fillRect(
-                    x - 11, y - 74, 22, 7
-                );
-
-                g.fillTriangle(
-                    x - 11, y - 74,
-                    x - 6, y - 84,
-                    x - 1, y - 74
-                );
-
-                g.fillTriangle(
-                    x - 5, y - 74,
-                    x, y - 86,
-                    x + 5, y - 74
-                );
-
-                g.fillTriangle(
-                    x + 1, y - 74,
-                    x + 6, y - 84,
-                    x + 11, y - 74
-                );
-                break;
-        }
     }
 
     async moveAlong(path) {
@@ -350,50 +740,89 @@ export default class Customer {
             return false;
         }
 
-        for (const tile of path.slice(1)) {
-            if (!this.active) {
-                return false;
-            }
+        this.walking = true;
 
-            if (
-                this.scene.placement.isOccupied(
-                    tile.x,
-                    tile.y
-                )
-            ) {
-                return false;
-            }
+        try {
+            for (const tile of path.slice(1)) {
+                if (!this.active) return false;
 
-            const target = toIso(
-                tile.x + 0.5,
-                tile.y + 0.5
-            );
+                if (
+                    this.scene.placement.isOccupied(
+                        tile.x,
+                        tile.y
+                    )
+                ) {
+                    return false;
+                }
 
-            await new Promise(resolve => {
-                this.scene.tweens.add({
-                    targets: this.position,
+                const target = toIso(
+                    tile.x + 0.5,
+                    tile.y + 0.5
+                );
 
-                    x: target.x,
-                    y: target.y,
+                this.direction =
+                    target.y < this.position.y
+                        ? 'back'
+                        : 'front';
 
-                    duration: 260,
-                    ease: 'Linear',
+                this.sprite.setFlipX(
+                    target.x < this.position.x
+                );
 
-                    onUpdate: () => {
-                        this.draw();
-                    },
+                const moved = await new Promise(
+                    resolve => {
+                        this.resolveMovement = resolve;
 
-                    onComplete: () => {
-                        this.gridX = tile.x;
-                        this.gridY = tile.y;
+                        this.scene.tweens.add({
+                            targets: this.position,
 
-                        resolve();
+                            x: target.x,
+                            y: target.y,
+
+                            duration: 260,
+                            ease: 'Linear',
+
+                            onUpdate: () => {
+                                if (!this.active) return;
+
+                                this.walkFrame =
+                                    Math.floor(
+                                        this.scene.time.now / 45
+                                    ) % WALK_FRAMES;
+
+                                this.draw();
+                            },
+
+                            onComplete: () => {
+                                this.resolveMovement = null;
+
+                                if (!this.active) {
+                                    resolve(false);
+                                    return;
+                                }
+
+                                this.gridX = tile.x;
+                                this.gridY = tile.y;
+
+                                resolve(true);
+                            }
+                        });
                     }
-                });
-            });
-        }
+                );
 
-        return true;
+                if (!moved) return false;
+            }
+
+            return true;
+
+        } finally {
+            this.walking = false;
+            this.walkFrame = 0;
+
+            if (this.active) {
+                this.draw();
+            }
+        }
     }
 
     wait(duration) {
@@ -406,12 +835,20 @@ export default class Customer {
     }
 
     destroy() {
+        if (!this.active) return;
+
         this.active = false;
 
         this.scene.tweens.killTweensOf(
             this.position
         );
 
+        if (this.resolveMovement) {
+            this.resolveMovement(false);
+            this.resolveMovement = null;
+        }
+
+        this.sprite.destroy();
         this.graphics.destroy();
         this.label.destroy();
     }
