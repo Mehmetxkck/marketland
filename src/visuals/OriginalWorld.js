@@ -1,10 +1,9 @@
 import { GameConfig } from '../config/GameConfig.js';
-
 import { toIso } from '../utils/Isometric.js';
 
 import VisualUpgrade from './VisualUpgrade.js';
-
 import CityBackground from './CityBackground.js';
+import MarketSurroundings from './MarketSurroundings.js';
 
 function drawFallbackEnvironment(world) {
     const g = world.environment;
@@ -30,9 +29,13 @@ function drawOriginalEnvironment() {
     this.environment.clear();
 
     if (!this.cityBackground) {
-        this.cityBackground = new CityBackground(
-            this.scene
-        );
+        this.cityBackground =
+            new CityBackground(this.scene);
+    }
+
+    if (!this.marketSurroundings) {
+        this.marketSurroundings =
+            new MarketSurroundings(this.scene);
     }
 
     const loaded = this.cityBackground.draw();
@@ -40,6 +43,8 @@ function drawOriginalEnvironment() {
     if (!loaded) {
         drawFallbackEnvironment(this);
     }
+
+    this.marketSurroundings.draw();
 }
 
 export function installOriginalWorld() {
