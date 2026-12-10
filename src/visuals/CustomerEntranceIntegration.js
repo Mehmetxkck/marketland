@@ -7,29 +7,35 @@ import {
     getTileCenter
 } from '../utils/Isometric.js';
 
-function getEntrancePath() {
+export function getEntrancePath() {
     const entrance = getEntrance();
-
-    const approach =
-        getEntranceApproach();
+    const approach = getEntranceApproach();
 
     const path = [];
 
-    for (
-        let y = approach.y;
-        y <= entrance.y;
-        y++
-    ) {
+    const dx = Math.sign(
+        entrance.x - approach.x
+    );
+
+    const dy = Math.sign(
+        entrance.y - approach.y
+    );
+
+    const distance =
+        Math.abs(entrance.x - approach.x) +
+        Math.abs(entrance.y - approach.y);
+
+    for (let i = 0; i <= distance; i++) {
         path.push({
-            x: entrance.x,
-            y
+            x: approach.x + dx * i,
+            y: approach.y + dy * i
         });
     }
 
     return path;
 }
 
-function getExitPath() {
+export function getExitPath() {
     return getEntrancePath().reverse();
 }
 
@@ -43,15 +49,13 @@ function isAtEntrance(customer) {
 }
 
 export function installCustomerEntranceIntegration() {
-    const prototype =
-        CustomerSystem.prototype;
+    const prototype = CustomerSystem.prototype;
 
     if (prototype.originalEntranceInstalled) {
         return;
     }
 
-    prototype.originalEntranceInstalled =
-        true;
+    prototype.originalEntranceInstalled = true;
 
     const originalRunCustomer =
         prototype.runCustomer;
@@ -59,8 +63,22 @@ export function installCustomerEntranceIntegration() {
     const originalExitCustomer =
         prototype.exitCustomer;
 
+    const originalSpawnCustomer =
+        prototype.spawnCustomer;
+
+    prototype.spawnCustomer = function (...args) {
+        this.entrance = getEntrance();
+
+        return originalSpawnCustomer.apply(
+            this,
+            args
+        );
+    };
+
     prototype.runCustomer =
         async function (customer, ...args) {
+
+            this.entrance = getEntrance();
 
             if (
                 customer.active &&
@@ -78,11 +96,8 @@ export function installCustomerEntranceIntegration() {
                 customer.gridX = approach.x;
                 customer.gridY = approach.y;
 
-                customer.position.x =
-                    position.x;
-
-                customer.position.y =
-                    position.y;
+                customer.position.x = position.x;
+                customer.position.y = position.y;
 
                 customer.setState(
                     'entering',
@@ -96,15 +111,10 @@ export function installCustomerEntranceIntegration() {
                         getEntrancePath()
                     );
 
-                if (!customer.active) {
-                    return;
-                }
+                if (!customer.active) return;
 
                 if (!entered) {
-                    this.removeCustomer(
-                        customer
-                    );
-
+                    this.removeCustomer(customer);
                     return;
                 }
 
@@ -120,6 +130,8 @@ export function installCustomerEntranceIntegration() {
 
     prototype.exitCustomer =
         async function (customer, ...args) {
+
+            this.entrance = getEntrance();
 
             await originalExitCustomer.call(
                 this,

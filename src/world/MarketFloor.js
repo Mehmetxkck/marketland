@@ -105,96 +105,45 @@ export default class MarketFloor {
             0xdfe2dd
         ];
 
-        for (let y = 0; y < GameConfig.mapHeight; y++) {
-            for (let x = 0; x < GameConfig.mapWidth; x++) {
-                const points = getTilePoints(x, y);
+        for (let y = 0; y < GameConfig.mapHeight; y += 2) {
+            for (let x = 0; x < GameConfig.mapWidth; x += 2) {
+                const w = Math.min(2, GameConfig.mapWidth - x);
+                const h = Math.min(2, GameConfig.mapHeight - y);
 
-                const index = (x * 7 + y * 13) % 4;
+                const points = [
+                    toIso(x, y),
+                    toIso(x + w, y),
+                    toIso(x + w, y + h),
+                    toIso(x, y + h)
+                ];
 
-                this.polygon(
-                    points,
-                    colors[index]
-                );
+                const index = (
+                    x / 2 * 7 + y / 2 * 13
+                ) % colors.length;
 
-                g.lineStyle(1, 0xbfc6c0, 0.8);
+                this.polygon(points, colors[index]);
 
+                g.lineStyle(1, 0xbfc6c0, 0.9);
                 g.strokePoints(points, true);
 
-                this.drawTileDetails(x, y);
+                this.rectangle(
+                    x + 0.08,
+                    y + 0.08,
+                    w - 0.16,
+                    h - 0.16,
+                    0xffffff,
+                    0.12
+                );
 
-                if (x === 0 || y === 0) {
-                    this.polygon(
-                        points,
-                        0x657b83,
-                        0.08
-                    );
-                }
+                this.rectangle(
+                    x + w / 2 - 0.07,
+                    y + h / 2 - 0.07,
+                    0.14,
+                    0.14,
+                    0xb9c6c5,
+                    0.55
+                );
             }
-        }
-    }
-
-    drawTileDetails(x, y) {
-        const g = this.graphics;
-
-        this.rectangle(
-            x + 0.08,
-            y + 0.08,
-            0.84,
-            0.84,
-            0xffffff,
-            0.12
-        );
-
-        const top = toIso(x + 0.04, y + 0.04);
-        const right = toIso(x + 0.96, y + 0.04);
-        const left = toIso(x + 0.04, y + 0.96);
-
-        g.lineStyle(1, 0xffffff, 0.6);
-
-        g.lineBetween(
-            top.x,
-            top.y,
-            right.x,
-            right.y
-        );
-
-        g.lineBetween(
-            top.x,
-            top.y,
-            left.x,
-            left.y
-        );
-
-        for (let i = 0; i < 4; i++) {
-            const px =
-                ((x * 19 + y * 7 + i * 23) % 70) / 100;
-
-            const py =
-                ((x * 11 + y * 29 + i * 17) % 70) / 100;
-
-            const p = toIso(
-                x + 0.15 + px,
-                y + 0.15 + py
-            );
-
-            g.fillStyle(0x8f9d98, 0.12);
-
-            g.fillCircle(
-                p.x,
-                p.y,
-                0.7
-            );
-        }
-
-        if ((x + y) % 4 === 0) {
-            this.rectangle(
-                x + 0.43,
-                y + 0.43,
-                0.14,
-                0.14,
-                0xb9c6c5,
-                0.55
-            );
         }
     }
 

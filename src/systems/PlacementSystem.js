@@ -30,6 +30,7 @@ export default class PlacementSystem {
         this.scene.input.on(
             'pointermove',
             pointer => {
+                if (this.scene.wallEditor?.active) return;
                 if (!this.selectedType) return;
 
                 const grid = this.getGrid(pointer);
@@ -44,6 +45,7 @@ export default class PlacementSystem {
         this.scene.input.on(
             'pointerdown',
             pointer => {
+                if (this.scene.wallEditor?.active) return;
                 if (!this.selectedType) return;
                 if (pointer.button !== 0) return;
 

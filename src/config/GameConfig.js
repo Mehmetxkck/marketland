@@ -4,8 +4,8 @@ export const GameConfig = {
     tileWidth: 64,
     tileHeight: 32,
 
-    mapWidth: 14,
-    mapHeight: 12,
+    mapWidth: 10,
+    mapHeight: 10,
 
     wallHeight: 100,
 

@@ -24,6 +24,13 @@ export default class ProductSelection {
     }
 
     canSelect(item, productId) {
+        if (item?.data?.fixedProductId) {
+            return {
+                success: false,
+                message: 'This display has a fixed product.'
+            };
+        }
+
         const fail = message => ({
             success: false,
             message

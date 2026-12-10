@@ -1,3 +1,5 @@
+import { getWallpaper } from '../systems/WallpaperSystem.js';
+import { wallLayout } from '../systems/WallLayout.js';
 import { GameConfig } from '../config/GameConfig.js';
 
 import { toIso } from '../utils/Isometric.js';
@@ -311,32 +313,33 @@ export default class MarketWalls {
         this.drawWall(
             origin,
             right,
-            colors.wall,
+            getWallpaper('right').color,
             mapWidth
         );
 
         this.drawWall(
             origin,
             left,
-            colors.wallSide,
+            getWallpaper('left').color,
             mapHeight
         );
 
-        for (
-            let x = 2;
-            x + 2 < mapWidth;
-            x += 4
-        ) {
-            this.drawWindow(x, 0, 'right');
+        for (const window of wallLayout.windows) {
+            if (window.side === 'right') {
+                this.drawWindow(
+                    window.position,
+                    0,
+                    'right'
+                );
+            } else {
+                this.drawWindow(
+                    0,
+                    window.position,
+                    'left'
+                );
+            }
         }
 
-        for (
-            let y = 2;
-            y + 2 < mapHeight;
-            y += 4
-        ) {
-            this.drawWindow(0, y, 'left');
-        }
     }
 
     destroy() {

@@ -1,3 +1,6 @@
+import { getProductIdFromStorageKey }
+    from '../data/ProductIdentity.js';
+
 import CustomerSystem from './CustomerSystem.js';
 
 import {
@@ -13,7 +16,9 @@ export const MasteryThresholds = {
 };
 
 export function normalizeProductId(type) {
-    return getDefaultProduct(type)?.id ?? type;
+    return getProductIdFromStorageKey(type)
+        ?? getDefaultProduct(type)?.id
+        ?? type;
 }
 
 export class ProductMasterySystem {

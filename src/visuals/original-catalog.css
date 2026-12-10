@@ -257,3 +257,13 @@
         transition: none;
     }
 }
+.produce-category-heading {
+    grid-column: 1 / -1;
+    color: #3d617a;
+    background: #e4eff7;
+    border-bottom: 2px solid #b1c8da;
+    padding: 8px 12px;
+    margin: 4px 0;
+    font-size: 17px;
+    font-weight: 800;
+}

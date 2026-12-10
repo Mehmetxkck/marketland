@@ -1,3 +1,20 @@
+import {
+    serializeWallpapers,
+    restoreWallpapers
+} from './WallpaperSystem.js';
+import { restoreWallLayout } from './WallLayout.js';
+import {
+    wallLayout,
+    serializeWallLayout
+} from './WallLayout.js';
+import {
+    initializeStarterMarket
+} from './StarterMarket.js';
+
+import {
+    migrateProduceType
+} from '../data/ProduceDisplays.js';
+
 import { getProductStorageKey } from '../data/ProductIdentity.js';
 import { getEntrance } from '../utils/Isometric.js';
 import Phaser from 'phaser';
@@ -325,6 +342,9 @@ export default class SaveSystem {
 
             productMastery: productMastery.serialize(),
 
+            wallLayout: serializeWallLayout(),
+            wallpapers: serializeWallpapers(),
+
             savedAt: Date.now(),
 
             economy: {
@@ -604,7 +624,10 @@ export default class SaveSystem {
             } else {
                 item = new Furniture(
                     s,
-                    saved.type,
+                    migrateProduceType(
+                        saved.type,
+                        saved.productId
+                    ),
                     saved.gridX,
                     saved.gridY,
                     saved.rotation
@@ -646,6 +669,8 @@ export default class SaveSystem {
             if (!raw) {
                 productMastery.reset();
 
+                initializeStarterMarket(this);
+
                 this.status.textContent =
                     'New game · Autosave enabled';
 
@@ -671,6 +696,16 @@ export default class SaveSystem {
 
             s.buildSystem.expansionCount =
                 data.map.expansionCount ?? 0;
+
+            restoreWallpapers(data.wallpapers);
+
+            if (data.wallLayout) {
+                if (!restoreWallLayout(data.wallLayout)) {
+                    console.warn(
+                        'Invalid wall layout. Default retained.'
+                    );
+                }
+            }
 
             s.customerSystem.entrance = getEntrance();
 

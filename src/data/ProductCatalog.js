@@ -1,3 +1,5 @@
+import { BreadProduct } from './BreadProduct.js';
+import { NutsProduct } from './NutsProduct.js';
 import { FruitProduct } from './FruitProduct.js';
 
 export const ProductCatalog = {
@@ -75,7 +77,9 @@ export const ProductCatalog = {
         ]
     },
 
-    fresh_fruit: FruitProduct
+    fresh_fruit: FruitProduct,
+    bread: BreadProduct,
+    nuts: NutsProduct
 };
 
 export function getProductById(id) {

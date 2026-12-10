@@ -1,0 +1,20 @@
+.marketland-menu-icon {
+    display: block !important;
+    width: 34px !important;
+    height: 34px !important;
+    object-fit: contain !important;
+    margin: 0 auto 2px !important;
+    pointer-events: none;
+}
+
+#bottom-bar > button {
+    font-size: 11px !important;
+}
+
+#build-button::before {
+    content: none !important;
+}
+
+#bottom-bar .marketland-menu-icon + span {
+    font-size: 11px !important;
+}

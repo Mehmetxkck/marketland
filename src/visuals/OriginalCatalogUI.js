@@ -1,3 +1,7 @@
+import {
+    isProduceDisplay
+} from '../data/ProduceDisplays.js';
+
 import ShopUI from '../ui/ShopUI.js';
 import ProductUI from '../ui/ProductUI.js';
 
@@ -27,9 +31,25 @@ function getOrderedEntries(data) {
     const remainingEntries = Object.entries(data)
         .filter(([id]) => !originalIds.includes(id));
 
-    return [
+    const entries = [
         ...originalEntries,
         ...remainingEntries
+    ];
+
+    const produce = [
+        'bakery',
+        'product:fresh_fruit',
+        'fruit',
+        'nuts'
+    ]
+        .filter(type => data[type])
+        .map(type => [type, data[type]]);
+
+    return [
+        ...produce,
+        ...entries.filter(([type]) =>
+            !isProduceDisplay(type)
+        )
     ];
 }
 
@@ -101,6 +121,17 @@ function installShopUI() {
 
             grid.innerHTML = '';
 
+            const produceHeading =
+                document.createElement('h3');
+
+            produceHeading.className =
+                'produce-category-heading';
+
+            produceHeading.textContent = 'Produce';
+
+            grid.appendChild(produceHeading);
+
+
             for (const [type, data] of
                 getOrderedEntries(FurnitureData)) {
 
@@ -167,6 +198,21 @@ function installShopUI() {
 
                         panel.classList.add('hidden');
                     });
+
+                if (
+                    !isProduceDisplay(type) &&
+                    !grid.querySelector('.other-display-heading')
+                ) {
+                    const heading =
+                        document.createElement('h3');
+
+                    heading.className =
+                        'produce-category-heading other-display-heading';
+
+                    heading.textContent = 'Other Displays';
+
+                    grid.appendChild(heading);
+                }
 
                 grid.appendChild(card);
             }

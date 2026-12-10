@@ -15,6 +15,7 @@ import {
 } from '../config/DeliveryConfig.js';
 
 import './original-suppliers.css';
+import './original-suppliers-v2.css';
 
 const BASE_URL = import.meta.env.BASE_URL;
 
@@ -74,7 +75,9 @@ const SUPPLIER_GROUPS = {
         'janice',
         'laura',
         'bernard'
-    ]
+    ],
+    bakery: ['Rupert', 'Janice', 'Eric'],
+    nuts: ['Rupert', 'Janice', 'Eric'],
 };
 
 const RIBBONS = [
@@ -125,7 +128,7 @@ function formatDuration(seconds) {
     }
 
     if (minutes) {
-        parts.push(`${minutes} mins`);
+        parts.push(`${minutes} ${minutes === 1 ? 'min' : 'mins'}`);
     }
 
     if (remaining || !parts.length) {
@@ -437,9 +440,9 @@ function renderOriginalSuppliers() {
                 <article class="classic-supplier-card">
 
                     <div class="classic-supplier-ribbon">
-                        ${escapeHTML(
+                        <span class="classic-ribbon-text">${escapeHTML(
                 RIBBONS[index] ?? 'Delivery!'
-            )}
+            )}</span>
                     </div>
 
                     <div class="classic-character-picture">

@@ -1,3 +1,7 @@
+import {
+    getProduceSprite
+} from '../data/ProduceDisplays.js';
+
 import Furniture from '../entities/Furniture.js';
 
 import {
@@ -21,6 +25,20 @@ function textureURL(name) {
 }
 
 export function preloadOriginalShelves(scene) {
+    for (const name of [
+        'produce-empty',
+        'produce-bread',
+        'produce-fruit',
+        'produce-vegetables',
+        'produce-nuts'
+    ]) {
+        const key = textureKey(name);
+
+        if (!scene.textures.exists(key)) {
+            scene.load.image(key, textureURL(name));
+        }
+    }
+
     for (const category of OriginalShelfCatalog) {
         const key = textureKey(category.sprite);
 
@@ -40,7 +58,11 @@ function drawOriginalShelf(item) {
         return false;
     }
 
-    const key = textureKey(data.originalSprite);
+    const spriteName =
+        getProduceSprite(item.type, item.stock)
+        ?? data.originalSprite;
+
+    const key = textureKey(spriteName);
 
     if (!item.scene.textures.exists(key)) {
         return false;
@@ -78,10 +100,10 @@ function drawOriginalShelf(item) {
         item.width + item.height
     ) * 32;
 
+    sprite.setTexture(key);
+
     const scale = targetWidth /
         Math.max(1, sprite.width);
-
-    sprite.setTexture(key);
 
     sprite.setScale(scale);
 

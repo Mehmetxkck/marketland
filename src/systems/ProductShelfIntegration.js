@@ -37,12 +37,15 @@ export function installProductShelfIntegration() {
         configurable: true,
 
         get() {
-            return this._assignedProductId
+            return this.data?.fixedProductId
+                ?? this._assignedProductId
                 ?? getDefaultProduct(this.type)?.id
                 ?? this.type;
         },
 
         set(productId) {
+            if (this.data?.fixedProductId) return;
+
             const product = getProductById(productId);
 
             if (product?.category === this.type) {

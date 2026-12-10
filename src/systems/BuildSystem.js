@@ -121,6 +121,7 @@ export default class BuildSystem {
         });
 
         this.scene.input.on('pointerup', pointer => {
+            if (this.scene.wallEditor?.active) return;
             if (!this.active) return;
             if (wasPlacing) return;
             if (pointer.button !== 0) return;
@@ -493,7 +494,7 @@ export default class BuildSystem {
         this.notify();
 
         this.scene.showMessage(
-            `Market expanded to ${newWidth} × ${newHeight}!`
+            `Market expanded to ${newWidth / 2} × ${newHeight / 2}!`
         );
     }
 

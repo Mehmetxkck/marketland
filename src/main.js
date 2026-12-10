@@ -1,4 +1,12 @@
-import './visuals/ProductSelectionUI.js';
+import WallpaperUI from './visuals/WallpaperUI.js';
+import './visuals/wallpapers.css';
+import WallEditor from './visuals/WallEditor.js';
+import { applyFurnitureFootprints } from './config/FurnitureFootprints.js';
+import './visuals/build-assets.css';
+import {
+    registerProduceDisplays
+} from './data/ProduceDisplays.js';
+
 import ProductSelection from './systems/ProductSelection.js';
 import ProductDelivery from './systems/ProductDelivery.js';
 import {
@@ -133,6 +141,8 @@ registerExpandedCatalog();
 registerOriginalShelfCatalog();
 registerIndividualProducts();
 registerOriginalSuppliers();
+registerProduceDisplays();
+applyFurnitureFootprints();
 installProductShelfIntegration();
 
 setupExpandedFurniture();
@@ -246,6 +256,9 @@ class ExtendedMarketScene extends MarketScene {
 
     this.initializeCatalog();
     this.initializeSystems();
+
+    this.wallEditor = new WallEditor(this);
+        this.wallpaperUI = new WallpaperUI(this);
 
         this.productSelection = new ProductSelection(this);
 
@@ -446,3 +459,5 @@ if (import.meta.env.DEV) {
 import './systems/ProductMasterySystem.js';
 
 import './visuals/ProductMasteryUI.js';
+
+import './visuals/BuildAssets.js';

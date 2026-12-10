@@ -1,3 +1,4 @@
+import { wallLayout } from '../systems/WallLayout.js';
 import { GameConfig } from '../config/GameConfig.js';
 
 export function toIso(x, y) {
@@ -37,25 +38,34 @@ export function isInsideMap(x, y) {
 }
 
 export function getEntrance() {
-    return {
-        x: 6,
-        y: 0
-    };
+    const door = wallLayout.door;
+
+    return door.side === 'right'
+        ? { x: door.position, y: 0 }
+        : { x: 0, y: door.position };
 }
 
 export function getEntranceApproach() {
-    return {
-        x: getEntrance().x,
-        y: -3
-    };
+    const entrance = getEntrance();
+
+    return wallLayout.door.side === 'right'
+        ? { x: entrance.x, y: -3 }
+        : { x: -3, y: entrance.y };
+}
+
+export function getEntranceClearance(
+    door = wallLayout.door
+) {
+    return [0, 1].map(offset =>
+        door.side === 'right'
+            ? { x: door.position, y: offset }
+            : { x: offset, y: door.position }
+    );
 }
 
 export function isEntranceTile(x, y) {
-    const entrance = getEntrance();
-
-    return (
-        x === entrance.x &&
-        y === entrance.y
+    return getEntranceClearance().some(
+        tile => tile.x === x && tile.y === y
     );
 }
 

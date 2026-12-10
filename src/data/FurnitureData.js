@@ -13,7 +13,7 @@ export const FurnitureData = {
     fruit: {
         name: 'Fruit Stand',
         price: 350,
-        width: 2,
+        width: 1,
         height: 1,
         visualHeight: 40,
         color: 0x9c673d,
@@ -46,7 +46,7 @@ export const FurnitureData = {
     bakery: {
         name: 'Bakery Shelf',
         price: 300,
-        width: 2,
+        width: 1,
         height: 1,
         visualHeight: 65,
         color: 0xd8a46c,

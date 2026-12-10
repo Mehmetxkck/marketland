@@ -1,92 +1,187 @@
+import { WallPrices } from '../systems/WallShop.js';
+
 import { GameConfig } from '../config/GameConfig.js';
+import { FurnitureData } from '../data/FurnitureData.js';
+import { ProductData } from '../data/ProductData.js';
 import './build.css';
+import './classic-build.css';
+
+const BASE = import.meta.env.BASE_URL;
+
+const icon = (name) =>
+    `${BASE}assets/build-ui/${name}.png`;
+
+const categories = [
+    ['displays', 'Displays', 'display'],
+    ['checkout', 'Checkout', 'checkout'],
+    ['decoration', 'Decoration', 'lamp'],
+    ['floor', 'Floor', 'floor'],
+    ['wallpapers', 'Wallpapers', 'wallpapers'],
+    ['doors', 'Doors', 'door'],
+    ['windows', 'Windows', 'window'],
+    ['booster', 'Booster Gadgets', null],
+    ['expand', 'Expand Market', 'expand-market']
+];
 
 export default class BuildUI {
     constructor(buildSystem) {
         this.build = buildSystem;
+        this.category = 'displays';
+        this.page = 0;
+        this.pageSize = 5;
+        this.mode = 'build';
 
         this.create();
-
         this.build.subscribe(() => this.refresh());
-
         this.refresh();
     }
 
     create() {
         this.panel = document.createElement('div');
-
         this.panel.id = 'build-panel';
-        this.panel.className = 'hidden';
+        this.panel.className = 'hidden classic-build';
 
         this.panel.innerHTML = `
-            <div class="build-header">
-                <h2>🔨 Build Mode</h2>
-            </div>
+            <div class="cb-header">
+                <button id="cb-build-tab">
+                    <img src="${icon('build')}">
+                    Build
+                </button>
 
-            <div id="build-status"></div>
+                <button id="cb-inventory-tab">
+                    <img src="${icon('inventory-button')}">
+                </button>
+
+                <div id="build-status"></div>
+
+                <button id="finish-building">
+                    ✓ Finish
+                </button>
+            </div>
 
             <div id="build-tools">
-                <div class="build-section">
-                    <h3>Selected Furniture</h3>
+                <div class="cb-categories">
+                    ${categories.map(([id, name, image]) => `
+                        <button data-build-category="${id}">
+                            ${image
+                                ? `<img src="${icon(image)}">`
+                                : '<span>⚙️</span>'}
+                            <small>${name}</small>
+                        </button>
+                    `).join('')}
+                </div>
 
-                    <div id="selected-furniture">
-                        Select an item in your market.
+                <div class="cb-catalog">
+                    <div class="cb-navigation">
+                        <button data-page="first">
+                            <img src="${icon('arrow-first')}">
+                        </button>
+                        <button data-page="left">
+                            <img src="${icon('arrow-left')}">
+                        </button>
                     </div>
 
-                    <div class="build-actions">
-                        <button id="move-furniture">
-                            ✋ Move
-                        </button>
+                    <div id="cb-items"></div>
 
-                        <button id="rotate-furniture">
-                            🔄 Rotate
+                    <div class="cb-navigation">
+                        <button data-page="right">
+                            <img src="${icon('arrow-right')}">
                         </button>
-
-                        <button id="sell-furniture">
-                            🪙 Sell
+                        <button data-page="last">
+                            <img src="${icon('arrow-last')}">
                         </button>
                     </div>
                 </div>
 
-                <div class="build-section">
-                    <h3>Market Expansion</h3>
+                <div class="cb-footer">
+                    <div id="selected-furniture"></div>
 
-                    <div id="market-size"></div>
+                    <button id="move-furniture">
+                        Move
+                    </button>
 
-                    <div id="expansion-cost"></div>
+                    <button id="rotate-furniture">
+                        Rotate
+                    </button>
 
-                    <div class="build-actions">
-                        <button id="expand-width">
-                            ↔ Width +2
-                        </button>
+                    <button id="sell-furniture">
+                        Sell
+                    </button>
 
-                        <button id="expand-height">
-                            ↕ Length +2
-                        </button>
-                    </div>
-                </div>
-
-                <div class="build-help">
-                    Select furniture by clicking its floor tile.
-                    R to rotate · ESC to deselect
+                    <span id="cb-page"></span>
                 </div>
             </div>
-
-            <button id="finish-building">
-                ✓ Finish Building
-            </button>
         `;
 
         document.body.appendChild(this.panel);
-
         this.bindEvents();
     }
 
+    getEntries() {
+        return Object.entries(FurnitureData)
+            .filter(([type, data]) => {
+                const name = (
+                    type + ' ' +
+                    (data.name ?? '') + ' ' +
+                    (data.category ?? '') + ' ' +
+                    (data.originalCategory ?? '')
+                ).toLowerCase();
+
+                if (this.category === 'displays') {
+                    return Object.hasOwn(ProductData, type);
+                }
+
+                if (this.category === 'checkout') {
+                    return /checkout|cashier/.test(name);
+                }
+
+                if (this.category === 'floor') {
+                    return /floor|tile/.test(name);
+                }
+
+                if (this.category === 'wallpapers') {
+                    return /wallpaper/.test(name);
+                }
+
+                if (this.category === 'doors') {
+                    return /door/.test(name);
+                }
+
+                if (this.category === 'windows') {
+                    return /window/.test(name);
+                }
+
+                if (this.category === 'booster') {
+                    return /booster|vending|arcade|robot|capsule/.test(name);
+                }
+
+                if (this.category === 'decoration') {
+                    return !Object.hasOwn(ProductData, type) &&
+                        /plant|flower|fountain|decoration|lamp|statue|bench/.test(name);
+                }
+
+                return false;
+            });
+    }
+
+    getMaxPage() {
+        if (this.mode === 'inventory') return 0;
+
+        return Math.max(
+            0,
+            Math.ceil(this.getEntries().length / this.pageSize) - 1
+        );
+    }
+
     bindEvents() {
+        const find = (selector) =>
+            this.panel.querySelector(selector);
+
         document.querySelector('#build-button')
             .addEventListener('click', () => {
                 if (this.build.active || this.build.pending) {
                     this.panel.classList.toggle('hidden');
+                    this.refresh();
                     return;
                 }
 
@@ -96,139 +191,362 @@ export default class BuildUI {
                 document.querySelector('#product-panel')
                     ?.classList.add('hidden');
 
+                this.mode = 'build';
                 this.panel.classList.remove('hidden');
-
                 this.build.requestBuildMode();
+                this.refresh();
             });
 
-        this.panel.querySelector('#move-furniture')
-            .addEventListener('click', () => {
-                this.build.startMove();
-            });
+        find('#cb-build-tab').onclick = () => {
+            this.mode = 'build';
+            this.page = 0;
+            this.refresh();
+        };
 
-        this.panel.querySelector('#rotate-furniture')
-            .addEventListener('click', () => {
-                this.build.rotateSelected();
-            });
+        find('#cb-inventory-tab').onclick = () => {
+            this.mode = 'inventory';
+            this.page = 0;
+            this.refresh();
+        };
 
-        this.panel.querySelector('#sell-furniture')
-            .addEventListener('click', () => {
-                this.build.sellSelected();
-            });
+        find('#move-furniture').onclick = () =>
+            this.build.startMove();
 
-        this.panel.querySelector('#expand-width')
-            .addEventListener('click', () => {
-                this.build.expand('width');
-            });
+        find('#rotate-furniture').onclick = () =>
+            this.build.rotateSelected();
 
-        this.panel.querySelector('#expand-height')
-            .addEventListener('click', () => {
-                this.build.expand('height');
-            });
+        find('#sell-furniture').onclick = () =>
+            this.build.sellSelected();
 
-        this.panel.querySelector('#finish-building')
-            .addEventListener('click', () => {
-                this.build.finishBuildMode();
+        find('#finish-building').onclick = () => {
+            this.build.finishBuildMode();
+            this.panel.classList.add('hidden');
+        };
 
+        this.panel.addEventListener('click', event => {
+            const category = event.target.closest(
+                '[data-build-category]'
+            );
+
+            if (category) {
+                if (
+                    category.dataset.buildCategory === 'wallpapers' &&
+                    this.build.active
+                ) {
+                    this.build.scene.wallpaperUI?.open();
+                    return;
+                }
+
+                this.mode = 'build';
+                this.category = category.dataset.buildCategory;
+                this.page = 0;
+                this.refresh();
+                return;
+            }
+
+            const navigation = event.target.closest('[data-page]');
+
+            if (navigation) {
+                const max = this.getMaxPage();
+
+                switch (navigation.dataset.page) {
+                    case 'first': this.page = 0; break;
+                    case 'left': this.page--; break;
+                    case 'right': this.page++; break;
+                    case 'last': this.page = max; break;
+                }
+
+                this.page = Math.max(0, Math.min(max, this.page));
+                this.refresh();
+                return;
+            }
+
+            const wallPurchase = event.target.closest(
+                '[data-buy-window]'
+            );
+
+            if (wallPurchase && this.build.active) {
+                this.build.scene.wallEditor?.startPurchase();
+                return;
+            }
+
+            const wallEdit = event.target.closest(
+                '[data-edit-door]'
+            );
+
+            if (wallEdit && this.build.active) {
+                this.build.scene.wallEditor?.start();
+                return;
+            }
+
+            const purchase = event.target.closest('[data-buy]');
+
+            if (purchase && this.build.active) {
+                const type = purchase.dataset.buy;
+                const data = FurnitureData[type];
+
+                if (!data) return;
+
+                const economy = this.build.economy;
+
+                if (economy.level <
+                    (data.requiredLevel ?? data.level ?? 1)) return;
+
+                if (!economy.canAfford(data.price)) return;
+
+                const scene = this.build.scene;
+                const placement =
+                    this.build.placement ?? scene?.placement;
+
+                if (!placement) return;
+
+                placement.select(type);
                 this.panel.classList.add('hidden');
-            });
+                return;
+            }
+
+            const expand = event.target.closest('[data-expand]');
+
+            if (expand && this.build.active) {
+                this.build.expand(expand.dataset.expand);
+                this.refresh();
+            }
+        });
+    }
+
+    renderExpansion() {
+        const cost = this.build.getExpansionCost();
+        const affordable = this.build.economy.canAfford(cost);
+
+        const widthDisabled =
+            !affordable ||
+            GameConfig.mapWidth + 2 > this.build.maxMapSize;
+
+        const heightDisabled =
+            !affordable ||
+            GameConfig.mapHeight + 2 > this.build.maxMapSize;
+
+        return `
+            <div class="cb-expansion">
+                <img src="${icon('expand-market')}">
+
+                <div>
+                    <h3>Expand Market</h3>
+                    <strong id="market-size">
+                        ${GameConfig.mapWidth / 2} ×
+                        ${GameConfig.mapHeight / 2} tiles
+                    </strong>
+
+                    <p id="expansion-cost">
+                        🪙 ${cost.toLocaleString()}
+                    </p>
+                </div>
+
+                <div class="cb-expand-actions">
+                    <button id="expand-width"
+                        data-expand="width"
+                        ${widthDisabled ? 'disabled' : ''}>
+                        Width +1
+                    </button>
+
+                    <button id="expand-height"
+                        data-expand="height"
+                        ${heightDisabled ? 'disabled' : ''}>
+                        Length +1
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    renderCatalog() {
+        const items = this.panel.querySelector('#cb-items');
+
+        if (this.mode === 'inventory') {
+            items.innerHTML = `
+                <div class="cb-empty">
+                    <img src="${icon('inventory-category')}">
+                    <strong>Inventory</strong>
+                    <small>Furniture storage is not connected yet.</small>
+                </div>
+            `;
+            return;
+        }
+
+        if (this.category === 'expand') {
+            items.innerHTML = this.renderExpansion();
+            return;
+        }
+
+        if (this.category === 'windows') {
+            const affordable = this.build.economy.canAfford(
+                WallPrices.window
+            );
+
+            items.innerHTML = `
+                <div class="cb-item">
+                    <small>⭐ Level 1</small>
+
+                    <div class="cb-item-image">
+                        <img src="${icon('window')}">
+                    </div>
+
+                    <strong>Classic Window</strong>
+
+                    <div class="cb-price">
+                        <img src="${BASE}assets/icons/coin.png">
+                        ${WallPrices.window}
+                    </div>
+
+                    <button data-buy-window
+                        ${!affordable || !this.build.active
+                            ? 'disabled' : ''}>
+                        Buy
+                    </button>
+                </div>
+            `;
+
+            return;
+        }
+
+        if (this.category === 'doors') {
+            items.innerHTML = `
+                <div class="cb-item">
+                    <small>⭐ Level 1</small>
+
+                    <div class="cb-item-image">
+                        <img src="${icon('door')}">
+                    </div>
+
+                    <strong>Market Entrance</strong>
+
+                    <div class="cb-price">
+                        Owned
+                    </div>
+
+                    <button data-edit-door
+                        ${!this.build.active ? 'disabled' : ''}>
+                        Move
+                    </button>
+                </div>
+            `;
+
+            return;
+        }
+
+        const entries = this.getEntries();
+        this.page = Math.min(this.page, this.getMaxPage());
+
+        const visible = entries.slice(
+            this.page * this.pageSize,
+            (this.page + 1) * this.pageSize
+        );
+
+        const economy = this.build.economy;
+
+        items.innerHTML = visible.map(([type, data]) => {
+            const level =
+                data.requiredLevel ?? data.level ?? 1;
+
+            const locked = economy.level < level;
+            const affordable = economy.canAfford(data.price);
+
+            const image = data.originalSprite
+                ? `<img src="${BASE}assets/shelves/${data.originalSprite}.png">`
+                : `<span>${data.icon ?? '📦'}</span>`;
+
+            return `
+                <div class="cb-item ${locked ? 'cb-locked' : ''}">
+                    <small>${locked ? '🔒' : '⭐'} Level ${level}</small>
+
+                    <div class="cb-item-image">${image}</div>
+
+                    <strong>${data.name}</strong>
+
+                    <div class="cb-price">
+                        <img src="${BASE}assets/icons/coin.png" alt=""> ${data.price.toLocaleString()}
+                    </div>
+
+                    <button data-buy="${type}"
+                        ${locked || !affordable ? 'disabled' : ''}>
+                        ${locked ? 'Locked' : 'Buy'}
+                    </button>
+                </div>
+            `;
+        }).join('') || `
+            <div class="cb-empty">
+                No items in this category.
+            </div>
+        `;
     }
 
     refresh() {
-        const selected = this.build.selected;
+        const find = (selector) =>
+            this.panel.querySelector(selector);
 
+        const selected = this.build.selected;
         const active = this.build.active;
         const pending = this.build.pending;
 
-        const status = this.panel.querySelector(
-            '#build-status'
+        find('#build-status').textContent = pending
+            ? 'Waiting for customers...'
+            : active
+                ? 'Market closed for construction'
+                : 'Market is open';
+
+        find('#build-tools').classList.toggle('hidden', !active);
+
+        find('#finish-building').textContent =
+            pending ? 'Cancel' : '✓ Finish';
+
+        find('#selected-furniture').textContent = selected
+            ? selected.data.name
+            : 'Select furniture';
+
+        find('#move-furniture').disabled = !selected || !active;
+        find('#rotate-furniture').disabled = !selected || !active;
+        find('#sell-furniture').disabled = !selected || !active;
+
+        find('#move-furniture').textContent = this.build.moving
+            ? 'Select location'
+            : 'Move';
+
+        find('#sell-furniture').textContent = selected
+            ? `Sell ${this.build.getSellPrice()}`
+            : 'Sell';
+
+        find('#cb-build-tab').classList.toggle(
+            'active', this.mode === 'build'
         );
 
-        const tools = this.panel.querySelector(
-            '#build-tools'
+        find('#cb-inventory-tab').classList.toggle(
+            'active', this.mode === 'inventory'
         );
 
-        const finish = this.panel.querySelector(
-            '#finish-building'
-        );
+        this.panel.querySelectorAll('[data-build-category]')
+            .forEach(button => {
+                button.classList.toggle(
+                    'active',
+                    this.mode === 'build' &&
+                    button.dataset.buildCategory === this.category
+                );
+            });
 
-        if (pending) {
-            status.textContent =
-                'Waiting for customers to leave...';
-        } else if (active) {
-            status.textContent =
-                'Market closed for construction';
-        } else {
-            status.textContent = 'Market is open';
-        }
+        this.renderCatalog();
 
-        tools.classList.toggle('hidden', !active);
+        const max = this.getMaxPage();
 
-        finish.textContent = pending
-            ? 'Cancel'
-            : '✓ Finish Building';
+        find('#cb-page').textContent =
+            `${this.page + 1} / ${max + 1}`;
 
-        this.panel.querySelector(
-            '#selected-furniture'
-        ).textContent = selected
-                ? `${selected.data.name} · ${selected.width
-                } × ${selected.height}`
-                : 'Select an item in your market.';
+        this.panel.querySelectorAll('[data-page]')
+            .forEach(button => {
+                const direction = button.dataset.page;
 
-        this.panel.querySelector(
-            '#move-furniture'
-        ).disabled = !selected || !active;
-
-        this.panel.querySelector(
-            '#rotate-furniture'
-        ).disabled = !selected || !active;
-
-        const sell = this.panel.querySelector(
-            '#sell-furniture'
-        );
-
-        sell.disabled = !selected || !active;
-
-        sell.textContent = selected
-            ? `🪙 Sell ${this.build.getSellPrice()}`
-            : '🪙 Sell';
-
-        this.panel.querySelector(
-            '#move-furniture'
-        ).textContent = this.build.moving
-                ? '📍 Select location'
-                : '✋ Move';
-
-        this.panel.querySelector(
-            '#market-size'
-        ).textContent =
-            `${GameConfig.mapWidth} × ${GameConfig.mapHeight
-            } tiles`;
-
-        const cost = this.build.getExpansionCost();
-
-        this.panel.querySelector(
-            '#expansion-cost'
-        ).textContent =
-            `Expansion cost: ${cost.toLocaleString()} coins`;
-
-        const canAfford =
-            this.build.economy.canAfford(cost);
-
-        this.panel.querySelector(
-            '#expand-width'
-        ).disabled =
-            !active ||
-            !canAfford ||
-            GameConfig.mapWidth + 2 >
-            this.build.maxMapSize;
-
-        this.panel.querySelector(
-            '#expand-height'
-        ).disabled =
-            !active ||
-            !canAfford ||
-            GameConfig.mapHeight + 2 >
-            this.build.maxMapSize;
+                button.disabled =
+                    ['first', 'left'].includes(direction)
+                        ? this.page === 0
+                        : this.page === max;
+            });
     }
 }

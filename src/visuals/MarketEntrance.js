@@ -1,3 +1,4 @@
+import { wallLayout } from '../systems/WallLayout.js';
 import { GameConfig } from '../config/GameConfig.js';
 
 import {
@@ -36,12 +37,11 @@ export default class MarketEntrance {
     }
 
     point(x, height) {
-        const entrance = getEntrance();
+        const door = wallLayout.door;
 
-        const p = toIso(
-            entrance.x + x,
-            0
-        );
+        const p = door.side === 'right'
+            ? toIso(door.position + x, 0)
+            : toIso(0, door.position + x);
 
         return {
             x: p.x,
@@ -247,12 +247,11 @@ export default class MarketEntrance {
     }
 
     update(time, delta) {
-        const entrance = getEntrance();
+        const door = wallLayout.door;
 
-        const center = toIso(
-            entrance.x + 0.5,
-            0
-        );
+        const center = door.side === 'right'
+            ? toIso(door.position + 0.5, 0)
+            : toIso(0, door.position + 0.5);
 
         const customers =
             this.scene.customerSystem

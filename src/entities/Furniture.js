@@ -20,7 +20,9 @@ export default class Furniture {
             ? this.data.height
             : this.data.width;
 
-        this.stock = this.data.capacity;
+        this.stock = this.data.startsEmpty
+            ? 0
+            : this.data.capacity;
 
         this.graphics = scene.add.graphics();
 

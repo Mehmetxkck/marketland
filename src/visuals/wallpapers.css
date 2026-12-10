@@ -1,0 +1,106 @@
+#wallpaper-editor {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10000;
+    width: min(520px, 90vw);
+    padding: 15px;
+    background: #e7f1f7;
+    border: 5px solid white;
+    border-radius: 15px;
+    box-shadow: 0 8px 30px #0005;
+    color: #36566a;
+    text-align: center;
+}
+
+#wallpaper-editor[hidden] {
+    display: none !important;
+}
+
+.wp-title {
+    font-size: 22px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wp-title button {
+    background: #d95b4b;
+    color: white;
+    border: 1px solid #a63d31;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.wp-sides {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.wp-sides button {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #8ca7b6;
+    border-radius: 6px;
+    background: #f5fafc;
+    cursor: pointer;
+}
+
+.wp-preview {
+    height: 100px;
+    border: 3px solid white;
+    border-bottom: 12px solid #718b9b;
+    border-radius: 6px;
+    box-shadow: inset 0 5px 12px #0001;
+    margin-bottom: 8px;
+}
+
+.wp-catalog {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.wp-catalog button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px;
+    background: white;
+    border: 2px solid #b5c9d5;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.wp-catalog span {
+    display: block;
+    width: 100%;
+    height: 45px;
+    border-radius: 4px;
+}
+
+.wp-catalog button.active,
+.wp-sides button.active {
+    background: #e1efcb;
+    border-color: #79ad39;
+}
+
+.wp-buy {
+    padding: 10px 25px;
+    background: linear-gradient(#a1cf58, #6b9f2c);
+    color: white;
+    font-weight: bold;
+    border: 1px solid #568222;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.wp-buy:disabled {
+    opacity: .5;
+    cursor: default;
+}
