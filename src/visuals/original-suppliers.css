@@ -959,3 +959,15 @@ body #product-panel .classic-order-button:disabled {
         height: 25px;
     }
 }
+/* Original Marketland product icons */
+
+#product-panel .original-product-image {
+    width: 82px;
+    height: 82px;
+    max-width: 100%;
+    object-fit: contain;
+    image-rendering: auto;
+    user-select: none;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.12));
+}

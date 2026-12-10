@@ -1,3 +1,7 @@
+import {
+    resolveProductImage
+} from '../data/ProductImages.js';
+
 import ProductUI from '../ui/ProductUI.js';
 
 import {
@@ -135,6 +139,22 @@ function getProductImage(type) {
 
     if (!product) {
         return '<span>📦</span>';
+    }
+
+    const imageFile = resolveProductImage(
+        type,
+        product.productId
+    );
+
+    if (imageFile) {
+        return `
+            <img
+                class="original-product-image"
+                src="${BASE_URL}assets/products/${encodeURIComponent(imageFile)}"
+                alt="${escapeHTML(product.name)}"
+                draggable="false"
+            >
+        `;
     }
 
     if (product.originalSprite) {

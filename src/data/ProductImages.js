@@ -1,0 +1,26 @@
+export const ProductImages = Object.freeze({
+    bread: 'bread.webp',
+    fruit: 'fruit.webp',
+    vegetables: 'vegetables.webp'
+});
+
+export function getProductImageFile(productId) {
+    return Object.hasOwn(ProductImages, productId)
+        ? ProductImages[productId]
+        : null;
+}
+
+export function resolveProductImage(type, productId) {
+    if (productId) {
+        return getProductImageFile(productId);
+    }
+
+    const legacyProducts = {
+        bakery: 'bread',
+        fruit: 'vegetables'
+    };
+
+    return getProductImageFile(
+        legacyProducts[type] ?? type
+    );
+}
