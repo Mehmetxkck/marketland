@@ -64,7 +64,6 @@ export default class LuxurySystem {
             this.decorationCount;
 
         this.points = newPoints;
-
         this.decorationCount = newCount;
 
         this.updateUI();
@@ -91,36 +90,65 @@ export default class LuxurySystem {
         this.update();
     }
 
+    createIcon() {
+        const image = document.createElement('img');
+
+        image.src =
+            `${import.meta.env.BASE_URL}assets/icons/luxury.png`;
+
+        image.alt = 'Luxury Points';
+
+        image.className =
+            'market-original-icon original-icon-luxury';
+
+        image.style.setProperty(
+            '--icon-size',
+            '20px'
+        );
+
+        image.draggable = false;
+
+        return image;
+    }
+
     createUI() {
-        if (
-            document.querySelector('#luxury-points')
-        ) {
-            return;
+        let element =
+            document.querySelector('#luxury-points');
+
+        if (!element) {
+            element = document.createElement('div');
+
+            element.id = 'luxury-points';
+
+            element.className =
+                'stat luxury-stat';
+
+            const topBar =
+                document.querySelector('#top-bar');
+
+            if (!topBar) return;
+
+            const xpContainer =
+                topBar.querySelector('.xp-container');
+
+            topBar.insertBefore(
+                element,
+                xpContainer
+            );
         }
-
-        const element =
-            document.createElement('div');
-
-        element.id = 'luxury-points';
-
-        element.className =
-            'stat luxury-stat';
-
-        element.textContent = '💎 0';
 
         element.title = 'Luxury Points';
 
-        const topBar =
-            document.querySelector('#top-bar');
+        const value = document.createElement('span');
 
-        if (!topBar) return;
+        value.id = 'luxury-points-value';
 
-        const xpContainer =
-            topBar.querySelector('.xp-container');
+        value.textContent =
+            this.getPoints().toLocaleString();
 
-        topBar.insertBefore(
-            element,
-            xpContainer
+        element.replaceChildren(
+            this.createIcon(),
+            value
         );
     }
 
@@ -130,17 +158,35 @@ export default class LuxurySystem {
 
         if (!element) return;
 
-        const text =
-            `💎 ${this.getPoints().toLocaleString()}`;
+        let value = element.querySelector(
+            '#luxury-points-value'
+        );
 
-        if (element.textContent !== text) {
-            element.textContent = text;
+        const icon = element.querySelector(
+            '.original-icon-luxury'
+        );
+
+        if (!value || !icon) {
+            this.createUI();
+
+            value = element.querySelector(
+                '#luxury-points-value'
+            );
+        }
+
+        if (!value) return;
+
+        const text =
+            this.points.toLocaleString();
+
+        if (value.textContent !== text) {
+            value.textContent = text;
         }
     }
 
     subscribe(callback) {
         if (typeof callback !== 'function') {
-            return () => { };
+            return () => {};
         }
 
         this.listeners.add(callback);

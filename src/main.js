@@ -1,3 +1,4 @@
+import './visuals/OriginalIcons.js';
 import './visuals/OriginalSupplierUI.js';
 import './visuals/RewardEffects.js';
 import './visuals/OriginalQuestUI.js';
