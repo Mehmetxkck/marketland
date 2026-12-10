@@ -26,7 +26,11 @@ export default class ExperienceSystem {
                 window.AudioContext ||
                 window.webkitAudioContext;
 
-            if (!AudioContext) return null;
+            if (!AudioContext ||
+                localStorage.getItem(
+                    'marketland-sound-enabled'
+                ) === 'false'
+            ) return null;
 
             this.audio = new AudioContext();
         }

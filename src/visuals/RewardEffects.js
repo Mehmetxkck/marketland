@@ -134,7 +134,12 @@ class RewardEffects {
                             window.AudioContext ||
                             window.webkitAudioContext;
 
-                        if (AudioContext) {
+                        if (
+                            AudioContext &&
+                            localStorage.getItem(
+                                'marketland-sound-enabled'
+                            ) !== 'false'
+                        ) {
                             this.audio =
                                 new AudioContext();
                         }

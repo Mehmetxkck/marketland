@@ -1,3 +1,4 @@
+import { installClassicSettings } from './visuals/ClassicSettingsPanel.js';
 import {
     installTruckMovement
 } from './visuals/TruckMovementIntegration.js';
@@ -503,6 +504,8 @@ const config = {
 installWallDecorationIntegration();
 
 const game = new Phaser.Game(config);
+
+installClassicSettings(game, GameConfig);
 
 if (import.meta.env.DEV) {
   window.marketGame = game;
