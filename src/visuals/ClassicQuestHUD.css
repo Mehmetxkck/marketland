@@ -1,0 +1,154 @@
+body #original-quest-rail {
+    top: 110px !important;
+    left: 12px !important;
+    gap: 13px !important;
+}
+
+body #original-quest-rail .original-quest-button {
+    position: relative;
+
+    width: 56px !important;
+    height: 56px !important;
+
+    padding: 0 !important;
+
+    background: linear-gradient(
+        180deg,
+        #ffffff,
+        #e4f4fc 55%,
+        #b9dff3
+    ) !important;
+
+    border: 3px solid #ffffff !important;
+    border-radius: 50% !important;
+
+    box-shadow:
+        0 0 0 2px #79afcf,
+        0 3px 5px #00000025 !important;
+
+    cursor: pointer;
+
+    transition:
+        transform 120ms ease,
+        box-shadow 120ms ease;
+}
+
+body #original-quest-rail .original-quest-button:hover {
+    transform: scale(1.07);
+
+    box-shadow:
+        0 0 0 2px #ffcf4c,
+        0 3px 6px #00000035 !important;
+}
+
+body #original-quest-rail .original-quest-button:active {
+    transform: scale(0.96);
+}
+
+body #original-quest-rail .quest-portrait {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 30px !important;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+body #original-quest-rail .quest-symbol {
+    right: -4px !important;
+    bottom: -3px !important;
+
+    width: 21px !important;
+    height: 21px !important;
+
+    background: linear-gradient(
+        #fff1a0,
+        #edb32c
+    ) !important;
+
+    border: 2px solid #ffffff !important;
+    border-radius: 50% !important;
+
+    color: #ffffff !important;
+
+    font-family: Arial, sans-serif;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+
+    text-shadow: 0 1px 1px #b27a14;
+}
+
+body #original-quest-rail .quest-count {
+    background: #e94e43 !important;
+
+    border: 2px solid #ffffff !important;
+    border-radius: 12px !important;
+
+    color: #ffffff !important;
+
+    font-size: 11px !important;
+    font-weight: 700 !important;
+}
+
+body #original-quest-rail .quest-count.hidden {
+    display: none !important;
+}
+
+body #original-quest-rail
+.original-quest-button.quest-ready .quest-symbol {
+    background: linear-gradient(
+        #a6e56d,
+        #58ad32
+    ) !important;
+
+    text-shadow: 0 1px 1px #387b1d;
+}
+
+body #original-quest-rail
+.original-quest-button.quest-ready {
+    animation: quest-ready-glow 1.8s infinite;
+}
+
+@keyframes quest-ready-glow {
+    0%, 100% {
+        box-shadow:
+            0 0 0 2px #79afcf,
+            0 3px 5px #00000025;
+    }
+
+    50% {
+        box-shadow:
+            0 0 0 3px #a8dc62,
+            0 0 12px #c9f59b;
+    }
+}
+
+@media (max-width: 850px) {
+    body #original-quest-rail {
+        top: 105px !important;
+        left: 9px !important;
+        gap: 11px !important;
+    }
+
+    body #original-quest-rail .original-quest-button {
+        width: 47px !important;
+        height: 47px !important;
+    }
+
+    body #original-quest-rail .quest-portrait {
+        font-size: 25px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body #original-quest-rail .original-quest-button {
+        animation: none !important;
+        transition: none !important;
+    }
+}

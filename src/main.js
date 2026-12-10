@@ -531,3 +531,7 @@ import './visuals/ClassicBottomHUD.css';
 import './visuals/ClassicLogo.css';
 
 import './visuals/ClassicNeighbors.css';
+
+import './visuals/QuestHUDIntegration.js';
+
+import './visuals/ClassicQuestHUD.css';
