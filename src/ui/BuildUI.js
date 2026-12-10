@@ -1,3 +1,4 @@
+import { renderBuildShelfImage } from '../visuals/BuildShelfImages.js';
 import {
     getFloorTileEntries,
     renderFloorTileCatalog,
@@ -29,14 +30,17 @@ const icon = (name) =>
 
 const categories = [
     ['displays', 'Displays', 'display'],
-    ['checkout', 'Checkout', 'checkout'],
-    ['decoration', 'Decoration', 'lamp'],
     ['floor', 'Floor', 'floor'],
     ['wallpapers', 'Wallpapers', 'wallpapers'],
-    ['wall-decoration', 'Wall Decoration', 'wall-decoration'],
-    ['doors', 'Doors', 'door'],
+    ['decoration', 'Decorations', 'lamp'],
+    ['wall-decoration', 'Wall Decorations', 'wall-decoration'],
     ['windows', 'Windows', 'window'],
-    ['booster', 'Booster Gadgets', null],
+    ['doors', 'Doors', 'door'],
+    ['flags', 'Flags', 'sign'],
+    ['coolers', 'Coolers', 'glass-display'],
+    ['booster', 'Booster Gadgets', 'crown'],
+    ['checkout', 'Checkout', 'checkout'],
+    ['luxury', 'Luxury', 'luxury'],
     ['expand', 'Expand Market', 'expand-market']
 ];
 
@@ -45,7 +49,7 @@ export default class BuildUI {
         this.build = buildSystem;
         this.category = 'displays';
         this.page = 0;
-        this.pageSize = 5;
+        this.pageSize = 6;
         this.mode = 'build';
 
         this.create();
@@ -60,10 +64,17 @@ export default class BuildUI {
 
         this.panel.innerHTML = `
             <div class="cb-header">
-                <button id="cb-build-tab">
-                    <img src="${icon('build')}">
-                    Build
-                </button>
+                <div class="classic-side-tabs">
+                    <button id="cb-build-tab"
+                        title="Build catalog">
+                        <img src="${BASE}assets/icons/xp-star.png">
+                    </button>
+
+                    <button id="cb-storage-shortcut"
+                        title="Inventory">
+                        <img src="${icon('display')}">
+                    </button>
+                </div>
 
                 <button id="cb-inventory-tab">
                     <img src="${icon('inventory-button')}">
@@ -79,7 +90,13 @@ export default class BuildUI {
             <div id="build-tools">
                 <div class="cb-categories">
                     ${categories.map(([id, name, image]) => `
-                        <button data-build-category="${id}">
+                        <button
+        data-build-category="${id}"
+        title="${name}"
+        aria-label="${name}"
+        ${['flags', 'coolers', 'luxury'].includes(id)
+            ? 'disabled' : ''}
+    >
                             ${image
                                 ? `<img src="${icon(image)}">`
                                 : '<span>⚙️</span>'}
@@ -90,11 +107,11 @@ export default class BuildUI {
 
                 <div class="cb-catalog">
                     <div class="cb-navigation">
-                        <button data-page="first">
-                            <img src="${icon('arrow-first')}">
-                        </button>
                         <button data-page="left">
                             <img src="${icon('arrow-left')}">
+                        </button>
+                        <button data-page="first">
+                            <img src="${icon('arrow-first')}">
                         </button>
                     </div>
 
@@ -275,6 +292,10 @@ export default class BuildUI {
             this.mode = 'inventory';
             this.page = 0;
             this.refresh();
+        };
+
+        find('#cb-storage-shortcut').onclick = () => {
+            find('#cb-inventory-tab').click();
         };
 
         find('#move-furniture').onclick = () =>
@@ -548,27 +569,31 @@ export default class BuildUI {
             const locked = economy.level < level;
             const affordable = economy.canAfford(data.price);
 
-            const image = data.originalSprite
-                ? `<img src="${BASE}assets/shelves/${data.originalSprite}.png">`
-                : `<span>${data.icon ?? '📦'}</span>`;
+            const image = renderBuildShelfImage(type, data);
 
             return `
-                <div class="cb-item ${locked ? 'cb-locked' : ''}">
-                    <small>${locked ? '🔒' : '⭐'} Level ${level}</small>
-
-                    <div class="cb-item-image">${image}</div>
-
-                    <strong>${data.name}</strong>
-
-                    <div class="cb-price">
-                        <img src="${BASE}assets/icons/coin.png" alt=""> ${data.price.toLocaleString()}
+                <button
+                    class="cb-item reference-item ${locked ? 'cb-locked' : ''}"
+                    data-buy="${type}"
+                    title="${data.name} — Level ${level}"
+                    ${locked || !affordable || !this.build.active ? 'disabled' : ''}
+                >
+                    <div class="cb-item-image">
+                        ${image}
                     </div>
 
-                    <button data-buy="${type}"
-                        ${locked || !affordable ? 'disabled' : ''}>
-                        ${locked ? 'Locked' : 'Buy'}
-                    </button>
-                </div>
+                    ${locked
+                        ? `<img
+                            class="reference-item-lock"
+                            src="${BASE}assets/classic-hud/locked.png"
+                            alt="Locked"
+                        >`
+                        : `<div class="cb-price">
+                            <img src="${BASE}assets/icons/coin.png" alt="">
+                            <span>${data.price.toLocaleString('en-US')}</span>
+                        </div>`
+                    }
+                </button>
             `;
         }).join('') || `
             <div class="cb-empty">
@@ -588,7 +613,7 @@ export default class BuildUI {
         find('#build-status').textContent = pending
             ? 'Waiting for customers...'
             : active
-                ? 'Market closed for construction'
+                ? 'Drag and drop items onto your store!'
                 : 'Market is open';
 
         find('#build-tools').classList.toggle('hidden', !active);
@@ -627,6 +652,22 @@ export default class BuildUI {
                     button.dataset.buildCategory === this.category
                 );
             });
+
+        this.panel.classList.toggle(
+            'has-selected-furniture',
+            Boolean(selected && active)
+        );
+
+        find('#move-furniture').textContent = '✥';
+        find('#move-furniture').title = 'Move';
+
+        find('#rotate-furniture').textContent = '↻';
+        find('#rotate-furniture').title = 'Rotate';
+
+        find('#sell-furniture').textContent = '🪙';
+        find('#sell-furniture').title = selected
+            ? `Sell for ${this.build.getSellPrice()} coins`
+            : 'Sell';
 
         this.renderCatalog();
 

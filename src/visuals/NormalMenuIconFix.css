@@ -1,0 +1,167 @@
+/* Classic normal menu */
+
+body #bottom-bar.reference-normal-menu {
+    gap: 7px !important;
+    padding-left: 12px !important;
+    overflow: visible !important;
+}
+
+/* Hide unused buttons */
+
+body #bottom-bar.reference-normal-menu
+> #decorate-button,
+
+body #bottom-bar.reference-normal-menu
+> #advertising-button,
+
+body #bottom-bar.reference-normal-menu
+> #ecommerce-button,
+
+body #bottom-bar.reference-normal-menu
+> #outfits-button,
+
+body #bottom-bar.reference-normal-menu
+> #save-game-button,
+
+body #bottom-bar.reference-normal-menu
+> #friends-button {
+    display: none !important;
+}
+
+/* Main menu icons */
+
+body #bottom-bar.reference-normal-menu
+> button.rn-custom-icon {
+    position: relative !important;
+
+    top: -25px !important;
+
+    width: 48px !important;
+    min-width: 48px !important;
+    height: 45px !important;
+
+    flex: 0 0 48px !important;
+
+    display: block !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background:
+        var(--rn-icon)
+        center / 46px 46px
+        no-repeat !important;
+
+    border: 0 !important;
+    box-shadow: none !important;
+
+    font-size: 0 !important;
+    color: transparent !important;
+
+    cursor: pointer !important;
+    overflow: visible !important;
+
+    transition: transform 100ms ease;
+}
+
+body #bottom-bar.reference-normal-menu
+> button.rn-custom-icon > * {
+    display: none !important;
+}
+
+body #bottom-bar.reference-normal-menu
+> button.rn-custom-icon::before,
+
+body #bottom-bar.reference-normal-menu
+> button.rn-custom-icon::after {
+    display: none !important;
+    content: none !important;
+}
+
+body #bottom-bar.reference-normal-menu
+> button.rn-custom-icon:hover {
+    transform: translateY(-3px) !important;
+    filter: brightness(1.08);
+}
+
+/* Open / Closed */
+
+body #top-bar {
+    overflow: visible !important;
+}
+
+body #top-bar
+> #market-status-button.rn-status-button.classic-hud-action {
+    position: absolute !important;
+
+    left: 7px !important;
+    top: calc(100% + 3px) !important;
+
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    width: 88px !important;
+    min-width: 88px !important;
+    height: 30px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background:
+        url('/assets/normal-menu/open.png')
+        center / 120% auto
+        no-repeat !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+
+    font-size: 0 !important;
+    color: transparent !important;
+
+    pointer-events: auto !important;
+    cursor: pointer !important;
+
+    z-index: 10000 !important;
+}
+
+body #top-bar
+> #market-status-button.rn-status-button.market-closed {
+    background-image:
+        url('/assets/normal-menu/closed.png') !important;
+}
+
+body #top-bar
+> #market-status-button::before,
+
+body #top-bar
+> #market-status-button::after {
+    content: none !important;
+}
+
+body:has(#build-panel:not(.hidden))
+#top-bar > #market-status-button.rn-status-button.classic-hud-action {
+    display: none !important;
+}
+
+body:has(#build-panel:not(.hidden))
+#bottom-bar.reference-normal-menu {
+    display: none !important;
+}
+
+/* Responsive menu */
+
+@media (max-width: 650px) {
+    body #bottom-bar.reference-normal-menu {
+        gap: 3px !important;
+    }
+
+    body #bottom-bar.reference-normal-menu
+    > button.rn-custom-icon {
+        width: 36px !important;
+        min-width: 0 !important;
+        flex: 0 1 36px !important;
+        background-size: contain !important;
+    }
+}

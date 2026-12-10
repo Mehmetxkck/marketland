@@ -1,17 +1,32 @@
 import DeliveryTruck from './DeliveryTruck.js';
 import TruckMovement from './TruckMovement.js';
 
+import {
+    playTruckDeliveryEffect
+} from './TruckDeliveryEffects.js';
+
 export function installTruckMovement() {
     const proto = DeliveryTruck.prototype;
 
-    if (proto.truckMovementInstalled) {
-        return;
-    }
+    if (proto.truckMovementInstalled) return;
 
     proto.truckMovementInstalled = true;
 
     const originalUpdate = proto.update;
     const originalDestroy = proto.destroy;
+    const originalArrival = proto.playArrivalEffect;
+
+    proto.playArrivalEffect = function (...args) {
+        if (
+            this.truckMovement?.state !== 'parked'
+        ) {
+            return;
+        }
+
+        originalArrival.apply(this, args);
+
+        playTruckDeliveryEffect(this);
+    };
 
     proto.update = function (...args) {
         const result = originalUpdate.apply(
@@ -24,13 +39,8 @@ export function installTruckMovement() {
                 new TruckMovement(this);
         }
 
-        const orders = this.delivery.orders;
-
-        const readyCount = orders.filter(
-            order =>
-                order.status === 'ready' ||
-                order.status === 'damaged'
-        ).length;
+        const readyCount =
+            this.delivery.getReadyOrders().length;
 
         this.truckMovement.update(readyCount);
 
@@ -41,9 +51,6 @@ export function installTruckMovement() {
         this.truckMovement?.destroy();
         this.truckMovement = null;
 
-        return originalDestroy.apply(
-            this,
-            args
-        );
+        return originalDestroy.apply(this, args);
     };
 }

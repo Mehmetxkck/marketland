@@ -1,0 +1,203 @@
+body #top-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    width: min(666px, 98vw) !important;
+    height: 41px !important;
+
+    gap: 5px !important;
+    padding: 4px 7px !important;
+
+    background: #edf7fa !important;
+    border: 3px solid white !important;
+    border-top: 0 !important;
+    border-radius: 0 0 7px 7px !important;
+}
+
+/* Hide everything except the original HUD elements. */
+
+body #top-bar > :not(.game-logo)
+:not(#money)
+:not(#cash)
+:not(#luxury-points)
+:not(#level)
+:not(.xp-container)
+:not(.classic-hud-action) {
+    display: none !important;
+}
+
+/* Store identity */
+
+body #top-bar .game-logo {
+    order: 0 !important;
+
+    display: flex !important;
+    flex: 0 1 118px !important;
+
+    min-width: 0 !important;
+    width: 118px !important;
+    height: 29px !important;
+
+    background: none !important;
+
+    font-size: 11px !important;
+    color: #355b70 !important;
+    gap: 4px !important;
+}
+
+body #top-bar .classic-store-profile {
+    display: block !important;
+    flex-shrink: 0 !important;
+
+    width: 25px !important;
+    height: 29px !important;
+
+    object-fit: cover !important;
+}
+
+/* Coin, cash and luxury */
+
+body #top-bar #money,
+body #top-bar #cash,
+body #top-bar #luxury-points {
+    position: relative !important;
+
+    display: flex !important;
+    align-items: center !important;
+
+    height: 21px !important;
+    min-height: 21px !important;
+
+    white-space: nowrap !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+
+    background: #c8d9e4 !important;
+    border-radius: 4px !important;
+}
+
+body #top-bar #money {
+    order: 1 !important;
+    flex: 1 1 110px !important;
+}
+
+body #top-bar #cash {
+    order: 2 !important;
+    flex: 0 1 65px !important;
+}
+
+body #top-bar #classic-cash-add {
+    order: 3 !important;
+}
+
+body #top-bar #luxury-points {
+    order: 4 !important;
+    flex: 1 1 80px !important;
+}
+
+/* Level star */
+
+body #top-bar #level {
+    order: 5 !important;
+
+    position: relative !important;
+    display: flex !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex: 0 0 35px !important;
+    width: 35px !important;
+    height: 35px !important;
+
+    padding: 0 !important;
+
+    background: url('/assets/icons/xp-star.png')
+        center / contain no-repeat !important;
+
+    color: white !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+
+    text-shadow: 0 1px 2px #174a60 !important;
+}
+
+body #top-bar #level img,
+body #top-bar #level::before,
+body #top-bar #level::after {
+    display: none !important;
+}
+
+/* XP */
+
+body #top-bar .xp-container {
+    order: 6 !important;
+
+    position: static !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex: 1 1 100px !important;
+    min-width: 0 !important;
+
+    height: 21px !important;
+    min-height: 21px !important;
+
+    margin: 0 !important;
+    padding: 0 4px !important;
+
+    transform: none !important;
+
+    background: #a9d8e8 !important;
+}
+
+body #top-bar .xp-label {
+    position: static !important;
+
+    font-size: 11px !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+}
+
+body #top-bar .xp-label img,
+body #top-bar .xp-label::before,
+body #top-bar .xp-track {
+    display: none !important;
+}
+
+/* Action buttons */
+
+body #top-bar .classic-hud-action {
+    display: block !important;
+
+    flex: 0 0 23px !important;
+    width: 23px !important;
+    height: 23px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body #top-bar .classic-hud-action img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+}
+
+body #top-bar #classic-fullscreen {
+    order: 7 !important;
+}
+
+body #top-bar #classic-settings {
+    order: 8 !important;
+}

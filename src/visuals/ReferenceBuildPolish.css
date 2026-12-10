@@ -1,0 +1,220 @@
+/* Classic Build panel proportions */
+
+body #build-panel.classic-build {
+    width: min(710px, 96vw) !important;
+
+    height: 123px !important;
+    min-height: 123px !important;
+    max-height: 123px !important;
+
+    padding: 17px 5px 4px !important;
+
+    background: #a7c7d4 !important;
+    overflow: visible !important;
+}
+
+/* Catalog */
+
+body #build-panel .cb-catalog {
+    height: 100px !important;
+    min-height: 100px !important;
+    max-height: 100px !important;
+
+    grid-template-columns:
+        30px minmax(0, 1fr) 30px !important;
+
+    margin: 0 76px 0 22px !important;
+    padding: 5px !important;
+
+    box-sizing: border-box !important;
+
+    align-items: center !important;
+    gap: 5px !important;
+}
+
+/* Product cards */
+
+body #build-panel #cb-items {
+    height: 90px !important;
+    min-height: 90px !important;
+    max-height: 90px !important;
+
+    gap: 0 !important;
+    align-items: stretch !important;
+}
+
+body #build-panel .reference-item {
+    height: 90px !important;
+    min-height: 90px !important;
+    max-height: 90px !important;
+
+    padding: 2px !important;
+
+    background: #bdd8e2 !important;
+
+    border: 0 !important;
+    border-left: 1px solid #8eabb8 !important;
+
+    border-radius: 0 !important;
+}
+
+body #build-panel .reference-item:last-child {
+    border-right: 1px solid #8eabb8 !important;
+}
+
+/* Consistent preview dimensions */
+
+body #build-panel .reference-item .cb-item-image {
+    width: 100% !important;
+
+    height: 68px !important;
+    min-height: 68px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+body #build-panel .build-shelf-preview {
+    width: 64px !important;
+    height: 64px !important;
+
+    max-width: 100% !important;
+
+    object-fit: contain !important;
+    object-position: center bottom !important;
+
+    transform: none !important;
+}
+
+/* Price */
+
+body #build-panel .reference-item .cb-price {
+    left: 4px !important;
+    bottom: 4px !important;
+
+    font-size: 11px !important;
+    font-weight: 900 !important;
+
+    color: #34576a !important;
+}
+
+/* Pagination */
+
+body #build-panel .cb-navigation {
+    height: 90px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    justify-content: center !important;
+
+    gap: 4px !important;
+}
+
+body #build-panel .cb-navigation
+button[data-page="left"],
+body #build-panel .cb-navigation
+button[data-page="right"] {
+    width: 30px !important;
+    height: 42px !important;
+
+    order: 0 !important;
+}
+
+body #build-panel .cb-navigation
+button[data-page="first"],
+body #build-panel .cb-navigation
+button[data-page="last"] {
+    width: 27px !important;
+    height: 28px !important;
+
+    order: 1 !important;
+}
+
+/* Inventory */
+
+body #build-panel #cb-inventory-tab {
+    position: absolute !important;
+
+    right: 5px !important;
+    bottom: 7px !important;
+    top: auto !important;
+
+    width: 68px !important;
+    height: 88px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    align-items: center !important;
+    justify-content: flex-end !important;
+
+    gap: 2px !important;
+
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body #build-panel #cb-inventory-tab::before {
+    content: "" !important;
+
+    display: block !important;
+
+    width: 55px !important;
+    height: 60px !important;
+
+    flex-shrink: 0 !important;
+
+    background:
+        url('/assets/build-ui/inventory-category.png')
+        center / contain no-repeat !important;
+
+    filter: drop-shadow(0 1px 0 white);
+}
+
+body #build-panel #cb-inventory-tab img {
+    width: 65px !important;
+    height: 20px !important;
+
+    object-fit: contain !important;
+}
+
+/* Small left-side button */
+
+body #build-panel #cb-build-tab {
+    left: 4px !important;
+    top: 26px !important;
+    bottom: auto !important;
+
+    width: 19px !important;
+    height: 19px !important;
+}
+
+body #build-panel #cb-build-tab img {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+/* Finish button */
+
+body #build-panel #finish-building {
+    top: -27px !important;
+    right: 10px !important;
+
+    width: 60px !important;
+    height: 60px !important;
+}
+
+/* Remove unused space */
+
+body #build-panel .cb-footer {
+    display: none !important;
+
+    height: 0 !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+}

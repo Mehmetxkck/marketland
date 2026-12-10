@@ -6,7 +6,6 @@ const MENU_ICONS = {
     decorate: 'decorate.png',
     build: 'build.png',
     quests: 'quests.png',
-    friends: 'friends.png',
     outfits: 'outfits.png',
     open: 'open.png',
     closed: 'closed.png',

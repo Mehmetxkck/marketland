@@ -1,0 +1,128 @@
+/* Keep only the original Marketland HUD elements */
+
+body #top-bar > :not(.game-logo):not(#money):not(#cash):not(#luxury-points):not(#level):not(.xp-container):not(.classic-hud-action) {
+    display: none !important;
+}
+
+/* Main HUD */
+
+body #top-bar {
+    width: min(666px, 98vw) !important;
+    height: 41px !important;
+
+    display: flex !important;
+    flex-wrap: nowrap !important;
+
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    gap: 5px !important;
+    padding: 3px 6px !important;
+}
+
+/* Store profile and name */
+
+body #top-bar .game-logo {
+    display: flex !important;
+
+    flex: 0 0 125px !important;
+    width: 125px !important;
+    min-width: 125px !important;
+
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    gap: 5px !important;
+    background: none !important;
+}
+
+body #top-bar .classic-store-profile {
+    display: block !important;
+
+    width: 27px !important;
+    height: 29px !important;
+
+    flex: 0 0 27px !important;
+
+    object-fit: cover !important;
+    border: 0 !important;
+    border-radius: 3px !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+body #top-bar [data-store-name] {
+    display: block !important;
+
+    font-size: 11px !important;
+    font-weight: 900 !important;
+
+    color: #345b70 !important;
+
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Currency indicators */
+
+body #top-bar #money {
+    flex: 1 1 110px !important;
+    justify-content: space-between !important;
+}
+
+body #top-bar #cash {
+    flex: 0 1 55px !important;
+}
+
+body #top-bar #luxury-points {
+    flex: 1 1 80px !important;
+}
+
+/* Level and XP */
+
+body #top-bar #level {
+    flex: 0 0 34px !important;
+}
+
+body #top-bar .xp-container {
+    flex: 1 1 95px !important;
+}
+
+/* Settings and fullscreen */
+
+body #top-bar .classic-hud-action {
+    flex: 0 0 23px !important;
+
+    width: 23px !important;
+    height: 23px !important;
+}
+
+body #top-bar .classic-hud-action img {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+body #top-bar .classic-hud-action:hover {
+    filter: brightness(1.12);
+}
+
+/* Small screens */
+
+@media (max-width: 680px) {
+    body #top-bar {
+        gap: 2px !important;
+    }
+
+    body #top-bar .game-logo {
+        flex: 0 1 125px !important;
+        min-width: 65px !important;
+    }
+
+    body #top-bar .classic-hud-action {
+        flex: 0 0 18px !important;
+        width: 18px !important;
+        height: 18px !important;
+    }
+}

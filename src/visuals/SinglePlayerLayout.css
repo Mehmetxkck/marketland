@@ -1,0 +1,7 @@
+body #bottom-bar {
+    bottom: 8px !important;
+}
+
+body.decoration-mode #bottom-bar {
+    bottom: 285px !important;
+}

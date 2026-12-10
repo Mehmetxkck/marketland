@@ -12,7 +12,10 @@ export function installTruckSprites() {
     const originalDestroy = proto.destroy;
 
     proto.setDirection = function (direction) {
-        if (!Object.hasOwn(TruckTextures, direction)) {
+        if (!Object.hasOwn(
+            TruckTextures,
+            direction
+        )) {
             return false;
         }
 
@@ -23,14 +26,12 @@ export function installTruckSprites() {
     };
 
     proto.draw = function (...args) {
-        const direction =
-            this.direction || 'frontLeft';
-
-        const key = TruckTextures[direction];
+        const key = TruckTextures[
+            this.direction || 'frontRight'
+        ];
 
         if (!this.scene.textures.exists(key)) {
             this.truckSprite?.setVisible(false);
-            this.logo?.setVisible(true);
 
             return originalDraw.apply(this, args);
         }
@@ -42,7 +43,7 @@ export function installTruckSprites() {
             this.truckSprite =
                 this.scene.add.image(0, 0, key);
 
-            this.truckSprite.setOrigin(0.5, 1);
+            this.truckSprite.setOrigin(0.5, 0.9);
             this.truckSprite.setDepth(-0.5);
         }
 
@@ -50,17 +51,23 @@ export function installTruckSprites() {
 
         sprite.setTexture(key);
 
-        const width = 150;
-        const scale = width / sprite.width;
+        const cityScale =
+            this.scene.visualUpgrade
+                ?.cityBackground?.scale || 1.6;
 
-        sprite.setScale(scale);
+        const width = 88 * cityScale;
+
+        sprite.setScale(width / sprite.width);
 
         sprite.setPosition(
             this.position.x,
-            this.position.y + 22
+            this.position.y
         );
 
-        sprite.setVisible(true);
+        const visible =
+            this.truckMovement?.state !== 'waiting';
+
+        sprite.setVisible(visible);
 
         if (this.hovered) {
             sprite.setTint(0xffefbd);
@@ -69,15 +76,30 @@ export function installTruckSprites() {
         }
 
         this.status.setPosition(
-            this.position.x,
-            this.position.y - sprite.displayHeight + 8
+            sprite.x,
+            sprite.y -
+                sprite.displayHeight * 0.9 - 12
         );
 
         this.hitArea.setPosition(
-            this.position.x,
-            this.position.y + 22 -
-                sprite.displayHeight / 2
+            sprite.x,
+            sprite.y -
+                sprite.displayHeight * 0.4
         );
+
+        this.hitArea.setSize(
+            sprite.displayWidth,
+            sprite.displayHeight
+        );
+
+        if (this.hitArea.input?.hitArea) {
+            const area = this.hitArea.input.hitArea;
+
+            area.setSize?.(
+                sprite.displayWidth,
+                sprite.displayHeight
+            );
+        }
     };
 
     proto.destroy = function (...args) {

@@ -1,0 +1,99 @@
+body #rn-friends,
+body #rn-friends * {
+    font-family: Arial, "Helvetica Neue", sans-serif !important;
+
+    font-weight: 700 !important;
+    letter-spacing: -0.35px !important;
+
+    -webkit-font-smoothing: antialiased;
+
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Invite text */
+
+body #rn-friends .rn-invite-label {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+
+    color: #FFFFFF !important;
+
+    line-height: 1 !important;
+
+    letter-spacing: -0.4px !important;
+
+    text-shadow:
+        -0.5px 0 #39751f,
+        0.5px 0 #39751f,
+        0 -0.5px #39751f,
+        0 1px #39751f !important;
+
+    background: linear-gradient(
+        to bottom,
+        #a6e56c 0%,
+        #8bd34c 48%,
+        #6ebc36 52%,
+        #76c63c 100%
+    ) !important;
+
+    border: 1px solid #559b32 !important;
+    border-radius: 3px !important;
+
+    box-shadow:
+        inset 0 1px 1px #c9f3a2 !important;
+
+    height: 22px !important;
+}
+
+/* Player name */
+
+body #rn-friends .rn-player-name {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+
+    color: #FFFFFF !important;
+
+    letter-spacing: -0.3px !important;
+
+    text-shadow:
+        -0.7px 0 #36586a,
+        0.7px 0 #36586a,
+        0 -0.7px #36586a,
+        0 1px #36586a !important;
+}
+
+/* Player level */
+
+body #rn-friends .rn-player-level {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #FFFFFF !important;
+
+    text-shadow:
+        1px 1px #174c63,
+        -1px -1px #174c63 !important;
+}
+
+/* Remove question marks */
+
+body #rn-friends .rn-invite-avatar span {
+    display: none !important;
+}
+
+body #rn-friends .rn-invite-avatar::before,
+body #rn-friends .rn-invite-avatar::after {
+    content: none !important;
+}
+
+/* Decorative panel only */
+
+body #rn-friends {
+    pointer-events: none !important;
+}
+
+@media (max-width: 650px) {
+    body #rn-friends .rn-invite-label {
+        font-size: 10px !important;
+    }
+}

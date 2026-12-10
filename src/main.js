@@ -77,7 +77,6 @@ import MarketScene from './scenes/MarketScene.js';
 import ECommerceSystem from './systems/ECommerceSystem.js';
 import AdvertisingSystem from './systems/AdvertisingSystem.js';
 import QuestSystem from './systems/QuestSystem.js';
-import FriendSystem from './systems/FriendSystem.js';
 import ExperienceSystem from './systems/ExperienceSystem.js';
 
 import CashierPersistence from './systems/CashierPersistence.js';
@@ -273,9 +272,7 @@ document.querySelector('#app').innerHTML = `
             📋 Quests
         </button>
 
-        <button id="friends-button">
-            👥 Friends
-        </button>
+        
     </div>
 `;
 
@@ -342,7 +339,7 @@ class ExtendedMarketScene extends MarketScene {
         }
         this.luxuryShelfIntegration = new LuxuryShelfIntegration(this);
     this.initializeMenuIntegration();
-    this.initializeResetProtection();
+
 
     this.inventory.notify();
 
@@ -381,9 +378,6 @@ class ExtendedMarketScene extends MarketScene {
     this.buildIntegration =
       new BuildIntegration(this);
 
-    this.friendSystem =
-      new FriendSystem(this);
-
     this.visualUpgrade =
       new VisualUpgrade(this);
 
@@ -405,9 +399,6 @@ class ExtendedMarketScene extends MarketScene {
       ?.close?.();
 
     this.questSystem
-      ?.close?.();
-
-    this.friendSystem
       ?.close?.();
 
     this.performanceUpgrade
@@ -528,12 +519,42 @@ import './visuals/HidePerformanceHUD.css';
 
 import './visuals/ClassicBottomHUD.css';
 
-import './visuals/ClassicLogo.css';
 
-import './visuals/ClassicNeighbors.css';
+
 
 import './visuals/QuestHUDIntegration.js';
 
 import './visuals/ClassicQuestHUD.css';
 
 import './visuals/ClassicMenuIcons.js';
+
+import './visuals/SinglePlayerLayout.css';
+
+
+
+import './visuals/ReferenceLayout.css';
+
+import './visuals/ReferenceHUD.js';
+import './visuals/ReferenceHUDCorrection.css';
+
+import './visuals/ReferenceHUDFinal.css';
+
+import './visuals/ReferenceBuildFinal.css';
+
+import './visuals/ReferenceBuildPolish.css';
+
+
+
+import './visuals/ReferenceBuildControls.css';
+
+
+
+import './visuals/ReferenceNormalMenu.js';
+
+import './visuals/NormalMenuIconFix.js';
+
+import './visuals/ClassicFriendsTypography.css';
+
+import './visuals/ClassicRightCards.css';
+
+import './visuals/ClassicQuestPanel.js';

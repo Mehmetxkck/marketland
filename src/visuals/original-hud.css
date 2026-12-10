@@ -14,9 +14,7 @@
     z-index: 35;
 
     pointer-events: none;
-}
-
-.original-quest-button {
+}.original-quest-button {
     position: relative;
 
     width: 57px;
@@ -37,17 +35,13 @@
     cursor: pointer;
 
     pointer-events: auto;
-}
-
-.original-quest-button:hover {
+}.original-quest-button:hover {
     background: #e6f7ff;
 
     box-shadow:
         0 0 0 3px #f4d461,
         0 3px 6px #23475d40;
-}
-
-.quest-portrait {
+}.quest-portrait {
     display: flex;
 
     align-items: center;
@@ -57,9 +51,7 @@
     height: 100%;
 
     font-size: 32px;
-}
-
-.quest-symbol {
+}.quest-symbol {
     position: absolute;
 
     right: -5px;
@@ -84,9 +76,7 @@
     font-weight: 900;
 
     text-shadow: 0 1px 2px #a57526;
-}
-
-.quest-count {
+}.quest-count {
     position: absolute;
 
     top: -5px;
@@ -112,312 +102,28 @@
     font-weight: 900;
 }
 
-/* PERMANENT NEIGHBOR DOCK */
-
-#original-neighbor-dock {
-    position: fixed;
-
-    bottom: 8px;
-    left: 50%;
-
-    transform: translateX(-50%);
-
-    display: flex;
-    align-items: center;
-
-    gap: 6px;
-    padding: 6px;
-
-    width: 630px;
-    max-width: calc(100vw - 24px);
-
-    height: 88px;
-
-    box-sizing: border-box;
-
-    background: linear-gradient(#f4fbff,
-            #b1d5e9);
-
-    border: 2px solid #739fbc;
-    border-radius: 10px;
-
-    box-shadow:
-        inset 0 1px 0 #ffffff,
-        0 3px 8px #23475d40;
-
-    z-index: 30;
-}
-
-#original-neighbor-list {
-    display: flex;
-
-    flex: 1;
-    min-width: 0;
-
-    align-items: center;
-
-    gap: 5px;
-
-    overflow-x: auto;
-    overflow-y: hidden;
-
-    scrollbar-width: none;
-
-    scroll-behavior: smooth;
-}
-
-#original-neighbor-list::-webkit-scrollbar {
-    display: none;
-}
-
-.original-neighbor-card {
-    position: relative;
-
-    display: flex;
-    flex-direction: column;
-
-    align-items: center;
-    justify-content: center;
-
-    flex: 0 0 78px;
-
-    width: 78px;
-    min-width: 78px;
-
-    height: 71px;
-
-    padding: 3px;
-
-    box-sizing: border-box;
-
-    background: linear-gradient(#ffffff,
-            #d7eaf5);
-
-    border: 1px solid #94b7ce;
-    border-radius: 5px;
-
-    color: #345d7b;
-
-    cursor: pointer;
-}
-
-.original-neighbor-card:hover {
-    background: #e8f7ff;
-
-    border-color: #438fc2;
-}
-
-.original-neighbor-avatar {
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    width: 35px;
-    height: 33px;
-
-    font-size: 26px;
-    line-height: 1;
-}
-
-.original-neighbor-level {
-    position: absolute;
-
-    top: 3px;
-    right: 3px;
-
-    padding: 2px 3px;
-
-    background: #fff0a6;
-
-    border: 1px solid #e4c56a;
-    border-radius: 4px;
-
-    color: #9c7322;
-
-    font-size: 9px;
-    font-weight: 900;
-}
-
-.original-neighbor-name {
-    display: block;
-
-    width: 100%;
-
-    margin: 2px 0;
-
-    text-align: center;
-
-    font-size: 11px;
-    font-weight: 800;
-
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.original-neighbor-status {
-    display: block;
-
-    width: 100%;
-
-    padding: 2px 0;
-
-    background: linear-gradient(#9bd65d,
-            #68ad36);
-
-    border-radius: 3px;
-
-    color: #ffffff;
-
-    text-align: center;
-
-    font-size: 9px;
-    font-weight: 800;
-}
-
-.neighbor-visited .original-neighbor-status {
-    background: #8eafc2;
-}
-
-.neighbor-arrow {
-    flex: 0 0 21px;
-
-    width: 21px;
-    height: 48px;
-
-    padding: 0;
-
-    background: linear-gradient(#ffffff,
-            #c1dfef);
-
-    border: 1px solid #91b6ce;
-    border-radius: 5px;
-
-    color: #477e9f;
-
-    font-size: 25px;
-    font-weight: 900;
-
-    cursor: pointer;
-}
-
-.neighbor-arrow:hover {
-    background: #ffffff;
-}
-
-.neighbor-add {
-    display: flex;
-    flex-direction: column;
-
-    align-items: center;
-    justify-content: center;
-
-    flex: 0 0 70px;
-
-    width: 70px;
-    height: 71px;
-
-    padding: 4px;
-
-    background: linear-gradient(#f4ffe4,
-            #b9df8a);
-
-    border: 1px solid #8bb45c;
-    border-radius: 6px;
-
-    color: #518932;
-
-    cursor: pointer;
-}
-
-.neighbor-add span {
-    font-size: 35px;
-    font-weight: 900;
-    line-height: 35px;
-}
-
-.neighbor-add small {
-    font-size: 10px;
-    font-weight: 800;
-}
-
-.original-neighbor-empty {
-    padding: 10px;
-
-    color: #507b97;
-
-    font-size: 12px;
-}
-
 /* RESPONSIVE */
 
-@media (max-width: 850px) {
-    #original-quest-rail {
+@media (max-width: 850px) {#original-quest-rail {
         top: 125px;
         left: 8px;
-    }
-
-    .original-quest-button {
+    }.original-quest-button {
         width: 47px;
         height: 47px;
-    }
-
-    .quest-portrait {
+    }.quest-portrait {
         font-size: 27px;
     }
 }
 
-@media (max-width: 480px) {
-    #original-neighbor-dock {
-        height: 73px;
-
-        bottom: 5px;
-
-        padding: 4px;
-        gap: 3px;
-    }
-
-    .original-neighbor-card {
-        flex-basis: 62px;
-
-        width: 62px;
-        min-width: 62px;
-
-        height: 61px;
-    }
-
-    .original-neighbor-avatar {
-        height: 25px;
-        font-size: 22px;
-    }
-
-    .neighbor-add {
-        flex-basis: 55px;
-        width: 55px;
-        height: 61px;
-    }
-
-    .neighbor-add small {
-        font-size: 9px;
-    }
-
-    #original-quest-rail {
+@media (max-width: 480px) {#original-quest-rail {
         gap: 10px;
-    }
-
-    .original-quest-button {
+    }.original-quest-button {
         width: 40px;
         height: 40px;
-    }
-
-    .quest-portrait {
+    }.quest-portrait {
         font-size: 23px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #original-neighbor-list {
-        scroll-behavior: auto;
-    }
 }

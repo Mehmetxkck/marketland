@@ -26,3 +26,20 @@ htmlcov/
 *.db
 
 backups/.asset-venv/
+
+# Python virtual environments
+.asset-venv/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local dependencies
+node_modules/
+dist/
+
+# macOS
+.DS_Store
+
+# Local project backups
+.*-backup/

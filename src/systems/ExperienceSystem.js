@@ -6,7 +6,6 @@ import { GameConfig } from '../config/GameConfig.js';
 import { toIso } from '../utils/Isometric.js';
 
 const SAVE_KEY = 'marketland-save-v1';
-const FRIEND_KEY = 'marketland-friends-v1';
 
 export default class ExperienceSystem {
     constructor(scene) {
@@ -416,54 +415,7 @@ export default class ExperienceSystem {
         s.attractionSystem.ui?.refresh?.();
     }
 
-    serializeFriends() {
-        const f = this.scene.friendSystem;
 
-        return {
-            version: 1,
-            friends: f.friends,
-            dailyDate: f.dailyDate,
-            visited: [...f.visited],
-            helped: [...f.helped],
-            gifted: [...f.gifted],
-            inbox: f.inbox,
-            statistics: f.statistics
-        };
-    }
-
-    restoreFriends(data) {
-        if (
-            !data ||
-            data.version !== 1 ||
-            !Array.isArray(data.friends)
-        ) {
-            return;
-        }
-
-        const f = this.scene.friendSystem;
-
-        f.friends = data.friends;
-        f.dailyDate = data.dailyDate ?? f.getDate();
-
-        f.visited = new Set(data.visited ?? []);
-        f.helped = new Set(data.helped ?? []);
-        f.gifted = new Set(data.gifted ?? []);
-
-        f.inbox = data.inbox ?? [];
-
-        Object.assign(
-            f.statistics,
-            data.statistics ?? {}
-        );
-
-        localStorage.setItem(
-            FRIEND_KEY,
-            JSON.stringify(data)
-        );
-
-        f.checkDailyReset();
-        f.refresh();
-    }
 
     serializeCards() {
         const s = this.scene;
@@ -539,10 +491,7 @@ export default class ExperienceSystem {
                     this.serializeCleaning(),
 
                 attractions:
-                    this.serializeAttractions(),
-
-                friends:
-                    this.serializeFriends()
+                    this.serializeAttractions()
             };
 
             return snapshot;
@@ -568,10 +517,6 @@ export default class ExperienceSystem {
 
                 this.restoreAttractions(
                     experience.attractions
-                );
-
-                this.restoreFriends(
-                    experience.friends
                 );
             }
 

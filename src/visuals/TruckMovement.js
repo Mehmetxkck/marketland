@@ -1,4 +1,8 @@
-import { toIso } from '../utils/Isometric.js';
+import {
+    TruckRoute,
+    cityToWorld,
+    getTruckDirection
+} from './TruckRoute.js';
 
 export default class TruckMovement {
     constructor(truck) {
@@ -7,99 +11,101 @@ export default class TruckMovement {
 
         this.state = 'waiting';
         this.tween = null;
+        this.readyCount = 0;
 
-        this.parking = {
-            x: truck.position.x,
-            y: truck.position.y
-        };
+        this.point = { ...TruckRoute.entry };
 
-        this.entry = toIso(-2, -15);
-        this.exit = toIso(-2, 5);
+        this.scene.events.on(
+            'update',
+            this.syncPosition,
+            this
+        );
 
-        this.setPosition(this.entry);
         this.setVisible(false);
     }
 
-    setPosition(point) {
-        this.truck.position.x = point.x;
-        this.truck.position.y = point.y;
+    getCityImage() {
+        return this.scene.visualUpgrade
+            ?.cityBackground?.image;
+    }
+
+    syncPosition() {
+        const image = this.getCityImage();
+
+        if (!image) return;
+
+        if (this.state === 'waiting') {
+            this.setVisible(false);
+            return;
+        }
+
+        const world = cityToWorld(
+            this.point,
+            image
+        );
+
+        this.truck.position.x = world.x;
+        this.truck.position.y = world.y;
 
         this.truck.draw();
+
+        this.setVisible(true);
     }
 
     setVisible(visible) {
-        const truck = this.truck;
+        const t = this.truck;
 
-        truck.graphics?.setVisible(visible);
-        truck.truckSprite?.setVisible(visible);
-        truck.status?.setVisible(visible);
-        truck.hitArea?.setVisible(visible);
+        t.graphics?.setVisible(visible);
+        t.truckSprite?.setVisible(visible);
+        t.status?.setVisible(visible);
+        t.hitArea?.setVisible(visible);
 
-        truck.logo?.setVisible(
-            visible && !truck.truckSprite
+        t.logo?.setVisible(
+            visible && !t.truckSprite
         );
 
-        if (visible) {
-            truck.hitArea?.setInteractive({
-                useHandCursor: true
-            });
+        const interactive =
+            visible && this.state === 'parked';
+
+        if (interactive) {
+            if (!t.hitArea.input?.enabled) {
+                t.hitArea.setInteractive({
+                    useHandCursor: true
+                });
+            }
         } else {
-            truck.hitArea?.disableInteractive();
+            t.hitArea?.disableInteractive();
         }
     }
 
-    getDirection(from, to) {
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-
-        if (dy >= 0) {
-            return dx >= 0
-                ? 'frontRight'
-                : 'frontLeft';
-        }
-
-        return dx >= 0
-            ? 'rearRight'
-            : 'rearLeft';
-    }
-
-    moveTo(target, onComplete) {
+    moveTo(target, complete) {
         this.tween?.stop();
 
-        const position = this.truck.position;
-
-        const direction = this.getDirection(
-            position,
-            target
+        this.truck.setDirection(
+            getTruckDirection(this.point, target)
         );
 
-        this.truck.setDirection(direction);
-
         const distance = Math.hypot(
-            target.x - position.x,
-            target.y - position.y
+            target.x - this.point.x,
+            target.y - this.point.y
         );
 
         this.tween = this.scene.tweens.add({
-            targets: position,
+            targets: this.point,
 
             x: target.x,
             y: target.y,
 
             duration: Math.max(
-                300,
-                distance / 100 * 1000
+                250,
+                distance / 125 * 1000
             ),
 
             ease: 'Linear',
 
-            onUpdate: () => {
-                this.truck.draw();
-            },
-
             onComplete: () => {
                 this.tween = null;
-                onComplete?.();
+                complete?.();
             }
         });
     }
@@ -107,57 +113,71 @@ export default class TruckMovement {
     arrive() {
         this.state = 'arriving';
 
-        this.setPosition(this.entry);
-        this.setVisible(true);
+        Object.assign(
+            this.point,
+            TruckRoute.entry
+        );
 
-        this.moveTo(this.parking, () => {
+        this.syncPosition();
+
+        this.moveTo(TruckRoute.parking, () => {
             this.state = 'parked';
+
+            this.syncPosition();
+
+            if (this.readyCount === 0) {
+                this.depart();
+                return;
+            }
+
+            this.truck.playArrivalEffect();
         });
     }
 
     depart() {
         this.state = 'departing';
 
-        this.moveTo(this.exit, () => {
+        this.setVisible(true);
+
+        this.moveTo(TruckRoute.exit, () => {
             this.state = 'waiting';
 
-            this.setPosition(this.entry);
             this.setVisible(false);
+
+            if (this.readyCount > 0) {
+                this.arrive();
+            }
         });
     }
 
     update(readyCount) {
-        if (this.state === 'waiting') {
-            if (readyCount > 0) {
-                this.arrive();
-            } else {
-                this.setVisible(false);
-            }
+        this.readyCount = readyCount;
 
-            return;
-        }
+        if (!this.getCityImage()) return;
 
-        if (this.state === 'parked') {
-            if (readyCount === 0) {
-                this.depart();
-            }
-
+        if (
+            this.state === 'waiting' &&
+            readyCount > 0
+        ) {
+            this.arrive();
             return;
         }
 
         if (
-            this.state === 'departing' &&
-            readyCount > 0
+            this.state === 'parked' &&
+            readyCount === 0
         ) {
-            this.state = 'arriving';
-
-            this.moveTo(this.parking, () => {
-                this.state = 'parked';
-            });
+            this.depart();
         }
     }
 
     destroy() {
+        this.scene.events.off(
+            'update',
+            this.syncPosition,
+            this
+        );
+
         this.tween?.stop();
         this.tween = null;
     }

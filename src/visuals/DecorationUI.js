@@ -230,7 +230,7 @@ export default class DecorationUI {
             '#products-button',
             '#build-button',
             '#quests-button',
-            '#friends-button',
+
             '#advertising-button'
         ];
 
@@ -267,13 +267,8 @@ export default class DecorationUI {
         );
     }
 
-    syncNeighborDock() {
-        document.querySelector(
-            '#original-neighbor-dock'
-        )?.classList.toggle(
-            'decoration-dock-hidden',
-            this.isOpen()
-        );
+    syncDecorationMode() {
+        
 
         document.body.classList.toggle(
             'decoration-mode',
@@ -310,7 +305,7 @@ export default class DecorationUI {
 
         this.panel.classList.remove('hidden');
 
-        this.syncNeighborDock();
+        this.syncDecorationMode();
 
         this.showMessage(
             'Choose a decoration.'
@@ -335,7 +330,7 @@ export default class DecorationUI {
 
         this.selectedType = null;
 
-        this.syncNeighborDock();
+        this.syncDecorationMode();
     }
 
     getCategory(type, decoration) {
@@ -484,7 +479,7 @@ export default class DecorationUI {
         // Keep the horizontal catalog open.
         this.panel.classList.remove('hidden');
 
-        this.syncNeighborDock();
+        this.syncDecorationMode();
 
         document.querySelector('#build-panel')
             ?.classList.add('hidden');
@@ -750,7 +745,7 @@ export default class DecorationUI {
     update() {
         if (!this.isOpen()) return;
 
-        this.syncNeighborDock();
+        this.syncDecorationMode();
 
         if (
             this.selectedType &&
@@ -798,10 +793,6 @@ export default class DecorationUI {
             'decoration-mode'
         );
 
-        document.querySelector(
-            '#original-neighbor-dock'
-        )?.classList.remove(
-            'decoration-dock-hidden'
-        );
+        
     }
 }

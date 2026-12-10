@@ -8,11 +8,9 @@
     --hud-text: #365a76;
     --hud-light: #f5fbff;
     --hud-blue: #b6d9ec;
-    --hud-neighbor-height: 88px;
+    
     --hud-bottom-gap: 8px;
-}
-
-/* ==========================================
+}/* ==========================================
    TOP INFORMATION BAR
    ========================================== */
 
@@ -53,9 +51,7 @@ body #top-bar {
     z-index: 30 !important;
 
     pointer-events: none;
-}
-
-#top-bar .game-logo {
+}#top-bar .game-logo {
     flex: 0 0 auto !important;
 
     padding: 3px 6px !important;
@@ -69,9 +65,7 @@ body #top-bar {
     text-shadow: none !important;
 
     white-space: nowrap;
-}
-
-#top-bar .stat,
+}#top-bar .stat,
 #top-bar>button {
     display: flex !important;
 
@@ -107,43 +101,27 @@ body #top-bar {
     transform: none !important;
 
     white-space: nowrap !important;
-}
-
-#top-bar button,
+}#top-bar button,
 #top-bar #luxury-points {
     pointer-events: auto !important;
-}
-
-#top-bar #level {
+}#top-bar #level {
     background: linear-gradient(#fffbd5,
             #ffe69a) !important;
 
     border-color: #d8b456 !important;
 
     color: #946018 !important;
-}
-
-#top-bar #money {
+}#top-bar #money {
     color: #a47a22 !important;
-}
-
-#top-bar #cash {
+}#top-bar #cash {
     color: #438a2c !important;
-}
-
-#top-bar #customer-count {
+}#top-bar #customer-count {
     color: #397ca8 !important;
-}
-
-#top-bar #total-sales {
+}#top-bar #total-sales {
     color: #388d57 !important;
-}
-
-#top-bar #luxury-points {
+}#top-bar #luxury-points {
     color: #a259a9 !important;
-}
-
-#top-bar .xp-container {
+}#top-bar .xp-container {
     flex: 0 0 115px !important;
 
     width: 115px !important;
@@ -157,30 +135,22 @@ body #top-bar {
     border-radius: 5px !important;
 
     box-shadow: none !important;
-}
-
-#top-bar .xp-label {
+}#top-bar .xp-label {
     font-size: 10px !important;
 
     color: #3d7196 !important;
 
     text-shadow: none !important;
-}
-
-#top-bar .xp-track {
+}#top-bar .xp-track {
     height: 8px !important;
 
     background: #c5dce9 !important;
 
     border-radius: 4px !important;
-}
-
-#top-bar .xp-fill {
+}#top-bar .xp-fill {
     background: linear-gradient(#91d9ff,
             #349fdf) !important;
-}
-
-/* ==========================================
+}/* ==========================================
    MAIN BOTTOM MENU
    ========================================== */
 
@@ -191,7 +161,7 @@ body #bottom-bar {
     left: 50% !important;
     right: auto !important;
 
-    bottom: calc(var(--hud-neighbor-height) + var(--hud-bottom-gap) + 8px) !important;
+    bottom: calc(var(--hud-bottom-gap) + 8px) !important;
 
     transform: translateX(-50%) !important;
 
@@ -224,9 +194,7 @@ body #bottom-bar {
     scrollbar-width: thin;
 
     z-index: 32 !important;
-}
-
-#bottom-bar>button {
+}#bottom-bar>button {
     position: relative !important;
 
     display: flex !important;
@@ -265,23 +233,17 @@ body #bottom-bar {
 
     animation: none !important;
     transform: none !important;
-}
-
-#bottom-bar>button:hover:not(:disabled) {
+}#bottom-bar>button:hover:not(:disabled) {
     background: #c9eaff !important;
 
     border-color: #438fc2 !important;
 
     transform: none !important;
-}
-
-#bottom-bar>button:active:not(:disabled) {
+}#bottom-bar>button:active:not(:disabled) {
     background: #a8d6ef !important;
 
     transform: none !important;
-}
-
-#bottom-bar .market-menu-icon {
+}#bottom-bar .market-menu-icon {
     display: flex !important;
 
     align-items: center !important;
@@ -301,14 +263,10 @@ body #bottom-bar {
 
     animation: none !important;
     transform: none !important;
-}
-
-#bottom-bar .market-menu-icon svg {
+}#bottom-bar .market-menu-icon svg {
     width: 25px !important;
     height: 25px !important;
-}
-
-#bottom-bar .market-menu-label {
+}#bottom-bar .market-menu-label {
     width: 100% !important;
 
     margin-top: 3px !important;
@@ -323,158 +281,16 @@ body #bottom-bar {
 
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-}
-
-#bottom-bar>#advertising-button,
+}#bottom-bar>#advertising-button,
 #bottom-bar>#advertising-button * {
     animation: none !important;
     transform: none !important;
-}
-
-#bottom-bar>#advertising-button.advertising-active-button {
+}#bottom-bar>#advertising-button.advertising-active-button {
     background: linear-gradient(#f3ffd8,
             #a6d960) !important;
 
     border-color: #79b143 !important;
-}
-
-/* ==========================================
-   NEIGHBOR DOCK
-   ========================================== */
-
-body #original-neighbor-dock {
-    position: fixed !important;
-
-    top: auto !important;
-    right: auto !important;
-
-    bottom: var(--hud-bottom-gap) !important;
-    left: 50% !important;
-
-    transform: translateX(-50%) !important;
-
-    display: flex !important;
-
-    align-items: center !important;
-
-    width: 630px !important;
-    max-width: calc(100vw - 24px) !important;
-
-    height: var(--hud-neighbor-height) !important;
-
-    padding: 6px !important;
-    gap: 5px !important;
-
-    box-sizing: border-box !important;
-
-    background: linear-gradient(#f4fbff,
-            #b1d5e9) !important;
-
-    border: 2px solid #739fbc !important;
-    border-radius: 8px !important;
-
-    box-shadow: 0 3px 8px #23475d40 !important;
-
-    z-index: 31 !important;
-}
-
-#original-neighbor-list {
-    display: flex !important;
-
-    flex: 1 1 0 !important;
-
-    width: 0 !important;
-    min-width: 0 !important;
-
-    gap: 5px !important;
-
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-
-    scrollbar-width: none !important;
-}
-
-#original-neighbor-dock button {
-    margin: 0 !important;
-
-    text-shadow: none !important;
-
-    transform: none !important;
-
-    box-shadow: 0 1px 2px #23475d20 !important;
-}
-
-#original-neighbor-dock .neighbor-arrow {
-    flex: 0 0 24px !important;
-
-    width: 24px !important;
-    min-width: 24px !important;
-    max-width: 24px !important;
-
-    height: 48px !important;
-    min-height: 48px !important;
-
-    padding: 0 !important;
-
-    background: linear-gradient(#ffffff,
-            #c1dfef) !important;
-
-    border: 1px solid #91b6ce !important;
-    border-radius: 5px !important;
-
-    color: #477e9f !important;
-
-    font-size: 25px !important;
-}
-
-#original-neighbor-dock .original-neighbor-card {
-    flex: 0 0 78px !important;
-
-    width: 78px !important;
-    min-width: 78px !important;
-    max-width: 78px !important;
-
-    height: 71px !important;
-    min-height: 71px !important;
-
-    padding: 3px !important;
-
-    text-shadow: none !important;
-
-    box-shadow: none !important;
-
-    transform: none !important;
-}
-
-#original-neighbor-dock .neighbor-add {
-    flex: 0 0 70px !important;
-
-    width: 70px !important;
-    min-width: 70px !important;
-    max-width: 70px !important;
-
-    height: 71px !important;
-    min-height: 71px !important;
-
-    padding: 3px !important;
-
-    background: linear-gradient(#f4ffe4,
-            #b9df8a) !important;
-
-    border: 1px solid #8bb45c !important;
-
-    color: #518932 !important;
-
-    text-shadow: none !important;
-}
-
-#original-neighbor-dock .original-neighbor-name,
-#original-neighbor-dock .original-neighbor-status,
-#original-neighbor-dock .original-neighbor-level {
-    text-shadow: none !important;
-}
-
-/* ==========================================
+}/* ==========================================
    LEFT QUEST BUTTONS
    ========================================== */
 
@@ -490,9 +306,7 @@ body #original-quest-rail {
     gap: 13px !important;
 
     z-index: 35 !important;
-}
-
-#original-quest-rail .original-quest-button {
+}#original-quest-rail .original-quest-button {
     flex: 0 0 55px !important;
 
     width: 55px !important;
@@ -513,15 +327,11 @@ body #original-quest-rail {
     text-shadow: none !important;
 
     transform: none !important;
-}
-
-#original-quest-rail .quest-portrait {
+}#original-quest-rail .quest-portrait {
     font-size: 30px !important;
 
     text-shadow: none !important;
-}
-
-/* ==========================================
+}/* ==========================================
    RIGHT SIDE CARD BUTTONS
    ========================================== */
 
@@ -535,35 +345,18 @@ body #original-quest-rail {
     text-shadow: none !important;
 
     transform: none !important;
-}
-
-#shopper-card-button *,
+}#shopper-card-button *,
 #product-card-button *,
 #quick-delivery-card-button * {
     text-shadow: none !important;
-}
-
-/* ==========================================
-   DECORATION MODE
-   ========================================== */
-
-body #original-neighbor-dock.decoration-dock-hidden,
-body.decoration-mode #original-neighbor-dock {
-    display: none !important;
-}
-
-body.decoration-mode #bottom-bar {
+}body.decoration-mode #bottom-bar {
     bottom: 285px !important;
-}
-
-body #decoration-panel {
+}body #decoration-panel {
     max-height: 270px !important;
 
     overflow-x: hidden !important;
     overflow-y: auto !important;
-}
-
-#decoration-panel button {
+}#decoration-panel button {
     width: auto;
 
     min-width: 0 !important;
@@ -576,47 +369,33 @@ body #decoration-panel {
     transform: none !important;
 
     box-shadow: none !important;
-}
-
-#decoration-panel #close-decorations {
+}#decoration-panel #close-decorations {
     width: 25px !important;
     min-width: 25px !important;
 
     height: 25px !important;
-}
-
-#decoration-panel .decoration-arrow {
+}#decoration-panel .decoration-arrow {
     width: 25px !important;
     min-width: 25px !important;
 
     height: 75px !important;
-}
-
-#decoration-panel .decoration-card button {
+}#decoration-panel .decoration-card button {
     width: 100% !important;
 
     height: 23px !important;
     min-height: 23px !important;
 
     padding: 2px 4px !important;
-}
-
-#decoration-panel .decoration-card {
+}#decoration-panel .decoration-card {
     flex-shrink: 0 !important;
-}
-
-#decoration-panel .decoration-category-button {
+}#decoration-panel .decoration-category-button {
     flex-shrink: 0 !important;
 
     height: 25px !important;
-}
-
-#decoration-panel #decoration-rotate,
+}#decoration-panel #decoration-rotate,
 #decoration-panel #decoration-cancel {
     height: 26px !important;
-}
-
-/* ==========================================
+}/* ==========================================
    GAME PANELS
    ========================================== */
 
@@ -624,7 +403,6 @@ body #shop-panel,
 body #product-panel,
 body #build-panel,
 body #quests-panel,
-body #friends-panel,
 body #advertising-panel,
 body #ecommerce-panel {
     bottom: 175px !important;
@@ -646,23 +424,17 @@ body #ecommerce-panel {
    RESPONSIVE
    ========================================== */
 
-@media (max-width: 850px) {
-
-    #top-bar .game-logo {
+@media (max-width: 850px) {#top-bar .game-logo {
         font-size: 16px !important;
-    }
-
-    #top-bar .stat,
-    #top-bar>button {
+    }#top-bar .stat,
+#top-bar>button {
         height: 27px !important;
         min-height: 27px !important;
 
         padding: 3px 6px !important;
 
         font-size: 11px !important;
-    }
-
-    #bottom-bar>button {
+    }#bottom-bar>button {
         flex-basis: 53px !important;
 
         width: 53px !important;
@@ -671,14 +443,10 @@ body #ecommerce-panel {
 
         height: 49px !important;
         min-height: 49px !important;
-    }
-
-    body #original-quest-rail {
+    }body #original-quest-rail {
         top: 130px !important;
         left: 8px !important;
-    }
-
-    #original-quest-rail .original-quest-button {
+    }#original-quest-rail .original-quest-button {
         flex-basis: 46px !important;
 
         width: 46px !important;
@@ -691,81 +459,34 @@ body #ecommerce-panel {
     }
 }
 
-@media (max-width: 480px) {
-
-    :root {
-        --hud-neighbor-height: 73px;
+@media (max-width: 480px) {:root {
+        
         --hud-bottom-gap: 5px;
-    }
-
-    body #top-bar {
+    }body #top-bar {
         top: 4px !important;
 
         max-width: calc(100vw - 10px) !important;
 
         gap: 3px !important;
         padding: 4px !important;
-    }
-
-    #top-bar .game-logo {
+    }#top-bar .game-logo {
         font-size: 14px !important;
-    }
-
-    #top-bar .stat,
-    #top-bar>button {
+    }#top-bar .stat,
+#top-bar>button {
         font-size: 10px !important;
-    }
-
-    body #bottom-bar {
+    }body #bottom-bar {
         max-width: calc(100vw - 10px) !important;
-    }
-
-    #bottom-bar>button {
+    }#bottom-bar>button {
         flex-basis: 47px !important;
 
         width: 47px !important;
         min-width: 47px !important;
         max-width: 47px !important;
-    }
-
-    body #original-neighbor-dock {
-        max-width: calc(100vw - 10px) !important;
-
-        padding: 4px !important;
-        gap: 3px !important;
-    }
-
-    #original-neighbor-dock .original-neighbor-card {
-        flex-basis: 62px !important;
-
-        width: 62px !important;
-        min-width: 62px !important;
-        max-width: 62px !important;
-
-        height: 61px !important;
-        min-height: 61px !important;
-    }
-
-    #original-neighbor-dock .neighbor-add {
-        flex-basis: 55px !important;
-
-        width: 55px !important;
-        min-width: 55px !important;
-        max-width: 55px !important;
-
-        height: 61px !important;
-        min-height: 61px !important;
-    }
-
-    body.decoration-mode #bottom-bar {
+    }body.decoration-mode #bottom-bar {
         bottom: 280px !important;
-    }
-
-    body #original-quest-rail {
+    }body #original-quest-rail {
         top: 155px !important;
-    }
-
-    #original-quest-rail .original-quest-button {
+    }#original-quest-rail .original-quest-button {
         flex-basis: 40px !important;
 
         width: 40px !important;
@@ -776,12 +497,7 @@ body #ecommerce-panel {
         min-height: 40px !important;
         max-height: 40px !important;
     }
-}
-
-/* Keep hidden elements hidden */
-
-body #original-neighbor-dock.hidden,
-body #decoration-panel.hidden,
+}body #decoration-panel.hidden,
 body #bottom-bar.hidden,
 body #top-bar.hidden {
     display: none !important;

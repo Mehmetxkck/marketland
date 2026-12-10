@@ -1,0 +1,471 @@
+/* ==============================
+   ORIGINAL MARKETLAND TOP HUD
+   ============================== */
+
+body #top-bar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: auto !important;
+    left: 50% !important;
+    right: auto !important;
+
+    transform: translateX(-50%) !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: min(666px, 98vw) !important;
+    height: 41px !important;
+    min-height: 41px !important;
+
+    gap: 5px !important;
+    padding: 4px 7px !important;
+    box-sizing: border-box !important;
+
+    background: #edf7fa !important;
+    border: 3px solid #fff !important;
+    border-top: none !important;
+    border-radius: 0 0 7px 7px !important;
+
+    box-shadow: 0 2px 3px #0002 !important;
+    z-index: 11000 !important;
+}
+
+body #top-bar .game-logo {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+
+    flex: 0 0 118px !important;
+    width: 118px !important;
+    height: 30px !important;
+
+    gap: 4px !important;
+    padding: 0 !important;
+
+    background: none !important;
+    mix-blend-mode: normal !important;
+
+    font-family: Arial, sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    color: #345b70 !important;
+
+    cursor: pointer;
+}
+
+.classic-store-profile {
+    width: 27px;
+    height: 29px;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+[data-store-name] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body #top-bar .stat,
+body #top-bar #luxury-points {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    height: 21px !important;
+    min-height: 21px !important;
+    min-width: 0 !important;
+
+    padding: 0 5px !important;
+
+    background: #c8d9e4 !important;
+    border: none !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    white-space: nowrap;
+}
+
+body #top-bar .stat img,
+body #top-bar #luxury-points img {
+    width: 29px !important;
+    height: 29px !important;
+    object-fit: contain !important;
+}
+
+body #top-bar #money {
+    order: 1;
+    flex: 1;
+    color: #806019 !important;
+}
+
+body #top-bar #cash {
+    order: 2;
+    flex: 0 0 65px;
+    color: #356b28 !important;
+}
+
+body #top-bar #luxury-points {
+    order: 4;
+    flex: 1;
+    color: #9c329b !important;
+}
+
+body #top-bar #level {
+    order: 5;
+    flex: 0 0 38px;
+    color: #fff !important;
+    background: url('/assets/icons/xp-star.png')
+        center / contain no-repeat !important;
+    height: 33px !important;
+    text-shadow: 0 1px 2px #14536b;
+}
+
+body #top-bar .xp-container {
+    order: 6;
+    flex: 1;
+    min-width: 65px !important;
+    height: 21px !important;
+    padding: 0 4px !important;
+
+    background: #a9d8e8 !important;
+    border: none !important;
+    border-radius: 5px !important;
+}
+
+body #top-bar .xp-label {
+    color: #23637c !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    white-space: nowrap;
+}
+
+body #top-bar .xp-track,
+body #top-bar #customer-count,
+body #top-bar #total-sales,
+body #top-bar #satisfaction,
+body #top-bar #security,
+body #top-bar #cleanliness,
+body #top-bar #performance-button {
+    display: none !important;
+}
+
+body #top-bar .classic-hud-action {
+    flex: 0 0 23px !important;
+    width: 23px !important;
+    height: 23px !important;
+
+    min-width: 0 !important;
+    min-height: 0 !important;
+
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+.classic-hud-action img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#classic-cash-add {
+    order: 3;
+}
+
+#classic-fullscreen {
+    order: 7;
+}
+
+#classic-settings {
+    order: 8;
+}
+
+/* ==============================
+   NORMAL SINGLE PLAYER MENU
+   ============================== */
+
+body #bottom-bar {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 0 !important;
+
+    transform: translateX(-50%) !important;
+
+    width: min(710px, 96vw) !important;
+    min-height: 55px !important;
+    height: auto !important;
+
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+
+    gap: 3px !important;
+    padding: 4px !important;
+
+    background: linear-gradient(
+        #b4d1de,
+        #e6f4fa
+    ) !important;
+
+    border: 3px solid #fff !important;
+    border-bottom: none !important;
+    border-radius: 11px 11px 0 0 !important;
+
+    box-shadow: 0 0 0 1px #8db2c4 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+}
+
+body #bottom-bar > button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: 54px !important;
+
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+
+    color: #35596b !important;
+    padding: 2px !important;
+}
+
+body #bottom-bar > button:hover {
+    background: #f3fcff !important;
+    border-color: #9dbdce !important;
+}
+
+body #bottom-bar .market-menu-icon,
+body #bottom-bar .marketland-menu-icon {
+    width: 34px !important;
+    height: 34px !important;
+}
+
+body #bottom-bar .market-menu-label {
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    color: #35596b !important;
+}
+
+body:has(#build-panel:not(.hidden)) #bottom-bar {
+    display: none !important;
+}
+
+/* ==============================
+   ORIGINAL BUILD PANEL
+   ============================== */
+
+body #build-panel.classic-build {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 0 !important;
+
+    transform: translateX(-50%) !important;
+
+    width: min(710px, 96vw) !important;
+    height: auto !important;
+
+    padding: 20px 8px 5px !important;
+
+    background: linear-gradient(
+        #b0ceda,
+        #e3f3fa
+    ) !important;
+
+    border: 3px solid white !important;
+    border-bottom: none !important;
+    border-radius: 12px 12px 0 0 !important;
+
+    box-shadow: 0 0 0 1px #9cbcca !important;
+    overflow: visible !important;
+}
+
+body #build-panel.classic-build.hidden {
+    display: none !important;
+}
+
+body .classic-build .cb-header {
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body .classic-build #build-status {
+    position: absolute !important;
+    bottom: calc(100% + 45px);
+    left: 0;
+
+    padding: 3px !important;
+    background: transparent !important;
+    color: white !important;
+    font-size: 12px !important;
+    text-shadow: 0 1px 3px #344e58;
+}
+
+body .classic-build #finish-building {
+    position: absolute !important;
+    right: 13px;
+    top: -33px;
+
+    width: 60px !important;
+    height: 60px !important;
+    padding: 0 !important;
+
+    background: url('/assets/classic-hud/finish.png')
+        center / contain no-repeat !important;
+
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 0 !important;
+}
+
+body .classic-build #cb-build-tab {
+    position: absolute;
+    left: 6px;
+    bottom: 4px;
+
+    width: 25px !important;
+    height: 25px !important;
+
+    font-size: 0 !important;
+    padding: 0 !important;
+}
+
+body .classic-build #cb-build-tab img {
+    width: 22px !important;
+    height: 22px !important;
+}
+
+body .classic-build #cb-inventory-tab {
+    position: absolute;
+    right: 5px;
+    top: 36px;
+
+    width: 72px !important;
+    height: 80px !important;
+}
+
+body .classic-build .cb-categories {
+    position: absolute;
+    top: -29px;
+    left: 3px;
+    right: 80px;
+
+    display: flex !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+
+    height: 40px;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+body .classic-build .cb-categories button {
+    flex: 0 1 39px !important;
+    min-width: 0 !important;
+    height: 39px !important;
+
+    padding: 2px !important;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 6px 6px 0 0 !important;
+}
+
+body .classic-build .cb-categories button.active {
+    background: #edf8fc !important;
+    border: 2px solid white !important;
+}
+
+body .classic-build .cb-categories img {
+    width: 31px !important;
+    height: 31px !important;
+}
+
+body .classic-build .cb-categories small {
+    display: none !important;
+}
+
+body .classic-build .cb-catalog {
+    margin: 0 75px 0 25px !important;
+    padding: 6px !important;
+
+    gap: 4px !important;
+
+    background: #eaf7fb !important;
+    border-radius: 11px !important;
+}
+
+body .classic-build #cb-items {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+}
+
+body .classic-build .cb-navigation {
+    gap: 3px !important;
+}
+
+body .classic-build .cb-navigation button {
+    width: 26px !important;
+    height: 35px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+body .classic-build .cb-navigation img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+}
+
+body .classic-build .cb-footer {
+    margin: 4px 75px 0 30px !important;
+    padding: 0 !important;
+    gap: 3px !important;
+    background: transparent !important;
+}
+
+body .classic-build .cb-footer button {
+    min-height: 20px !important;
+    padding: 2px 5px !important;
+    font-size: 10px !important;
+}
+
+body .classic-build #cb-items .cb-card {
+    min-width: 0 !important;
+    border: 1px solid #a1c1cf !important;
+    border-radius: 0 !important;
+    background: #bed8e2 !important;
+    box-shadow: none !important;
+}
+
+body .classic-build #cb-items .cb-card.locked {
+    position: relative;
+}
+
+body .classic-build #cb-items .cb-card.locked::after {
+    content: '';
+    position: absolute;
+    inset: 20px 10px;
+
+    background: url('/assets/classic-hud/locked.png')
+        center / 32px auto no-repeat;
+
+    pointer-events: none;
+}

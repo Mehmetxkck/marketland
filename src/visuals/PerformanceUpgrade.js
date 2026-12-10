@@ -90,22 +90,6 @@ const ICONS = {
             stroke="#ab956d" stroke-width="2"/>
     `,
 
-    'friends-button': `
-        <circle cx="12" cy="13" r="8"
-            fill="#edbf95"/>
-        <circle cx="30" cy="13" r="8"
-            fill="#dca578"/>
-        <path d="M4 10q8-14 16 0"
-            fill="#795136"/>
-        <path d="M22 10q8-14 16 0"
-            fill="#4c382b"/>
-        <rect x="3" y="22" width="19" height="17"
-            rx="7" fill="#75a9d2"/>
-        <rect x="21" y="22" width="19" height="17"
-            rx="7" fill="#e594ae"/>
-        <path d="M9 16q3 3 6 0M27 16q3 3 6 0"
-            stroke="#a36a4a" fill="none"/>
-    `,
 
     'advertising-button': `
         <path d="M5 15h10L34 5v30L15 25H5z"
@@ -141,7 +125,6 @@ const TOOLTIPS = {
     'decorate-button': 'Decorate your market and earn luxury points',
     'build-button': 'Move furniture and expand your market',
     'quests-button': 'Complete quests and collect rewards',
-    'friends-button': 'Visit neighbors and exchange gifts',
     'advertising-button': 'Attract more customers with advertising',
     'save-game-button': 'Save and manage your market progress'
 };
