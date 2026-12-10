@@ -527,3 +527,5 @@ import './visuals/BuildAssets.js';
 import './visuals/HidePerformanceHUD.css';
 
 import './visuals/ClassicBottomHUD.css';
+
+import './visuals/ClassicLogo.css';
