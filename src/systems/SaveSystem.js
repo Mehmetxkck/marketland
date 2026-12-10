@@ -862,6 +862,9 @@ export default class SaveSystem {
                         } else {
                             s.advertisingSystem
                                 .statistics.campaignsCompleted++;
+                            s.time.delayedCall(300, () => {
+                                s.advertisingSystem.ui.showCampaignCompleted(campaign);
+                            });
                         }
                     }
                 }

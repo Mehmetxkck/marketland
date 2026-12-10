@@ -1,3 +1,4 @@
+import { showCampaignCompleted } from './CampaignCompleted.js';
 import './advertising.css';
 
 export default class AdvertisingUI {
@@ -133,6 +134,11 @@ export default class AdvertisingUI {
 
     close() {
         this.panel.classList.add('hidden');
+    }
+
+    showCampaignCompleted(campaign) {
+        this.close();
+        showCampaignCompleted(this.scene, campaign);
     }
 
     formatTime(seconds) {

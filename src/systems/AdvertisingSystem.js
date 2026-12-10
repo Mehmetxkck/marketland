@@ -192,7 +192,8 @@ export default class AdvertisingSystem {
     finishCampaign() {
         if (!this.activeCampaign) return;
 
-        const name = this.activeCampaign.name;
+        const completedCampaign = this.activeCampaign;
+        const name = completedCampaign.name;
 
         this.activeCampaign = null;
 
@@ -205,6 +206,7 @@ export default class AdvertisingSystem {
         );
 
         this.ui.refresh();
+        this.ui.showCampaignCompleted(completedCampaign);
     }
 
     cancelCampaign() {
