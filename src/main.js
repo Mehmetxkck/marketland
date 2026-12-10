@@ -1,3 +1,9 @@
+
+import {
+    registerIndividualProducts,
+    installProductShelfIntegration
+} from './systems/ProductShelfIntegration.js';
+
 import ProductInventory from './systems/ProductInventory.js';
 
 import LuxuryShelfIntegration, {
@@ -118,6 +124,8 @@ import './visuals/HUDLayoutFix.css';
 
 registerExpandedCatalog();
 registerOriginalShelfCatalog();
+registerIndividualProducts();
+installProductShelfIntegration();
 
 setupExpandedFurniture();
 

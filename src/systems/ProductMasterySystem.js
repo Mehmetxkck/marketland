@@ -1,11 +1,19 @@
 import CustomerSystem from './CustomerSystem.js';
 
+import {
+    getDefaultProduct
+} from '../data/ProductCatalog.js';
+
 const SAVE_KEY = 'marketland-product-mastery-v1';
 
 export const MasteryThresholds = {
     silver: 100,
     gold: 500
 };
+
+export function normalizeProductId(type) {
+    return getDefaultProduct(type)?.id ?? type;
+}
 
 export class ProductMasterySystem {
     constructor() {
@@ -14,7 +22,9 @@ export class ProductMasterySystem {
     }
 
     getSold(type) {
-        return this.sales[type] ?? 0;
+        const id = normalizeProductId(type);
+
+        return this.sales[id] ?? 0;
     }
 
     getStars(type) {
@@ -55,14 +65,16 @@ export class ProductMasterySystem {
         if (
             typeof type !== 'string' ||
             !type ||
-            !Number.isInteger(quantity) ||
+            !Number.isSafeInteger(quantity) ||
             quantity <= 0
         ) {
             return false;
         }
 
-        this.sales[type] =
-            this.getSold(type) + quantity;
+        const id = normalizeProductId(type);
+
+        this.sales[id] =
+            this.getSold(id) + quantity;
 
         this.save();
 
@@ -100,14 +112,28 @@ export class ProductMasterySystem {
                 return;
             }
 
-            this.sales = Object.fromEntries(
-                Object.entries(data).filter(
-                    ([type, quantity]) =>
-                        typeof type === 'string' &&
-                        Number.isInteger(quantity) &&
-                        quantity >= 0
-                )
-            );
+            const migrated = Object.create(null);
+
+            for (const [type, quantity] of
+                Object.entries(data)) {
+
+                if (
+                    !Number.isSafeInteger(quantity) ||
+                    quantity < 0
+                ) {
+                    continue;
+                }
+
+                const id = normalizeProductId(type);
+
+                migrated[id] =
+                    (migrated[id] ?? 0) + quantity;
+            }
+
+            this.sales = migrated;
+
+            this.save();
+
         } catch (error) {
             console.warn(
                 'Mastery load failed:',
@@ -117,7 +143,7 @@ export class ProductMasterySystem {
     }
 
     reset() {
-        this.sales = {};
+        this.sales = Object.create(null);
         this.save();
     }
 }
@@ -159,6 +185,7 @@ export function installProductMastery() {
             for (const item of basket.slice(0, sold)) {
                 const type =
                     item.productId ??
+                    item.product?.productId ??
                     item.type ??
                     item.shelf?.type;
 
