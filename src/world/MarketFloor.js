@@ -1,7 +1,3 @@
-import {
-    installFloorTileDebug
-} from '../visuals/FloorTileDebug.js';
-
 import { GameConfig } from '../config/GameConfig.js';
 
 import {
@@ -27,7 +23,6 @@ export default class MarketFloor {
             new FloorTileRenderer(this);
 
         this.draw();
-        installFloorTileDebug(scene);
     }
 
     polygon(points, color, alpha = 1) {

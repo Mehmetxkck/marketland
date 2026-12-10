@@ -104,3 +104,117 @@
     opacity: .5;
     cursor: default;
 }
+
+#wallpaper-editor {
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.wp-wall-label {
+    font-size: 12px;
+    font-weight: bold;
+    margin: 10px 0 5px;
+}
+
+.wp-sections {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.wp-section {
+    width: 48px;
+    height: 65px;
+    border: 2px solid #718b9b;
+    border-bottom-width: 7px;
+    border-radius: 3px;
+    color: #304653;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.wp-section:hover {
+    outline: 3px solid #81bc42;
+    outline-offset: 1px;
+}
+
+.wp-inventory-info {
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #b5c9d5;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.wp-quantity {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: 12px 0;
+}
+
+.wp-quantity button {
+    width: 32px;
+    height: 30px;
+    border: 1px solid #7295a7;
+    border-radius: 5px;
+    background: #fff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.wp-message {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #527b31;
+}
+
+.wp-place {
+    margin-left: 6px;
+    padding: 10px 20px;
+    border: 1px solid #517f25;
+    border-radius: 6px;
+    background: linear-gradient(#a2cf5a, #6b9f2c);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.wp-place:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+#wallpaper-placement-status {
+    position: fixed;
+    left: 50%;
+    top: 120px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border: 3px solid white;
+    border-radius: 10px;
+    background: #e6f0f6;
+    color: #36566a;
+    box-shadow: 0 3px 12px #0003;
+    font-size: 13px;
+}
+
+#wallpaper-placement-status[hidden] {
+    display: none !important;
+}
+
+#wallpaper-placement-status button {
+    padding: 5px 10px;
+    border: 1px solid #b34b3d;
+    border-radius: 5px;
+    background: #d96150;
+    color: white;
+    cursor: pointer;
+}

@@ -1,3 +1,15 @@
+import FloorTilePlacement from './visuals/FloorTilePlacement.js';
+
+import {
+    preloadWallDecorations
+} from './visuals/WallDecorationAssets.js';
+
+import WallDecorationPlacement from './visuals/WallDecorationPlacement.js';
+import {
+    installWallDecorationIntegration
+} from './visuals/WallDecorationIntegration.js';
+
+import WallpaperPlacement from './visuals/WallpaperPlacement.js';
 import WallpaperUI from './visuals/WallpaperUI.js';
 import './visuals/wallpapers.css';
 import WallEditor from './visuals/WallEditor.js';
@@ -248,6 +260,7 @@ class ExtendedMarketScene extends MarketScene {
     }
 
     preloadOriginalShelves(this);
+    preloadWallDecorations(this);
         preloadLuxuryShelfIcon(this);
   }
 
@@ -259,6 +272,15 @@ class ExtendedMarketScene extends MarketScene {
 
     this.wallEditor = new WallEditor(this);
         this.wallpaperUI = new WallpaperUI(this);
+        this.wallDecorationPlacement =
+            new WallDecorationPlacement(this);
+        this.floorTilePlacement =
+            new FloorTilePlacement(this);
+
+
+        this.wallpaperPlacement =
+            new WallpaperPlacement(this);
+
 
         this.productSelection = new ProductSelection(this);
 
@@ -451,6 +473,8 @@ const config = {
   disableContextMenu: true
 };
 
+installWallDecorationIntegration();
+
 const game = new Phaser.Game(config);
 
 if (import.meta.env.DEV) {
@@ -461,3 +485,5 @@ import './systems/ProductMasterySystem.js';
 import './visuals/ProductMasteryUI.js';
 
 import './visuals/BuildAssets.js';
+
+

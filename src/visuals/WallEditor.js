@@ -103,6 +103,9 @@ export default class WallEditor {
     }
 
     start() {
+        this.scene.floorTilePlacement?.stop(false);
+        this.scene.wallDecorationPlacement?.stop(false);
+        this.scene.wallpaperPlacement?.stop();
         if (!this.build.active) return;
 
         if (this.scene.customerSystem.customers.length) {

@@ -473,3 +473,253 @@
 #sell-window[hidden] {
     display: none !important;
 }
+
+.cb-wallpaper-item {
+    position: relative;
+}
+
+.cb-wallpaper-sample {
+    width: 58px;
+    height: 76px;
+    border: 2px solid #a4b1b7;
+    border-bottom: 8px solid #718b9b;
+    border-top: 5px solid #f5f5f0;
+    border-radius: 2px;
+    box-shadow: 3px 4px 5px #0002;
+    transform: skewY(-12deg);
+}
+
+.cb-wallpaper-stock {
+    font-size: 10px;
+    font-weight: bold;
+    color: #64863c;
+    white-space: nowrap;
+}
+
+.cb-wallpaper-quantity {
+    display: flex;
+    justify-content: center;
+    margin: 2px 0;
+}
+
+.cb-wallpaper-quantity input {
+    width: 45px;
+    height: 20px;
+    border: 1px solid #a4b8c2;
+    border-radius: 4px;
+    text-align: center;
+    background: white;
+    color: #36566a;
+    font-size: 11px;
+}
+
+.cb-wallpaper-item button[data-place-wallpaper] {
+    background: linear-gradient(#a3ce61, #70a438);
+    color: white;
+    font-weight: bold;
+}
+
+
+.wall-decoration-icon {
+    font-size: 48px;
+    line-height: 1;
+}
+
+.wall-decoration-luxury {
+    font-size: 11px;
+    color: #b3499e;
+    font-weight: bold;
+}
+
+#edit-wall-decorations {
+    padding: 5px 8px;
+    background: linear-gradient(#80b8d5, #528bad);
+    color: white;
+    border: 1px solid #467a98;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#wall-decoration-status {
+    position: fixed;
+    left: 50%;
+    top: 120px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    background: #e6f0f6;
+    border: 3px solid white;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #0003;
+    color: #36566a;
+    font-size: 13px;
+}
+
+#wall-decoration-status[hidden] {
+    display: none !important;
+}
+
+#wall-decoration-status button {
+    padding: 6px 12px;
+    border: 1px solid #709d38;
+    border-radius: 5px;
+    background: linear-gradient(#a1cf58, #6b9f2c);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#wall-decoration-status button:last-child {
+    background: #d96150;
+    border-color: #b34b3d;
+}
+
+
+.original-wall-decoration-image {
+    width: 76px;
+    height: 82px;
+    object-fit: contain;
+    image-rendering: auto;
+    pointer-events: none;
+    user-select: none;
+}
+
+
+#floor-placement-status {
+    position: fixed;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 280px;
+    padding: 12px 16px;
+
+    background: #e6f0f6;
+    border: 3px solid white;
+    border-radius: 10px;
+
+    box-shadow: 0 3px 12px #0003;
+
+    color: #36566a;
+    font-size: 13px;
+}
+
+#floor-placement-status[hidden] {
+    display: none !important;
+}
+
+.floor-placement-swatch {
+    width: 38px;
+    height: 38px;
+    transform: rotate(45deg) scaleY(.6);
+
+    border: 2px solid #82918c;
+    border-radius: 2px;
+}
+
+.floor-placement-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
+.floor-placement-info small {
+    font-size: 10px;
+    color: #637f90;
+}
+
+#floor-placement-status button {
+    padding: 7px 12px;
+
+    background: linear-gradient(
+        #e9806b,
+        #c95142
+    );
+
+    border: 1px solid #b34b3d;
+    border-radius: 5px;
+
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+.cb-floor-sample {
+    width: 66px;
+    height: 66px;
+
+    background-color: var(--floor-color);
+
+    transform: rotate(45deg) scaleY(.55);
+
+    border: 1px solid #929b95;
+
+    box-shadow:
+        4px 4px 0 #8b918b,
+        inset 0 0 0 3px #ffffff20;
+
+    pointer-events: none;
+}
+
+.cb-floor-sample[data-floor-style="wood"] {
+    background-image:
+        repeating-linear-gradient(
+            90deg,
+            #ffffff12 0px,
+            #ffffff12 13px,
+            #79553599 14px,
+            transparent 15px
+        );
+}
+
+.cb-floor-sample[data-floor-style="marble"],
+.cb-floor-sample[data-floor-style="luxury"] {
+    background-image:
+        repeating-linear-gradient(
+            125deg,
+            transparent 0px,
+            transparent 15px,
+            #81765c44 16px,
+            transparent 18px,
+            transparent 25px
+        );
+}
+
+.cb-floor-stock {
+    font-size: 11px;
+    font-weight: bold;
+    color: #507b92;
+}
+
+.cb-floor-quantity {
+    display: flex;
+    justify-content: center;
+}
+
+.cb-floor-quantity input {
+    width: 55px;
+    height: 23px;
+
+    border: 1px solid #9cb3be;
+    border-radius: 4px;
+
+    background: white;
+    color: #36566a;
+
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+

@@ -121,7 +121,12 @@ export default class BuildSystem {
         });
 
         this.scene.input.on('pointerup', pointer => {
-            if (this.scene.wallEditor?.active) return;
+            if (
+                    this.scene.wallEditor?.active ||
+                    this.scene.wallpaperPlacement?.active ||
+                    this.scene.wallDecorationPlacement?.active ||
+                    this.scene.floorTilePlacement?.active
+                ) return;
             if (!this.active) return;
             if (wasPlacing) return;
             if (pointer.button !== 0) return;

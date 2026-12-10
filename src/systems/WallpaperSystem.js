@@ -1,8 +1,10 @@
-export const WallpaperCatalog = {
+import { GameConfig } from '../config/GameConfig.js';
+
+export const WallpaperCatalog = Object.freeze({
     classic: {
         name: 'Classic Blue',
-        color: 0x94b0c0,
-        price: 0
+        color: 0x8ba7b5,
+        price: 50
     },
     cream: {
         name: 'Cream',
@@ -29,55 +31,226 @@ export const WallpaperCatalog = {
         color: 0xd5b777,
         price: 750
     }
+});
+
+export const WallpaperState = {
+    left: [],
+    right: [],
+    inventory: {}
 };
 
-export const wallpapers = {
-    left: 'classic',
-    right: 'classic'
-};
+export function isValidWallpaper(id) {
+    return Object.hasOwn(WallpaperCatalog, id);
+}
 
-export function getWallpaper(side) {
-    return WallpaperCatalog[wallpapers[side]]
+export function getWallSectionCount(side) {
+    if (side === 'left') {
+        return Math.ceil(GameConfig.mapHeight / 2);
+    }
+
+    if (side === 'right') {
+        return Math.ceil(GameConfig.mapWidth / 2);
+    }
+
+    return 0;
+}
+
+export function syncWallSections() {
+    for (const side of ['left', 'right']) {
+        const count = getWallSectionCount(side);
+
+        while (WallpaperState[side].length < count) {
+            WallpaperState[side].push('classic');
+        }
+
+        while (WallpaperState[side].length > count) {
+            const id = WallpaperState[side].pop();
+
+            WallpaperState.inventory[id] =
+                getWallpaperStock(id) + 1;
+        }
+    }
+}
+
+export function resetWallpapers() {
+    WallpaperState.left = [];
+    WallpaperState.right = [];
+
+    WallpaperState.inventory = Object.fromEntries(
+        Object.keys(WallpaperCatalog).map(
+            id => [id, 0]
+        )
+    );
+
+    syncWallSections();
+}
+
+export function getWallpaperStock(id) {
+    if (!isValidWallpaper(id)) return 0;
+
+    return WallpaperState.inventory[id] ?? 0;
+}
+
+export function getWallpaperId(side, section) {
+    syncWallSections();
+
+    if (!['left', 'right'].includes(side)) {
+        return null;
+    }
+
+    return WallpaperState[side][section] ?? null;
+}
+
+export function getWallpaper(side, section) {
+    const id = getWallpaperId(side, section);
+
+    return WallpaperCatalog[id]
         ?? WallpaperCatalog.classic;
 }
 
-export function purchaseWallpaper(economy, side, id) {
-    if (!['left', 'right'].includes(side)) {
+export function purchaseWallpaper(
+    economy,
+    id,
+    quantity = 1
+) {
+    if (!isValidWallpaper(id)) return false;
+
+    if (
+        !Number.isSafeInteger(quantity) ||
+        quantity < 1
+    ) {
         return false;
     }
 
-    if (!Object.hasOwn(WallpaperCatalog, id)) {
+    const cost = WallpaperCatalog[id].price * quantity;
+    const nextStock = getWallpaperStock(id) + quantity;
+
+    if (
+        !Number.isSafeInteger(cost) ||
+        !Number.isSafeInteger(nextStock)
+    ) {
         return false;
     }
 
-    if (wallpapers[side] === id) {
-        return false;
-    }
+    if (!economy.spend(cost)) return false;
 
-    const wallpaper = WallpaperCatalog[id];
-
-    if (wallpaper.price > 0 &&
-        !economy.spend(wallpaper.price)) {
-        return false;
-    }
-
-    wallpapers[side] = id;
+    WallpaperState.inventory[id] = nextStock;
 
     return true;
 }
 
+export function canApplyWallpaper(side, section, id) {
+    if (!['left', 'right'].includes(side)) {
+        return false;
+    }
+
+    if (!isValidWallpaper(id)) return false;
+
+    if (
+        !Number.isInteger(section) ||
+        section < 0 ||
+        section >= getWallSectionCount(side)
+    ) {
+        return false;
+    }
+
+    if (getWallpaperId(side, section) === id) {
+        return false;
+    }
+
+    return getWallpaperStock(id) > 0;
+}
+
+export function applyWallpaper(side, section, id) {
+    if (!canApplyWallpaper(side, section, id)) {
+        return false;
+    }
+
+    const old = WallpaperState[side][section];
+
+    if (
+        !Number.isSafeInteger(
+            getWallpaperStock(old) + 1
+        )
+    ) {
+        return false;
+    }
+
+    WallpaperState.inventory[id] =
+        getWallpaperStock(id) - 1;
+
+    WallpaperState.inventory[old] =
+        getWallpaperStock(old) + 1;
+
+    WallpaperState[side][section] = id;
+
+    return true;
+}
+
+export function getWallpaperStatistics() {
+    syncWallSections();
+
+    return Object.keys(WallpaperCatalog).map(id => {
+        const installed = [
+            ...WallpaperState.left,
+            ...WallpaperState.right
+        ].filter(item => item === id).length;
+
+        const inventory = getWallpaperStock(id);
+
+        return {
+            id,
+            name: WallpaperCatalog[id].name,
+            installed,
+            inventory,
+            total: installed + inventory
+        };
+    });
+}
+
 export function serializeWallpapers() {
-    return { ...wallpapers };
+    syncWallSections();
+
+    return {
+        version: 2,
+        left: [...WallpaperState.left],
+        right: [...WallpaperState.right],
+        inventory: { ...WallpaperState.inventory }
+    };
 }
 
 export function restoreWallpapers(data) {
+    resetWallpapers();
+
+    if (!data || typeof data !== 'object') {
+        return;
+    }
+
     for (const side of ['left', 'right']) {
-        wallpapers[side] =
-            Object.hasOwn(
-                WallpaperCatalog,
-                data?.[side]
-            )
-                ? data[side]
-                : 'classic';
+        const count = getWallSectionCount(side);
+
+        if (Array.isArray(data[side])) {
+            WallpaperState[side] = Array.from(
+                { length: count },
+                (_, i) => isValidWallpaper(data[side][i])
+                    ? data[side][i]
+                    : 'classic'
+            );
+        } else if (isValidWallpaper(data[side])) {
+            // Migration from old whole-wall system.
+            WallpaperState[side].fill(data[side]);
+        }
+    }
+
+    for (const id of Object.keys(WallpaperCatalog)) {
+        const quantity = data.inventory?.[id];
+
+        WallpaperState.inventory[id] =
+            Number.isSafeInteger(quantity) &&
+            quantity >= 0
+                ? quantity
+                : 0;
     }
 }
+
+resetWallpapers();

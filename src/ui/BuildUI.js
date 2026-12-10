@@ -1,3 +1,19 @@
+import {
+    getFloorTileEntries,
+    renderFloorTileCatalog,
+    handleFloorTileClick
+} from './FloorTileCatalogUI.js';
+
+import {
+    renderWallDecorationCatalog
+} from './WallDecorationCatalogUI.js';
+
+import {
+    getWallpaperEntries,
+    renderWallpaperCatalog,
+    handleWallpaperClick
+} from './WallpaperCatalogUI.js';
+
 import { WallPrices } from '../systems/WallShop.js';
 
 import { GameConfig } from '../config/GameConfig.js';
@@ -17,6 +33,7 @@ const categories = [
     ['decoration', 'Decoration', 'lamp'],
     ['floor', 'Floor', 'floor'],
     ['wallpapers', 'Wallpapers', 'wallpapers'],
+    ['wall-decoration', 'Wall Decoration', 'wall-decoration'],
     ['doors', 'Doors', 'door'],
     ['windows', 'Windows', 'window'],
     ['booster', 'Booster Gadgets', null],
@@ -115,6 +132,33 @@ export default class BuildUI {
 
         document.body.appendChild(this.panel);
         this.bindEvents();
+
+        this.panel.addEventListener('click', event => {
+            const buy = event.target.closest(
+                '[data-buy-wall-decoration]'
+            );
+
+            if (buy && this.build.active) {
+                this.build.scene.wallDecorationPlacement
+                    ?.startPurchase(
+                        buy.dataset.buyWallDecoration
+                    );
+            }
+        });
+
+        const edit = document.createElement('button');
+
+        edit.id = 'edit-wall-decorations';
+        edit.textContent = 'Edit Decorations';
+
+        edit.onclick = () => {
+            this.build.scene.wallDecorationPlacement
+                ?.startEdit();
+        };
+
+        this.panel.querySelector('.cb-footer')
+            .appendChild(edit);
+
     }
 
     getEntries() {
@@ -165,6 +209,30 @@ export default class BuildUI {
     }
 
     getMaxPage() {
+        if (this.category === 'floor') {
+            return Math.max(
+                0,
+                Math.ceil(
+                    getFloorTileEntries(this.mode).length /
+                    this.pageSize
+                ) - 1
+            );
+        }
+
+        if (this.category === 'wall-decoration') {
+            return 0;
+        }
+
+        if (this.category === 'wallpapers') {
+            return Math.max(
+                0,
+                Math.ceil(
+                    getWallpaperEntries(this.mode).length /
+                    this.pageSize
+                ) - 1
+            );
+        }
+
         if (this.mode === 'inventory') return 0;
 
         return Math.max(
@@ -229,18 +297,21 @@ export default class BuildUI {
             );
 
             if (category) {
-                if (
-                    category.dataset.buildCategory === 'wallpapers' &&
-                    this.build.active
-                ) {
-                    this.build.scene.wallpaperUI?.open();
-                    return;
-                }
+                this.build.scene.floorTilePlacement?.stop(false);
+                this.build.scene.wallpaperPlacement?.stop();
+                this.build.scene.wallpaperUI?.close();
 
-                this.mode = 'build';
                 this.category = category.dataset.buildCategory;
                 this.page = 0;
                 this.refresh();
+                return;
+            }
+
+            if (handleFloorTileClick(this, event)) {
+                return;
+            }
+
+            if (handleWallpaperClick(this, event)) {
                 return;
             }
 
@@ -361,6 +432,32 @@ export default class BuildUI {
 
     renderCatalog() {
         const items = this.panel.querySelector('#cb-items');
+
+        if (this.category === 'wall-decoration') {
+            items.innerHTML = renderWallDecorationCatalog(this);
+            return;
+        }
+
+
+        if (this.category === 'floor') {
+            this.page = Math.min(
+                this.page,
+                this.getMaxPage()
+            );
+
+            items.innerHTML = renderFloorTileCatalog(this);
+            return;
+        }
+
+        if (this.category === 'wallpapers') {
+            this.page = Math.min(
+                this.page,
+                this.getMaxPage()
+            );
+
+            items.innerHTML = renderWallpaperCatalog(this);
+            return;
+        }
 
         if (this.mode === 'inventory') {
             items.innerHTML = `
@@ -527,7 +624,6 @@ export default class BuildUI {
             .forEach(button => {
                 button.classList.toggle(
                     'active',
-                    this.mode === 'build' &&
                     button.dataset.buildCategory === this.category
                 );
             });

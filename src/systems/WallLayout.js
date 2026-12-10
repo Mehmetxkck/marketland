@@ -1,6 +1,8 @@
+import { WallDecorationData } from '../config/WallDecorationData.js';
 import { GameConfig } from '../config/GameConfig.js';
 
 export const wallLayout = {
+    decorations: [],
     door: {
         side: 'right',
         position: 6,
@@ -34,7 +36,8 @@ export function canPlaceWallItem(item, ignored = null) {
 
     const items = [
         wallLayout.door,
-        ...wallLayout.windows
+        ...wallLayout.windows,
+        ...wallLayout.decorations
     ];
 
     return !items.some(other =>
@@ -144,9 +147,33 @@ export function validateWallLayout(data) {
         ids.add(item.id);
     }
 
+    const decorations = data.decorations ?? [];
+
+    if (!Array.isArray(decorations)) return false;
+
+    const decorationIds = new Set();
+
+    for (const item of decorations) {
+        if (
+            !item ||
+            !Object.hasOwn(WallDecorationData, item.type) ||
+            !Number.isSafeInteger(item.id) ||
+            item.id < 1 ||
+            decorationIds.has(item.id) ||
+            item.width !== WallDecorationData[item.type].width ||
+            !Number.isInteger(item.position) ||
+            item.position % 2 !== 0
+        ) {
+            return false;
+        }
+
+        decorationIds.add(item.id);
+    }
+
     const items = [
         data.door,
-        ...data.windows
+        ...data.windows,
+        ...decorations
     ];
 
     for (let i = 0; i < items.length; i++) {
@@ -190,6 +217,14 @@ export function restoreWallLayout(data) {
         position: data.door.position,
         width: 1
     });
+
+    wallLayout.decorations = (data.decorations ?? []).map(item => ({
+        id: item.id,
+        type: item.type,
+        side: item.side,
+        position: item.position,
+        width: item.width
+    }));
 
     wallLayout.windows = data.windows.map(item => ({
         id: item.id,

@@ -1,3 +1,9 @@
+import {
+    getWallDecorationLuxury
+} from './WallDecorationSystem.js';
+
+import { wallLayout } from './WallLayout.js';
+
 import { DecorationData } from '../data/DecorationData.js';
 import { AttractionData } from '../data/AttractionData.js';
 
@@ -21,7 +27,7 @@ export default class LuxurySystem {
         });
     }
 
-    calculatePoints() {
+    calculateFloorPoints() {
         return this.placement.items.reduce(
             (total, item) => {
                 const data =
@@ -35,6 +41,26 @@ export default class LuxurySystem {
         );
     }
 
+    calculateWallPoints() {
+        return getWallDecorationLuxury();
+    }
+
+    calculatePoints() {
+        return this.calculateFloorPoints() +
+            this.calculateWallPoints();
+    }
+
+    getBreakdown() {
+        const floor = this.calculateFloorPoints();
+        const wall = this.calculateWallPoints();
+
+        return {
+            floor,
+            wall,
+            total: floor + wall
+        };
+    }
+
     getPoints() {
         return this.calculatePoints();
     }
@@ -44,12 +70,17 @@ export default class LuxurySystem {
     }
 
     getDecorationCount() {
-        return this.placement.items.filter(
+        const floorCount = this.placement.items.filter(
             item => Object.hasOwn(
                 DecorationData,
                 item.type
             )
         ).length;
+
+        const wallCount =
+            wallLayout.decorations?.length ?? 0;
+
+        return floorCount + wallCount;
     }
 
     update() {
@@ -175,6 +206,15 @@ export default class LuxurySystem {
         }
 
         if (!value) return;
+
+        const breakdown = this.getBreakdown();
+
+        element.title = [
+            `Luxury Points: ${breakdown.total}`,
+            `Floor & Attractions: ${breakdown.floor}`,
+            `Wall Decorations: ${breakdown.wall}`,
+            `Decorations: ${this.decorationCount}`
+        ].join('\\n');
 
         const text =
             this.points.toLocaleString();

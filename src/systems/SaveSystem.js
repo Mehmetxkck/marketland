@@ -1,4 +1,10 @@
 import {
+    serializeFloorTiles,
+    restoreFloorTiles,
+    resetFloorTiles
+} from './FloorTileSystem.js';
+
+import {
     serializeWallpapers,
     restoreWallpapers
 } from './WallpaperSystem.js';
@@ -344,6 +350,7 @@ export default class SaveSystem {
 
             wallLayout: serializeWallLayout(),
             wallpapers: serializeWallpapers(),
+            floorTiles: serializeFloorTiles(),
 
             savedAt: Date.now(),
 
@@ -668,6 +675,8 @@ export default class SaveSystem {
 
             if (!raw) {
                 productMastery.reset();
+                resetFloorTiles();
+        resetWallpapers();
 
                 initializeStarterMarket(this);
 
@@ -709,6 +718,7 @@ export default class SaveSystem {
 
             s.customerSystem.entrance = getEntrance();
 
+            restoreFloorTiles(data.floorTiles);
             s.floor.graphics.clear();
             s.floor.draw();
 
@@ -926,6 +936,8 @@ export default class SaveSystem {
         localStorage.removeItem(SAVE_KEY);
 
         productMastery.reset();
+        resetFloorTiles();
+        resetWallpapers();
 
         window.location.reload();
 

@@ -1,4 +1,8 @@
-import { getWallpaper } from '../systems/WallpaperSystem.js';
+import {
+    getWallpaper,
+    syncWallSections
+} from '../systems/WallpaperSystem.js';
+
 import { wallLayout } from '../systems/WallLayout.js';
 import { GameConfig } from '../config/GameConfig.js';
 
@@ -310,19 +314,31 @@ export default class MarketWalls {
 
         const left = toIso(0, mapHeight);
 
-        this.drawWall(
-            origin,
-            right,
-            getWallpaper('right').color,
-            mapWidth
-        );
+        syncWallSections();
 
-        this.drawWall(
-            origin,
-            left,
-            getWallpaper('left').color,
-            mapHeight
-        );
+        for (let x = 0; x < mapWidth; x += 2) {
+            const endX = Math.min(x + 2, mapWidth);
+            const section = Math.floor(x / 2);
+
+            this.drawWall(
+                toIso(x, 0),
+                toIso(endX, 0),
+                getWallpaper('right', section).color,
+                1
+            );
+        }
+
+        for (let y = 0; y < mapHeight; y += 2) {
+            const endY = Math.min(y + 2, mapHeight);
+            const section = Math.floor(y / 2);
+
+            this.drawWall(
+                toIso(0, y),
+                toIso(0, endY),
+                getWallpaper('left', section).color,
+                1
+            );
+        }
 
         for (const window of wallLayout.windows) {
             if (window.side === 'right') {
