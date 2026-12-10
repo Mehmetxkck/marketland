@@ -529,3 +529,5 @@ import './visuals/HidePerformanceHUD.css';
 import './visuals/ClassicBottomHUD.css';
 
 import './visuals/ClassicLogo.css';
+
+import './visuals/ClassicNeighbors.css';
