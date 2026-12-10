@@ -1,3 +1,4 @@
+import { getProductStorageKey } from '../data/ProductIdentity.js';
 import { getEntrance } from '../utils/Isometric.js';
 import Phaser from 'phaser';
 
@@ -224,6 +225,7 @@ export default class SaveSystem {
             gridY: item.gridY,
             rotation: item.rotation ?? 0,
             stock: item.stock ?? 0,
+            productId: item.productId ?? null,
             entity: 'furniture'
         };
 
@@ -290,7 +292,11 @@ export default class SaveSystem {
         // carried by ordinary customers.
         for (const customer of s.customerSystem.customers) {
             for (const entry of customer.basket ?? []) {
-                if (!ProductData[entry.type]) continue;
+                const key =
+                    getProductStorageKey(entry.productId)
+                    ?? entry.type;
+
+                if (!s.inventory.isValidProduct(key)) continue;
 
                 const index =
                     s.placement.items.indexOf(entry.shelf);
@@ -303,12 +309,13 @@ export default class SaveSystem {
                 if (
                     shelf &&
                     shelf.type === entry.type &&
+                    (getProductStorageKey(shelf.productId) ?? shelf.type) === key &&
                     shelf.stock < capacity
                 ) {
                     shelf.stock++;
                 } else {
-                    inventoryStock[entry.type] =
-                        (inventoryStock[entry.type] ?? 0) + 1;
+                    inventoryStock[key] =
+                        (inventoryStock[key] ?? 0) + 1;
                 }
             }
         }
@@ -604,6 +611,10 @@ export default class SaveSystem {
                 );
             }
 
+            if (saved.productId) {
+                item.productId = saved.productId;
+            }
+
             item.stock = saved.stock ?? 0;
 
             item.draw();
@@ -675,7 +686,7 @@ export default class SaveSystem {
             s.inventory.stock =
                 data.inventory.stock;
 
-            for (const type of Object.keys(ProductData)) {
+            for (const type of s.inventory.getStorageKeys()) {
                 s.inventory.stock[type] ??= 0;
             }
 

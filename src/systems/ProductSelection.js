@@ -16,16 +16,10 @@ export default class ProductSelection {
         return getProductsByCategory(item.type)
             .map(product => ({
                 ...product,
-
-                selected:
-                    item.productId === product.id,
-
-                unlocked:
-                    level >= product.requiredLevel,
-
-                stock:
-                    this.scene.productInventory
-                        .getStock(product.id)
+                selected: item.productId === product.id,
+                unlocked: level >= product.requiredLevel,
+                stock: this.scene.productInventory
+                    .getStock(product.id)
             }));
     }
 
@@ -76,24 +70,63 @@ export default class ProductSelection {
             );
         }
 
-        if (item.stock > 0) {
-            const available =
-                this.scene.productInventory
-                    .getAvailableSpace(item.productId);
+        const available =
+            this.scene.productInventory
+                .getAvailableSpace(item.productId);
 
-            if (available < item.stock) {
-                return fail(
-                    'Not enough warehouse space.'
-                );
-            }
+        if (available < item.stock) {
+            return fail('Not enough warehouse space.');
         }
 
-        return fail(
-            'Multiple product storage is not enabled yet.'
-        );
+        return {
+            success: true,
+            unchanged: false
+        };
     }
 
     select(item, productId) {
-        return this.canSelect(item, productId);
+        const validation =
+            this.canSelect(item, productId);
+
+        if (
+            !validation.success ||
+            validation.unchanged
+        ) {
+            return validation;
+        }
+
+        const previousProduct = item.productId;
+        const previousStock = item.stock;
+
+        if (previousStock > 0) {
+            const returned =
+                this.scene.productInventory.addStock(
+                    previousProduct,
+                    previousStock
+                );
+
+            if (!returned) {
+                return {
+                    success: false,
+                    message: 'Stock transfer failed.'
+                };
+            }
+        }
+
+        item.stock = 0;
+        item.productId = productId;
+
+        item.draw?.();
+
+        this.scene.inventory?.notify();
+        this.scene.productUI?.refresh();
+
+        return {
+            success: true,
+            previousProduct,
+            productId,
+            returnedStock: previousStock,
+            message: 'Product changed successfully.'
+        };
     }
 }

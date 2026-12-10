@@ -1,3 +1,5 @@
+import './visuals/ProductSelectionUI.js';
+import ProductSelection from './systems/ProductSelection.js';
 import ProductDelivery from './systems/ProductDelivery.js';
 import {
     registerOriginalSuppliers
@@ -244,6 +246,13 @@ class ExtendedMarketScene extends MarketScene {
 
     this.initializeCatalog();
     this.initializeSystems();
+
+        this.productSelection = new ProductSelection(this);
+
+        if (import.meta.env.DEV) {
+            window.marketProductSelection =
+                this.productSelection;
+        }
 
         this.productDelivery = new ProductDelivery(this);
 

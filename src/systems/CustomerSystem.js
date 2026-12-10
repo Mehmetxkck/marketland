@@ -1,3 +1,4 @@
+import { getProductStorageKey } from '../data/ProductIdentity.js';
 import { getEntrance } from '../utils/Isometric.js';
 import Customer from '../entities/Customer.js';
 
@@ -70,7 +71,7 @@ export default class CustomerSystem {
     getAffordableShelves(customer) {
         return this.getProductShelves().filter(
             shelf => customer.canPurchase(
-                ProductData[shelf.type]
+                (shelf.getAssignedProduct?.() ?? ProductData[shelf.type])
             )
         );
     }
@@ -216,7 +217,7 @@ export default class CustomerSystem {
                 const shelf = target.shelf;
 
                 const product =
-                    ProductData[shelf.type];
+                    (shelf.getAssignedProduct?.() ?? ProductData[shelf.type]);
 
                 if (
                     shelf.stock <= 0 ||
@@ -403,28 +404,24 @@ export default class CustomerSystem {
     }
 
     returnBasket(customer) {
+        const inventory = this.scene.inventory;
+
         for (const item of customer.basket) {
             const shelf = item.shelf;
 
-            if (
-                this.placement.items.includes(shelf)
-            ) {
-                if (
-                    shelf.stock < shelf.data.capacity
-                ) {
-                    shelf.stock++;
-                    shelf.draw();
-                } else {
-                    const inventory =
-                        this.scene.inventory;
+            const key =
+                getProductStorageKey(item.productId)
+                ?? item.type;
 
-                    if (inventory?.reserve(1)) {
-                        inventory.receive(
-                            item.type,
-                            1
-                        );
-                    }
-                }
+            if (
+                this.placement.items.includes(shelf) &&
+                inventory.getFurnitureStorageKey(shelf) === key &&
+                shelf.stock < shelf.data.capacity
+            ) {
+                shelf.stock++;
+                shelf.draw();
+            } else {
+                inventory.addStock(key, 1);
             }
         }
 

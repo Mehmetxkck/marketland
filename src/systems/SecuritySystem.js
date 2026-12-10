@@ -1,3 +1,4 @@
+import { getProductStorageKey } from '../data/ProductIdentity.js';
 import { SecurityConfig } from '../config/SecurityConfig.js';
 
 import { ProductData } from '../data/ProductData.js';
@@ -259,7 +260,7 @@ export default class SecuritySystem {
     }
 
     stealProduct(customer, shelf) {
-        const product = ProductData[shelf.type];
+        const product = shelf.getAssignedProduct?.() ?? ProductData[shelf.type];
 
         if (!product || shelf.stock <= 0) {
             return false;
@@ -271,6 +272,7 @@ export default class SecuritySystem {
 
         customer.stolenProducts.push({
             type: shelf.type,
+            productId: shelf.productId,
             product,
             shelf
         });
@@ -437,6 +439,8 @@ export default class SecuritySystem {
                 this.scene.placement.items.includes(
                     shelf
                 ) &&
+                this.scene.inventory.getFurnitureStorageKey(shelf) ===
+                    (getProductStorageKey(item.productId) ?? item.type) &&
                 shelf.stock < shelf.data.capacity
             ) {
                 shelf.stock++;
@@ -449,17 +453,12 @@ export default class SecuritySystem {
             const inventory =
                 this.scene.inventory;
 
-            if (inventory.reserve(1)) {
-                if (
-                    inventory.receive(
-                        item.type,
-                        1
-                    )
-                ) {
-                    continue;
-                }
+            const key =
+                getProductStorageKey(item.productId)
+                ?? item.type;
 
-                inventory.release(1);
+            if (inventory.addStock(key, 1)) {
+                continue;
             }
 
             remaining.push(item);

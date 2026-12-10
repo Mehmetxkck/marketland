@@ -1,3 +1,4 @@
+import { getProduct } from '../data/ProductData.js';
 import {
     resolveProductImage
 } from '../data/ProductImages.js';
@@ -135,7 +136,7 @@ function formatDuration(seconds) {
 }
 
 function getProductImage(type) {
-    const product = ProductData[type];
+    const product = getProduct(type);
 
     if (!product) {
         return '<span>📦</span>';
@@ -176,7 +177,7 @@ function getProductImage(type) {
 
 function getCharacter(type, index) {
     const group =
-        SUPPLIER_GROUPS[type] ??
+        SUPPLIER_GROUPS[type === 'product:fresh_fruit' ? 'fruit' : type] ??
         SUPPLIER_GROUPS.default;
 
     const id = group[index % group.length];
@@ -201,7 +202,7 @@ function getStockableItems(ui) {
 
     return scene.placement.items.filter(
         item =>
-            item.type === ui.selectedType &&
+            ui.inventory.getFurnitureStorageKey(item) === ui.selectedType &&
             item.stock < item.data.capacity
     );
 }
@@ -251,7 +252,7 @@ function stockAll(ui) {
 
 function renderOriginalSelectedProduct() {
     const product =
-        ProductData[this.selectedType];
+        getProduct(this.selectedType);
 
     if (!product) return;
 
@@ -402,7 +403,7 @@ function renderOriginalSelectedProduct() {
 
 function renderOriginalSuppliers() {
     const product =
-        ProductData[this.selectedType];
+        getProduct(this.selectedType);
 
     if (!product) return;
 

@@ -6,7 +6,8 @@ import {
 } from '../data/ProductData.js';
 
 import {
-    getDefaultProduct
+    getDefaultProduct,
+    getProductById
 } from '../data/ProductCatalog.js';
 
 export function registerIndividualProducts() {
@@ -26,59 +27,76 @@ export function registerIndividualProducts() {
 }
 
 export function installProductShelfIntegration() {
-    if (Furniture.prototype.productShelfInstalled) {
-        return;
-    }
+    const prototype = Furniture.prototype;
 
-    Furniture.prototype.productShelfInstalled = true;
+    if (prototype.productShelfInstalled) return;
 
-    Object.defineProperty(
-        Furniture.prototype,
-        'productId',
-        {
-            configurable: true,
+    prototype.productShelfInstalled = true;
 
-            get() {
-                return getDefaultProduct(this.type)?.id
-                    ?? this.type;
+    Object.defineProperty(prototype, 'productId', {
+        configurable: true,
+
+        get() {
+            return this._assignedProductId
+                ?? getDefaultProduct(this.type)?.id
+                ?? this.type;
+        },
+
+        set(productId) {
+            const product = getProductById(productId);
+
+            if (product?.category === this.type) {
+                this._assignedProductId = product.id;
             }
         }
-    );
+    });
 
-    Furniture.prototype.getAssignedProduct =
-        function () {
-            return getDefaultProduct(this.type)
-                ?? ProductData[this.type]
-                ?? null;
+    prototype.getAssignedProduct = function () {
+        const product = getProductById(this.productId);
+        const base = ProductData[this.type];
+
+        if (!product) return base ?? null;
+
+        return {
+            ...base,
+            ...product,
+            productId: product.id
         };
+    };
 
     const originalAddProduct =
         Customer.prototype.addProduct;
 
-    Customer.prototype.addProduct =
-        function (type, product, shelf) {
-            const previousSize = this.basket.length;
+    Customer.prototype.addProduct = function (
+        type,
+        product,
+        shelf
+    ) {
+        const assignedProduct =
+            shelf?.getAssignedProduct?.() ?? product;
 
-            const result = originalAddProduct.call(
-                this,
-                type,
-                product,
-                shelf
-            );
+        const previousSize = this.basket.length;
 
-            if (
-                result &&
-                this.basket.length > previousSize
-            ) {
-                const item =
-                    this.basket[this.basket.length - 1];
+        const result = originalAddProduct.call(
+            this,
+            type,
+            assignedProduct,
+            shelf
+        );
 
-                item.productId =
-                    shelf?.productId
-                    ?? product.productId
-                    ?? type;
-            }
+        if (
+            result &&
+            this.basket.length > previousSize
+        ) {
+            const item =
+                this.basket[this.basket.length - 1];
 
-            return result;
-        };
+            item.productId =
+                shelf?.productId
+                ?? assignedProduct.productId
+                ?? type;
+        }
+
+        return result;
+    };
 }

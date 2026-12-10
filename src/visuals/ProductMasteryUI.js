@@ -1,3 +1,4 @@
+import { getProductIdFromStorageKey } from '../data/ProductIdentity.js';
 import ProductUI from '../ui/ProductUI.js';
 
 import {
@@ -16,7 +17,10 @@ function updateMasteryUI(ui) {
     }
 
     const progress =
-        productMastery.getProgress(ui.selectedType);
+        productMastery.getProgress(
+            getProductIdFromStorageKey(ui.selectedType)
+            ?? ui.selectedType
+        );
 
     const signature = [
         ui.selectedType,

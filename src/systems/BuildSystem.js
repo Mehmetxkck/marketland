@@ -395,7 +395,7 @@ export default class BuildSystem {
 
             const quantity = Math.min(
                 item.stock,
-                inventory.getAvailableSpace()
+                inventory.getAvailableSpace(inventory.getFurnitureStorageKey(item))
             );
 
             if (quantity < item.stock) {
@@ -406,8 +406,12 @@ export default class BuildSystem {
                 return;
             }
 
-            inventory.stock[item.type] += quantity;
-            inventory.notify();
+            if (!inventory.addStock(
+                inventory.getFurnitureStorageKey(item),
+                quantity
+            )) {
+                return;
+            }
         }
 
         this.placement.items =
