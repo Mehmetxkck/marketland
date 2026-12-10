@@ -1,4 +1,12 @@
 import {
+    preloadWallModels
+} from './visuals/WallModelAssets.js';
+
+import {
+    installWallModels
+} from './visuals/WallModelIntegration.js';
+
+import {
     preloadCityBackground
 } from './visuals/CityBackground.js';
 
@@ -182,6 +190,7 @@ installOriginalWorld();
 
 installDeliveryTruckIntegration();
 installMarketEntrance();
+installWallModels();
 installCustomerEntranceIntegration();
 
 installOriginalHUD();
@@ -268,6 +277,7 @@ class ExtendedMarketScene extends MarketScene {
     }
 
     preloadOriginalShelves(this);
+    preloadWallModels(this);
     preloadCityBackground(this);
     preloadFloorTiles(this);
     preloadWallDecorations(this);
