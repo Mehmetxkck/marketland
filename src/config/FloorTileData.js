@@ -55,7 +55,7 @@ export const FloorTileData = Object.freeze({
     ),
 
     garden: tile(
-        'Garden Stone', 1000, 11, 0x89a968, null
+        'Garden Stone', 1000, 11, 0x89a968, 'garden.png'
     ),
 
     lavender: tile(
