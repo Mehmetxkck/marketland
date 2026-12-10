@@ -171,6 +171,7 @@ body #build-panel.has-selected-furniture .cb-footer {
 
 body #build-panel .cb-footer #move-furniture,
 body #build-panel .cb-footer #rotate-furniture,
+body #build-panel .cb-footer #store-furniture,
 body #build-panel .cb-footer #sell-furniture {
     display: flex !important;
 
@@ -226,3 +227,5 @@ body #build-panel #build-status {
         0 1px 1px #365363,
         1px 0 1px #365363 !important;
 }
+
+body #build-panel .cb-footer #store-furniture { width: 54px !important; font-size: 12px !important; }

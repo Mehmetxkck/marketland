@@ -1,3 +1,5 @@
+import BuildRules from './BuildRules.js';
+import { FurnitureData } from '../data/FurnitureData.js';
 import { getEntrance } from '../utils/Isometric.js';
 import { GameConfig } from '../config/GameConfig.js';
 import { ProductData } from '../data/ProductData.js';
@@ -371,6 +373,41 @@ export default class BuildSystem {
 
         this.refreshHighlight();
         this.notify();
+    }
+
+    storeSelected() {
+        const item = this.selected;
+        const storage = this.scene.furnitureInventory;
+        if (!this.active || this.moving || !item || !storage) return false;
+        if (!Object.hasOwn(FurnitureData, item.type) || !new BuildRules(this.scene).canSell(item) || this.scene.checkoutSystem?.cashiers.get(item)?.busy) {
+            this.scene.showMessage('This item cannot be stored right now.');
+            return false;
+        }
+        // Stateful attractions cannot be reset by storing and replacing them.
+        if (item.data.category === 'attraction' || item.data.category === 'coinop' || item.data.maxLoads != null) {
+            this.scene.showMessage('Attractions cannot be stored yet.');
+            return false;
+        }
+        const stock = item.stock || 0;
+        const inventory = this.scene.inventory;
+        const key = inventory.getFurnitureStorageKey(item);
+        if (stock > 0 && inventory.getAvailableSpace(key) < stock) {
+            this.scene.showMessage('Not enough warehouse space!');
+            return false;
+        }
+        if (!storage.add(item.type)) return false;
+        if (stock > 0 && !inventory.addStock(key, stock)) {
+            storage.remove(item.type);
+            return false;
+        }
+        this.placement.items = this.placement.items.filter(furniture => furniture !== item);
+        item.destroy();
+        this.clearSelection();
+        this.scene.luxurySystem?.update();
+        this.scene.productUI?.refresh();
+        this.scene.saveSystem?.save(false);
+        this.scene.showMessage('Furniture stored in Inventory!');
+        return true;
     }
 
     getSellPrice() {

@@ -345,6 +345,7 @@ export default class PlacementSystem {
     }
 
     place(x, y) {
+        if (this.inventorySelection) return this.placeStored(x, y);
         if (!this.canPlace(x, y)) {
             return false;
         }

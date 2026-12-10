@@ -46,6 +46,7 @@ export default class AttractionSystem {
             this.placement.place.bind(this.placement);
 
         this.placement.place = (x, y) => {
+            if (this.placement.inventorySelection) return this.placement.placeStored(x, y);
             const type = this.placement.selectedType;
 
             if (!AttractionData[type]) {

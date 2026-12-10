@@ -142,6 +142,7 @@ export default class BuildUI {
                         Sell
                     </button>
 
+                    <button id="store-furniture" title="Store in Inventory">Store</button>
                     <span id="cb-page"></span>
                 </div>
             </div>
@@ -307,6 +308,8 @@ export default class BuildUI {
 
         find('#rotate-furniture').onclick = () =>
             this.build.rotateSelected();
+
+        find('#store-furniture').onclick = () => this.build.storeSelected();
 
         find('#sell-furniture').onclick = () =>
             this.build.sellSelected();
@@ -640,6 +643,7 @@ export default class BuildUI {
 
         find('#move-furniture').disabled = !selected || !active;
         find('#rotate-furniture').disabled = !selected || !active;
+        find('#store-furniture').disabled = !selected || !active || this.build.moving;
         find('#sell-furniture').disabled = !selected || !active;
 
         find('#move-furniture').textContent = this.build.moving
