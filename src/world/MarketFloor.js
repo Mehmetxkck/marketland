@@ -1,25 +1,37 @@
+import {
+    installFloorTileDebug
+} from '../visuals/FloorTileDebug.js';
+
 import { GameConfig } from '../config/GameConfig.js';
 
 import {
     toIso,
-    getTilePoints,
     getEntrance
 } from '../utils/Isometric.js';
+
+import {
+    syncFloorTiles
+} from '../systems/FloorTileSystem.js';
+
+import FloorTileRenderer
+    from '../visuals/FloorTileRenderer.js';
 
 export default class MarketFloor {
     constructor(scene) {
         this.scene = scene;
 
         this.graphics = scene.add.graphics();
-
         this.graphics.setDepth(-2);
 
+        this.tileRenderer =
+            new FloorTileRenderer(this);
+
         this.draw();
+        installFloorTileDebug(scene);
     }
 
     polygon(points, color, alpha = 1) {
         this.graphics.fillStyle(color, alpha);
-
         this.graphics.fillPoints(points, true);
     }
 
@@ -34,6 +46,8 @@ export default class MarketFloor {
 
     draw() {
         this.graphics.clear();
+
+        syncFloorTiles();
 
         this.drawFoundation();
         this.drawTiles();
@@ -96,52 +110,28 @@ export default class MarketFloor {
     }
 
     drawTiles() {
-        const g = this.graphics;
-
-        const colors = [
-            0xeaeae5,
-            0xe4e6e1,
-            0xe7e8e3,
-            0xdfe2dd
-        ];
-
-        for (let y = 0; y < GameConfig.mapHeight; y += 2) {
-            for (let x = 0; x < GameConfig.mapWidth; x += 2) {
-                const w = Math.min(2, GameConfig.mapWidth - x);
-                const h = Math.min(2, GameConfig.mapHeight - y);
-
-                const points = [
-                    toIso(x, y),
-                    toIso(x + w, y),
-                    toIso(x + w, y + h),
-                    toIso(x, y + h)
-                ];
-
-                const index = (
-                    x / 2 * 7 + y / 2 * 13
-                ) % colors.length;
-
-                this.polygon(points, colors[index]);
-
-                g.lineStyle(1, 0xbfc6c0, 0.9);
-                g.strokePoints(points, true);
-
-                this.rectangle(
-                    x + 0.08,
-                    y + 0.08,
-                    w - 0.16,
-                    h - 0.16,
-                    0xffffff,
-                    0.12
+        for (
+            let y = 0;
+            y < GameConfig.mapHeight;
+            y += 2
+        ) {
+            for (
+                let x = 0;
+                x < GameConfig.mapWidth;
+                x += 2
+            ) {
+                const w = Math.min(
+                    2,
+                    GameConfig.mapWidth - x
                 );
 
-                this.rectangle(
-                    x + w / 2 - 0.07,
-                    y + h / 2 - 0.07,
-                    0.14,
-                    0.14,
-                    0xb9c6c5,
-                    0.55
+                const h = Math.min(
+                    2,
+                    GameConfig.mapHeight - y
+                );
+
+                this.tileRenderer.draw(
+                    x, y, w, h
                 );
             }
         }
@@ -156,33 +146,33 @@ export default class MarketFloor {
         const y = entrance.y;
 
         this.rectangle(
-            x + 0.06,
-            y + 0.06,
-            0.88,
-            0.88,
+            x + .06,
+            y + .06,
+            .88,
+            .88,
             0x78959d
         );
 
         this.rectangle(
-            x + 0.12,
-            y + 0.12,
-            0.76,
-            0.76,
+            x + .12,
+            y + .12,
+            .76,
+            .76,
             0x96b0b6
         );
 
         for (let i = 1; i < 9; i++) {
             const a = toIso(
-                x + 0.14,
+                x + .14,
                 y + i / 10
             );
 
             const b = toIso(
-                x + 0.86,
+                x + .86,
                 y + i / 10
             );
 
-            g.lineStyle(1, 0xd5e4e5, 0.45);
+            g.lineStyle(1, 0xd5e4e5, .45);
 
             g.lineBetween(
                 a.x,
