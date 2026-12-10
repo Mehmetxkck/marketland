@@ -1,13 +1,22 @@
 import { ProductData } from '../data/ProductData.js';
-import { getDefaultProduct } from '../data/ProductCatalog.js';
+
+import {
+    ProductCatalog,
+    getProductById,
+    getDefaultProduct
+} from '../data/ProductCatalog.js';
+
+import {
+    getProductStorageKey,
+    getProductIdFromStorageKey
+} from '../data/ProductIdentity.js';
 
 export default class InventorySystem {
     constructor() {
         this.capacity = 500;
-
         this.stock = {};
 
-        for (const type of Object.keys(ProductData)) {
+        for (const type of this.getStorageKeys()) {
             this.stock[type] = 0;
         }
 
@@ -23,39 +32,51 @@ export default class InventorySystem {
         this.listeners = new Set();
     }
 
+    getStorageKeys() {
+        return [...new Set([
+            ...Object.keys(ProductData),
+
+            ...Object.values(ProductCatalog)
+                .map(product =>
+                    getProductStorageKey(product.id))
+                .filter(Boolean)
+        ])];
+    }
+
+    getIndependentProduct(type) {
+        const id = getProductIdFromStorageKey(type);
+
+        return id
+            ? getProductById(id)
+            : null;
+    }
+
     isValidQuantity(quantity) {
         return Number.isSafeInteger(quantity)
             && quantity > 0;
     }
 
     isValidProduct(type) {
-        return Object.hasOwn(ProductData, type);
+        return Object.hasOwn(ProductData, type)
+            || Boolean(this.getIndependentProduct(type));
     }
 
     hasIndependentCapacity(type) {
-        return this.isValidProduct(type)
-            && Boolean(getDefaultProduct(type));
+        return Boolean(
+            this.getIndependentProduct(type)
+        );
     }
 
     getCapacity(type = null) {
-        if (this.hasIndependentCapacity(type)) {
-            return getDefaultProduct(type)
-                .warehouseCapacity;
-        }
-
-        return this.capacity;
+        return this.getIndependentProduct(type)
+            ?.warehouseCapacity ?? this.capacity;
     }
 
     getTotalCapacity() {
-        let total = this.capacity;
-
-        for (const type of Object.keys(ProductData)) {
-            if (this.hasIndependentCapacity(type)) {
-                total += this.getCapacity(type);
-            }
-        }
-
-        return total;
+        return this.capacity +
+            Object.values(ProductCatalog)
+                .reduce((total, product) =>
+                    total + product.warehouseCapacity, 0);
     }
 
     getTotalStock() {
@@ -271,11 +292,30 @@ export default class InventorySystem {
         this.notify();
     }
 
+    getFurnitureStorageKey(item) {
+        if (!item) return null;
+
+        const product =
+            getProductById(item.productId);
+
+        if (
+            product &&
+            product.category === item.type
+        ) {
+            return getProductStorageKey(product.id);
+        }
+
+        return item.type;
+    }
+
     restockFurniture(item) {
+        const key =
+            this.getFurnitureStorageKey(item);
+
         if (
             !item ||
             !item.data ||
-            !this.isValidProduct(item.type)
+            !this.isValidProduct(key)
         ) {
             return 0;
         }
@@ -287,12 +327,12 @@ export default class InventorySystem {
 
         const quantity = Math.min(
             missing,
-            this.getStock(item.type)
+            this.getStock(key)
         );
 
         if (quantity <= 0) return 0;
 
-        if (!this.removeStock(item.type, quantity)) {
+        if (!this.removeStock(key, quantity)) {
             return 0;
         }
 
@@ -310,11 +350,11 @@ export default class InventorySystem {
 
             availableSpace:
                 this.getAvailableSpace() +
-                Object.keys(ProductData)
-                    .filter(type =>
-                        this.hasIndependentCapacity(type))
-                    .reduce((total, type) =>
-                        total + this.getAvailableSpace(type), 0),
+                Object.values(ProductCatalog)
+                    .reduce((total, product) =>
+                        total + this.getAvailableSpace(
+                            getProductStorageKey(product.id)
+                        ), 0),
 
             usagePercentage: Math.min(
                 100,

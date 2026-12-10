@@ -1,6 +1,7 @@
 export const ProductImages = Object.freeze({
     bread: 'bread.webp',
     fruit: 'fruit.webp',
+    fresh_fruit: 'fruit.webp',
     vegetables: 'vegetables.webp'
 });
 

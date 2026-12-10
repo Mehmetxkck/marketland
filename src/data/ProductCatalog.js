@@ -1,3 +1,5 @@
+import { FruitProduct } from './FruitProduct.js';
+
 export const ProductCatalog = {
     vegetables: {
         id: 'vegetables',
@@ -71,7 +73,9 @@ export const ProductCatalog = {
                 xp: 2393
             }
         ]
-    }
+    },
+
+    fresh_fruit: FruitProduct
 };
 
 export function getProductById(id) {

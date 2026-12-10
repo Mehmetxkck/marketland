@@ -47,7 +47,7 @@ test('Produce options are available', () => {
 
     const options = selection.getOptions(item);
 
-    assert.equal(options.length, 1);
+    assert.equal(options.length, 2);
     assert.equal(options[0].id, 'vegetables');
 });
 

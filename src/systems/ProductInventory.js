@@ -4,23 +4,17 @@ import {
     getProductsByCategory
 } from '../data/ProductCatalog.js';
 
+import {
+    getProductStorageKey
+} from '../data/ProductIdentity.js';
+
 export default class ProductInventory {
     constructor(inventory) {
         this.inventory = inventory;
     }
 
     getStorageKey(productId) {
-        const product = getProductById(productId);
-
-        if (!product) return null;
-
-        const products = getProductsByCategory(
-            product.category
-        );
-
-        return products[0]?.id === productId
-            ? product.category
-            : productId;
+        return getProductStorageKey(productId);
     }
 
     getStock(productId) {
@@ -50,6 +44,30 @@ export default class ProductInventory {
         return key
             ? this.inventory.getAvailableSpace(key)
             : 0;
+    }
+
+    reserve(productId, quantity) {
+        const key = this.getStorageKey(productId);
+
+        return key
+            ? this.inventory.reserve(quantity, key)
+            : false;
+    }
+
+    release(productId, quantity) {
+        const key = this.getStorageKey(productId);
+
+        return key
+            ? this.inventory.release(quantity, key)
+            : false;
+    }
+
+    receive(productId, quantity) {
+        const key = this.getStorageKey(productId);
+
+        return key
+            ? this.inventory.receive(key, quantity)
+            : false;
     }
 
     addStock(productId, quantity) {

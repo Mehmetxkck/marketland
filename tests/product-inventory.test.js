@@ -200,5 +200,5 @@ test('Product stock can be removed', () => {
 test('Total warehouse capacity is correct', () => {
     const { inventory } = setup();
 
-    assert.equal(inventory.getTotalCapacity(), 6000);
+    assert.equal(inventory.getTotalCapacity(), 8500);
 });
