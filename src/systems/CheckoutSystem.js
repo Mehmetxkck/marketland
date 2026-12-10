@@ -150,12 +150,10 @@ export default class CheckoutSystem {
             }
 
             const path =
-                await this.customers.pathfinding.findPathToItem(
-                    {
-                        x: customer.gridX,
-                        y: customer.gridY
-                    },
-                    checkout
+                await this.physicalQueue.getPath(
+                    checkout,
+                    customer,
+                    queue.length
                 );
 
             if (!customer.active) return null;
@@ -185,16 +183,19 @@ export default class CheckoutSystem {
 
     async hasReachableCheckout(customer) {
         for (const checkout of this.getCheckouts()) {
-            const path =
-                await this.customers.pathfinding.findPathToItem(
+            const layouts = this.physicalQueue.createLayouts(checkout);
+
+            for (const layout of layouts) {
+                const path = await this.customers.pathfinding.findPath(
                     {
                         x: customer.gridX,
                         y: customer.gridY
                     },
-                    checkout
+                    layout[0]
                 );
 
-            if (path) return true;
+                if (path) return true;
+            }
         }
 
         return false;
@@ -313,18 +314,6 @@ export default class CheckoutSystem {
                     customer,
                     0
                 );
-
-            // Fallback for small or crowded markets.
-            if (!path) {
-                path =
-                    await this.customers.pathfinding.findPathToItem(
-                        {
-                            x: customer.gridX,
-                            y: customer.gridY
-                        },
-                        checkout
-                    );
-            }
 
             if (!path) {
                 this.complain(customer, 'checkoutPath');
