@@ -1,3 +1,9 @@
+
+import LuxuryShelfIntegration, {
+    preloadLuxuryShelfIcon,
+    installLuxuryShelfIntegration
+} from './visuals/LuxuryShelfIntegration.js';
+
 import './visuals/OriginalIcons.js';
 import './visuals/OriginalSupplierUI.js';
 import './visuals/RewardEffects.js';
@@ -132,6 +138,7 @@ installMarketEntrance();
 installCustomerEntranceIntegration();
 
 installOriginalHUD();
+installLuxuryShelfIntegration();
 
 /* Main interface */
 
@@ -214,6 +221,7 @@ class ExtendedMarketScene extends MarketScene {
     }
 
     preloadOriginalShelves(this);
+        preloadLuxuryShelfIcon(this);
   }
 
   create() {
@@ -221,6 +229,7 @@ class ExtendedMarketScene extends MarketScene {
 
     this.initializeCatalog();
     this.initializeSystems();
+        this.luxuryShelfIntegration = new LuxuryShelfIntegration(this);
     this.initializeMenuIntegration();
     this.initializeResetProtection();
 
@@ -394,3 +403,6 @@ const game = new Phaser.Game(config);
 if (import.meta.env.DEV) {
   window.marketGame = game;
 }
+import './systems/ProductMasterySystem.js';
+
+import './visuals/ProductMasteryUI.js';

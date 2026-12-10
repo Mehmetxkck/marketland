@@ -1,0 +1,57 @@
+.mastery-stars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+.mastery-stars .product-star {
+    font-size: 23px;
+    line-height: 26px;
+}
+
+.mastery-stars .star-gold {
+    color: #ffcb35;
+    -webkit-text-stroke: 1px #b47a12;
+    text-shadow: 0 1px 1px #754d16;
+}
+
+.mastery-stars .star-gray {
+    color: #a6a6a6;
+    -webkit-text-stroke: 1px #777;
+}
+
+.mastery-progress-track {
+    width: 66px;
+    height: 7px;
+    margin: 3px auto 0;
+    background: #a7b2b6;
+    border: 1px solid #72818b;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.mastery-progress-fill {
+    height: 100%;
+    background: linear-gradient(
+        #ffe88a,
+        #e8ab23
+    );
+    border-radius: 4px;
+    transition: width 0.2s ease;
+}
+
+.mastery-progress-label {
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    color: #435866;
+}
+
+#selected-product .original-product-stars {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}
