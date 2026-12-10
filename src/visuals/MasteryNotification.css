@@ -1,0 +1,81 @@
+.mastery-notification {
+    position: fixed;
+    top: 85px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12000;
+
+    min-width: 220px;
+    padding: 10px 20px 15px;
+
+    border: 3px solid #c69a39;
+    border-radius: 13px;
+
+    background: linear-gradient(
+        #fffdf1,
+        #ffe9a7
+    );
+
+    box-shadow: 0 4px 12px #0005;
+
+    color: #765520;
+    text-align: center;
+    font: bold 13px Arial, sans-serif;
+
+    pointer-events: none;
+
+    animation: mastery-appear .3s ease-out;
+    transition: opacity .3s, top .3s;
+}
+
+.mastery-notification-star {
+    font-size: 56px;
+    line-height: 1.1;
+    color: #ffcb28;
+
+    text-shadow:
+        0 2px #b98514,
+        0 0 8px #ffd45c;
+}
+
+.mastery-notification-title {
+    font-size: 22px;
+    margin-bottom: 4px;
+}
+
+.mastery-notification-name {
+    font-size: 16px;
+    margin-bottom: 3px;
+}
+
+.mastery-notification.mastery-silver {
+    background: linear-gradient(
+        #fff,
+        #d9e5ef
+    );
+
+    border-color: #879caf;
+    color: #52697c;
+}
+
+.mastery-silver .mastery-notification-star {
+    color: #bdcbd9;
+    text-shadow: 0 2px #74889a;
+}
+
+.mastery-notification.leaving {
+    opacity: 0;
+    top: 65px;
+}
+
+@keyframes mastery-appear {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) scale(.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) scale(1);
+    }
+}

@@ -561,3 +561,5 @@ import './visuals/ClassicFriendsTypography.css';
 import './visuals/ClassicRightCards.css';
 
 import './visuals/ClassicQuestPanel.js';
+
+import './visuals/MasteryNotification.js';
