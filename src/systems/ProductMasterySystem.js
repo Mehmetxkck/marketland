@@ -4,7 +4,8 @@ import {
     getDefaultProduct
 } from '../data/ProductCatalog.js';
 
-const SAVE_KEY = 'marketland-product-mastery-v1';
+const LEGACY_SAVE_KEY =
+    'marketland-product-mastery-v1';
 
 export const MasteryThresholds = {
     silver: 100,
@@ -17,7 +18,7 @@ export function normalizeProductId(type) {
 
 export class ProductMasterySystem {
     constructor() {
-        this.sales = {};
+        this.sales = Object.create(null);
         this.load();
     }
 
@@ -73,70 +74,86 @@ export class ProductMasterySystem {
 
         const id = normalizeProductId(type);
 
-        this.sales[id] =
-            this.getSold(id) + quantity;
+        const total = this.getSold(id) + quantity;
 
-        this.save();
+        if (!Number.isSafeInteger(total)) {
+            return false;
+        }
+
+        this.sales[id] = total;
 
         return true;
     }
 
-    save() {
-        try {
-            localStorage.setItem(
-                SAVE_KEY,
-                JSON.stringify(this.sales)
-            );
-        } catch (error) {
-            console.warn(
-                'Mastery save failed:',
-                error
-            );
+    serialize() {
+        return { ...this.sales };
+    }
+
+    restore(data) {
+        if (
+            !data ||
+            typeof data !== 'object' ||
+            Array.isArray(data)
+        ) {
+            return false;
         }
+
+        const migrated = Object.create(null);
+
+        for (const [type, quantity] of
+            Object.entries(data)) {
+
+            if (
+                !type ||
+                !Number.isSafeInteger(quantity) ||
+                quantity < 0
+            ) {
+                continue;
+            }
+
+            const id = normalizeProductId(type);
+
+            const total =
+                (migrated[id] ?? 0) + quantity;
+
+            if (Number.isSafeInteger(total)) {
+                migrated[id] = total;
+            }
+        }
+
+        this.sales = migrated;
+
+        return true;
     }
 
     load() {
         try {
-            const raw =
-                localStorage.getItem(SAVE_KEY);
+            const raw = localStorage.getItem(
+                LEGACY_SAVE_KEY
+            );
 
-            if (!raw) return;
+            if (!raw) return false;
 
-            const data = JSON.parse(raw);
-
-            if (
-                !data ||
-                typeof data !== 'object' ||
-                Array.isArray(data)
-            ) {
-                return;
-            }
-
-            const migrated = Object.create(null);
-
-            for (const [type, quantity] of
-                Object.entries(data)) {
-
-                if (
-                    !Number.isSafeInteger(quantity) ||
-                    quantity < 0
-                ) {
-                    continue;
-                }
-
-                const id = normalizeProductId(type);
-
-                migrated[id] =
-                    (migrated[id] ?? 0) + quantity;
-            }
-
-            this.sales = migrated;
-
-            this.save();
+            return this.restore(JSON.parse(raw));
 
         } catch (error) {
             console.warn(
-                'Mastery load failed:',
+                'Legacy mastery load failed:',
+                error
+            );
+
+            return false;
+        }
+    }
+
+    clearLegacySave() {
+        try {
+            localStorage.removeItem(
+                LEGACY_SAVE_KEY
+            );
+        } catch (error) {
+            console.warn(
+                'Legacy mastery cleanup failed:',
                 error
             );
         }
@@ -144,7 +161,8 @@ export class ProductMasterySystem {
 
     reset() {
         this.sales = Object.create(null);
-        this.save();
+
+        this.clearLegacySave();
     }
 }
 

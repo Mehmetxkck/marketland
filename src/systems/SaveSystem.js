@@ -13,6 +13,10 @@ import { toIso } from '../utils/Isometric.js';
 
 import '../ui/save.css';
 
+import {
+    productMastery
+} from './ProductMasterySystem.js';
+
 const SAVE_KEY = 'marketland-save-v1';
 
 const clone = value =>
@@ -312,6 +316,8 @@ export default class SaveSystem {
         return {
             version: 1,
 
+            productMastery: productMastery.serialize(),
+
             savedAt: Date.now(),
 
             economy: {
@@ -437,6 +443,8 @@ export default class SaveSystem {
                 SAVE_KEY,
                 JSON.stringify(snapshot)
             );
+
+            productMastery.clearLegacySave();
 
             this.lastSavedAt = Date.now();
 
@@ -625,6 +633,8 @@ export default class SaveSystem {
                 localStorage.getItem(SAVE_KEY);
 
             if (!raw) {
+                productMastery.reset();
+
                 this.status.textContent =
                     'New game · Autosave enabled';
 
@@ -778,6 +788,12 @@ export default class SaveSystem {
 
             s.luxurySystem?.updateUI?.();
 
+            if (Object.hasOwn(data, 'productMastery')) {
+                if (!productMastery.restore(data.productMastery)) {
+                    throw new Error('Invalid product mastery data');
+                }
+            }
+
             s.productUI?.refresh?.();
 
             s.ecommerceSystem.ui.refresh();
@@ -862,6 +878,8 @@ export default class SaveSystem {
         this.loading = true;
 
         localStorage.removeItem(SAVE_KEY);
+
+        productMastery.reset();
 
         window.location.reload();
 
