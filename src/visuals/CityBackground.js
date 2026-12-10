@@ -15,6 +15,8 @@ export default class CityBackground {
         this.image = null;
         this.scale = 1;
 
+        this.scene.events.on('update', this.update, this);
+
         this.scene.events.once('shutdown', () => {
             this.destroy();
         });
@@ -24,14 +26,6 @@ export default class CityBackground {
         if (!this.scene.textures.exists(TEXTURE_KEY)) {
             return false;
         }
-
-        const width = GameConfig.mapWidth;
-        const height = GameConfig.mapHeight;
-
-        this.scale = Math.max(
-            1.6,
-            (width + height) * GameConfig.tileWidth / 2 / 680
-        );
 
         if (!this.image) {
             this.image = this.scene.add.image(
@@ -45,24 +39,58 @@ export default class CityBackground {
             this.image.setScrollFactor(1);
         }
 
-        this.image.setScale(this.scale);
-
-        // Position the market inside the empty grass area.
-        this.image.setPosition(
-            -366 * this.scale,
-            -420 * this.scale
-        );
-
         this.scene.cameras.main.setBackgroundColor(
             0x80b232
         );
 
-        this.image.setVisible(true);
+        this.update();
 
         return true;
     }
 
+    update() {
+        if (!this.image) return;
+
+        const camera = this.scene.cameras.main;
+
+        const texture = this.scene.textures
+            .get(TEXTURE_KEY)
+            .getSourceImage();
+
+        const zoom = Math.max(camera.zoom, 0.1);
+
+        const screenScale =
+            camera.width / zoom / texture.width;
+
+        const mapScale =
+            (GameConfig.mapWidth + GameConfig.mapHeight)
+            * GameConfig.tileWidth / 2 / 680;
+
+        const scale = Math.max(
+            1.6,
+            screenScale * 1.2,
+            mapScale
+        );
+
+        if (Math.abs(this.scale - scale) > 0.001) {
+            this.scale = scale;
+        }
+
+        this.image.setScale(this.scale);
+
+        this.image.setPosition(
+            -366 * this.scale,
+            -420 * this.scale
+        );
+    }
+
     destroy() {
+        this.scene.events.off(
+            'update',
+            this.update,
+            this
+        );
+
         this.image?.destroy();
         this.image = null;
     }
