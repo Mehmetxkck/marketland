@@ -76,8 +76,8 @@ const SUPPLIER_GROUPS = {
         'laura',
         'bernard'
     ],
-    bakery: ['Rupert', 'Janice', 'Eric'],
-    nuts: ['Rupert', 'Janice', 'Eric'],
+    bakery: ['rupert', 'janice', 'eric'],
+    nuts: ['rupert', 'janice', 'eric'],
 };
 
 const RIBBONS = [
@@ -179,13 +179,28 @@ function getProductImage(type) {
 }
 
 function getCharacter(type, index) {
+    const normalizedType = String(type ?? '')
+        .toLowerCase()
+        .replace(/^product:/, '');
+
+    const aliases = {
+        fresh_fruit: 'fruit',
+        vegetables: 'vegetable',
+        bread: 'bakery'
+    };
+
+    const groupKey =
+        aliases[normalizedType] ?? normalizedType;
+
     const group =
-        SUPPLIER_GROUPS[type === 'product:fresh_fruit' ? 'fruit' : type] ??
+        SUPPLIER_GROUPS[groupKey] ??
         SUPPLIER_GROUPS.default;
 
-    const id = group[index % group.length];
+    const id = String(
+        group[index % group.length] ?? 'janice'
+    ).toLowerCase();
 
-    return CHARACTERS[id];
+    return CHARACTERS[id] ?? CHARACTERS.janice;
 }
 
 function getRewards(quantity) {
