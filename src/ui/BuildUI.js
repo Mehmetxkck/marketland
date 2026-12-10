@@ -38,7 +38,6 @@ const categories = [
     ['doors', 'Doors', 'door'],
     ['flags', 'Flags', 'sign'],
     ['coolers', 'Coolers', 'glass-display'],
-    ['booster', 'Booster Gadgets', 'crown'],
     ['attractions', 'Attractions', 'attractions'],
     ['checkout', 'Checkout', 'checkout'],
     ['luxury', 'Luxury', 'luxury'],
@@ -214,17 +213,10 @@ export default class BuildUI {
                 }
 
                 if (this.category === 'attractions') {
-                    return ['attraction', 'coinop'].includes(
-                        data.category
-                    );
-                }
+                    const name = String(data.name || '').toLowerCase();
 
-                if (this.category === 'booster') {
-                    if (['attraction', 'coinop'].includes(
-                        data.category
-                    )) return false;
-
-                    return /booster|vending|arcade|robot|capsule/.test(name);
+                    return ['attraction', 'attractions', 'coinop', 'booster'].includes(data.category)
+                        || /booster|vending|arcade|robot|capsule/.test(name);
                 }
 
                 if (this.category === 'decoration') {
