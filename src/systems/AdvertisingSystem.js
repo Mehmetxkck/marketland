@@ -54,9 +54,7 @@ export default class AdvertisingSystem {
             return false;
         }
 
-        return this.economy.canAfford(
-            campaign.price
-        );
+        return this.scene.shopperCardSystem.getAmount() >= campaign.price;
     }
 
     startCampaign(type) {
@@ -70,9 +68,8 @@ export default class AdvertisingSystem {
             return false;
         }
 
-        if (!this.economy.spend(campaign.price)) {
-            return false;
-        }
+        this.scene.shopperCardSystem.amount -= campaign.price;
+        this.scene.shopperCardSystem.ui.refresh();
 
         const now = this.scene.time.now;
 
@@ -105,6 +102,9 @@ export default class AdvertisingSystem {
     }
 
     getExtraSpawnInterval() {
+        if (this.activeCampaign?.customersPerHour > 0) {
+            return 3600000 / this.activeCampaign.customersPerHour;
+        }
         const multiplier = this.getMultiplier();
 
         if (multiplier <= 1) {
@@ -211,7 +211,7 @@ export default class AdvertisingSystem {
         if (!this.activeCampaign) return false;
 
         const confirmed = window.confirm(
-            'Cancel this campaign? Coins will not be refunded.'
+            'Cancel this campaign? Campaign cost will not be refunded.'
         );
 
         if (!confirmed) return false;

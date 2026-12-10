@@ -53,10 +53,10 @@ export default class AdvertisingUI {
 
         this.panel.innerHTML = `
             <div class="advertising-header">
-                <h2>📢 Advertising</h2>
+                <h2>Start Campaign!</h2>
 
                 <button id="close-advertising">
-                    ✕
+                    <img alt="Close" src="${import.meta.env.BASE_URL}assets/classic-panels/common/close.png">
                 </button>
             </div>
 
@@ -145,232 +145,27 @@ export default class AdvertisingUI {
     }
 
     formatTime(seconds) {
-        const minutes = Math.floor(seconds / 60);
-        const remaining = seconds % 60;
-
-        return `${minutes}:${String(remaining)
-            .padStart(2, '0')}`;
-    }
-
-    renderActiveCampaign() {
-        const campaign = this.system.activeCampaign;
-
-        if (!campaign) {
-            return `
-                <div class="advertising-inactive">
-                    <span>📢</span>
-
-                    <h3>No Active Campaign</h3>
-
-                    <p>
-                        Advertise your market
-                        to attract more customers.
-                    </p>
-                </div>
-            `;
-        }
-
-        return `
-            <div class="active-campaign">
-
-                <div class="active-campaign-heading">
-                    <span>
-                        ${campaign.icon}
-                        ${campaign.name}
-                    </span>
-
-                    <strong>ACTIVE</strong>
-                </div>
-
-                <div class="campaign-multiplier">
-                    ×${campaign.multiplier}
-                </div>
-
-                <p>Customer arrival rate</p>
-
-                <div class="campaign-timer">
-                    ⏱ ${this.formatTime(
-            this.system.getRemainingTime()
-        )}
-                </div>
-
-                <div class="campaign-progress">
-                    <div style="width: ${this.system.getProgress()
-            }%"></div>
-                </div>
-
-                <button id="cancel-campaign">
-                    Cancel Campaign
-                </button>
-
-            </div>
-        `;
-    }
-
-    renderCampaigns() {
-        return Object.entries(
-            this.system.getCampaigns()
-        ).map(([type, campaign]) => {
-            const locked =
-                this.scene.economy.level <
-                campaign.requiredLevel;
-
-            const available =
-                this.system.canStartCampaign(type);
-
-            return `
-                <div class="advertising-card">
-
-                    <div class="advertising-icon">
-                        ${campaign.icon}
-                    </div>
-
-                    <h3>${campaign.name}</h3>
-
-                    <p>${campaign.description}</p>
-
-                    <div class="advertising-details">
-
-                        <div>
-                            <span>Duration</span>
-
-                            <strong>
-                                ${campaign.duration / 60} min
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>Customer rate</span>
-
-                            <strong>
-                                ×${campaign.multiplier}
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>Required level</span>
-
-                            <strong>
-                                ⭐ ${campaign.requiredLevel}
-                            </strong>
-                        </div>
-
-                    </div>
-
-                    <button
-                        data-campaign="${type}"
-                        ${available ? '' : 'disabled'}
-                    >
-                        ${locked
-                    ? `🔒 Level ${campaign.requiredLevel}`
-                    : `🪙 ${campaign.price.toLocaleString()}`
-                }
-                    </button>
-
-                </div>
-            `;
-        }).join('');
-    }
-
-    renderStatistics() {
-        const stats = this.system.getStatistics();
-
-        return `
-            <div class="advertising-statistics">
-
-                <div>
-                    <span>Campaigns started</span>
-
-                    <strong>
-                        ${stats.campaignsStarted}
-                    </strong>
-                </div>
-
-                <div>
-                    <span>Campaigns completed</span>
-
-                    <strong>
-                        ${stats.campaignsCompleted}
-                    </strong>
-                </div>
-
-                <div>
-                    <span>Campaigns cancelled</span>
-
-                    <strong>
-                        ${stats.campaignsCancelled}
-                    </strong>
-                </div>
-
-                <div>
-                    <span>Additional customers</span>
-
-                    <strong>
-                        ${stats.additionalCustomers}
-                    </strong>
-                </div>
-
-                <div>
-                    <span>Total advertising cost</span>
-
-                    <strong>
-                        🪙 ${stats.totalSpent.toLocaleString()}
-                    </strong>
-                </div>
-
-            </div>
-        `;
+        return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
     }
 
     refresh() {
-        const campaign = this.system.activeCampaign;
-
-        // Keep the icon unchanged.
-        // Update only the campaign label.
-
-        const label = campaign
-            ? `×${campaign.multiplier}`
-            : 'Advertising';
-
-        if (this.labelElement.textContent !== label) {
-            this.labelElement.textContent = label;
-        }
-
-        this.button.classList.toggle(
-            'advertising-active-button',
-            Boolean(campaign)
-        );
-
-        if (this.panel.classList.contains('hidden')) {
-            return;
-        }
-
+        if (this.panel.classList.contains('hidden')) return;
+        const base = `${import.meta.env.BASE_URL}assets/`;
+        const art = base + 'classic-panels/advertising/';
+        const active = this.system.activeCampaign;
         const html = `
-            ${this.renderActiveCampaign()}
-
-            <h3 class="advertising-section-title">
-                Available Campaigns
-            </h3>
-
-            <div class="advertising-grid">
-                ${this.renderCampaigns()}
-            </div>
-
-            <h3 class="advertising-section-title">
-                Advertising Statistics
-            </h3>
-
-            ${this.renderStatistics()}
-        `;
-
-        if (html === this.lastHTML) return;
-
-        if (this.panel.matches(':active')) return;
-
-        this.panel.querySelector(
-            '#advertising-content'
-        ).innerHTML = html;
-
-        this.lastHTML = html;
+            ${active ? `<div class="ad-active">${active.name} · ${this.formatTime(this.system.getRemainingTime())} <button id="cancel-campaign">Cancel</button></div>` : ''}
+            <div class="ad-grid">${Object.entries(this.system.getCampaigns()).map(([type,c]) => `
+                <article class="ad-card ${active?.type === type ? 'ad-selected' : ''}">
+                    <h3>${c.name}</h3><div class="ad-time">◷ ${c.duration / 3600} hour${c.duration === 3600 ? '' : 's'}</div>
+                    <img class="ad-art" src="${art}${c.art}.png" alt="">
+                    <div class="ad-badge" style="background-image:url('${art}customer-badge.png')"><b>${c.customersPerHour}</b><span>Customers/Hour</span></div>
+                    <button class="ad-start" data-campaign="${type}" ${this.system.canStartCampaign(type) ? '' : 'disabled'}><img src="${base}icons/shopper-card.png" alt="Shopper Cards"> ${c.price} &nbsp; Start</button>
+                </article>`).join('')}</div>
+            <footer class="ad-page">Page <b>1 / 1</b></footer>`;
+        if (html !== this.lastHTML && !this.panel.matches(':active')) {
+            this.panel.querySelector('#advertising-content').innerHTML = html;
+            this.lastHTML = html;
+        }
     }
 }
