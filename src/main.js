@@ -1,4 +1,12 @@
 import {
+    preloadTruckAssets
+} from './visuals/TruckAssets.js';
+
+import {
+    installTruckSprites
+} from './visuals/TruckSpriteIntegration.js';
+
+import {
     preloadWallModels
 } from './visuals/WallModelAssets.js';
 
@@ -189,6 +197,7 @@ installOriginalCatalogUI();
 installOriginalWorld();
 
 installDeliveryTruckIntegration();
+installTruckSprites();
 installMarketEntrance();
 installWallModels();
 installCustomerEntranceIntegration();
@@ -277,6 +286,7 @@ class ExtendedMarketScene extends MarketScene {
     }
 
     preloadOriginalShelves(this);
+    preloadTruckAssets(this);
     preloadWallModels(this);
     preloadCityBackground(this);
     preloadFloorTiles(this);
