@@ -1,0 +1,592 @@
+#classic-shipment-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .32);
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 800;
+    color: #345361;
+}
+
+#classic-shipment-overlay[hidden] {
+    display: none !important;
+}
+
+#classic-shipment-overlay * {
+    box-sizing: border-box;
+}
+
+.cs-window {
+    position: relative;
+    width: 730px;
+    max-width: 92vw;
+    max-height: 92vh;
+    overflow: auto;
+    padding: 28px 30px 15px;
+    border: 5px solid #fff;
+    border-radius: 15px;
+    background: #e2ebfc;
+    box-shadow: 0 4px 12px #0005;
+}
+
+.cs-window h1 {
+    position: relative;
+    z-index: 2;
+    margin: -22px 0 -9px;
+    text-align: center;
+    font-size: 35px;
+    font-weight: 1000;
+    letter-spacing: -1.2px;
+    color: #ffc62c;
+    -webkit-text-stroke: 1.7px #78451d;
+    paint-order: stroke fill;
+    text-shadow: 0 2px 1px #75431d;
+}
+
+.cs-window button {
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 900;
+}
+
+.cs-window button:hover:not(:disabled) {
+    filter: brightness(1.13);
+}
+
+.cs-window button:disabled {
+    cursor: default;
+    filter: grayscale(1);
+    opacity: .5;
+}
+
+.cs-close {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    top: 0;
+    width: 35px;
+    height: 35px;
+    background: transparent;
+}
+
+.cs-close img {
+    width: 100%;
+    height: 100%;
+}
+
+.cs-body {
+    position: relative;
+    padding: 30px 40px 12px 13px;
+    border-radius: 12px;
+    background: #9fbcc9;
+}
+
+.cs-orders {
+    display: grid;
+    grid-template-rows: repeat(4, 88px);
+    gap: 7px;
+    min-height: 373px;
+}
+
+.cs-order {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 7px 10px 7px 105px;
+    gap: 10px;
+    border-radius: 10px;
+    background: #f5f5ee;
+    box-shadow: 1px 2px 2px #45616e99;
+}
+
+.cs-order-time {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 115px;
+    height: 88px;
+    padding: 12px 5px;
+    background: #389bc5;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    color: white;
+    font-size: 15px;
+    text-shadow: 1px 1px #225775;
+}
+
+.cs-order.ready .cs-order-time {
+    background: #76b936;
+}
+
+.cs-order.damaged .cs-order-time {
+    background: #dc3728;
+}
+
+.cs-product-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    flex-shrink: 0;
+    font-size: 36px;
+}
+
+.cs-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.cs-product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 3px;
+}
+
+.cs-product-info strong {
+    font-size: 21px;
+    line-height: 1.1;
+    color: #ffbf20;
+    -webkit-text-stroke: 1.2px #75451b;
+    paint-order: stroke fill;
+}
+
+.cs-product-info span {
+    font-size: 15px;
+    text-transform: capitalize;
+}
+
+.cs-quantity {
+    color: #e43825;
+    font-size: 16px;
+}
+
+.cs-order.ready .cs-quantity {
+    color: #54a626;
+}
+
+.cs-order-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.cs-order-actions button {
+    width: 53px;
+    height: 61px;
+    background: transparent;
+    border-radius: 6px;
+}
+
+.cs-order-actions button img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.cs-order-actions .cs-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(#64c5e5, #08719a);
+    border: 2px solid #306d87;
+    color: white;
+    font-size: 16px;
+    box-shadow: inset 0 2px 1px #fff7;
+}
+
+.cs-card img {
+    width: 37px !important;
+    height: 34px !important;
+}
+
+.cs-navigation {
+    position: absolute;
+    top: 90px;
+    right: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cs-navigation button {
+    width: 29px;
+    height: 28px;
+    border: 2px solid #ae8215;
+    border-radius: 5px;
+    background: linear-gradient(#ffda35, #efae00);
+    color: white;
+    font-size: 25px;
+    line-height: 20px;
+    text-shadow: 0 2px #9a791a;
+}
+
+.cs-navigation button:nth-child(2),
+.cs-navigation button:nth-child(3) {
+    height: 61px;
+    font-size: 37px;
+}
+
+.cs-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.cs-toolbar button {
+    width: 48px;
+    height: 39px;
+    background: transparent;
+    border-radius: 5px;
+}
+
+.cs-toolbar button img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+.cs-toolbar button.selected {
+    outline: 2px solid #ffcc20;
+    background: #ffc72a;
+}
+
+.cs-toolbar .cs-order-more {
+    border: 2px solid #466b80;
+    background: linear-gradient(#a4c5d7, #47778e);
+    color: #ffca24;
+    font-size: 36px;
+    line-height: 32px;
+    text-shadow: 1px 2px #795820;
+}
+
+.cs-page {
+    margin-left: auto;
+    color: white;
+    font-size: 17px;
+    text-shadow: 1px 2px #395561;
+    white-space: nowrap;
+}
+
+.cs-page span {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 2px solid #46677a;
+    border-radius: 4px;
+    background: linear-gradient(#729aaf, #416d85);
+}
+
+.cs-capacity {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 12px;
+    padding: 10px 15px;
+    border: 9px solid #9fbcc9;
+    border-radius: 12px;
+    background: #f5f5ee;
+}
+
+.cs-capacity img {
+    width: 95px;
+    height: 85px;
+    object-fit: contain;
+}
+
+.cs-capacity strong {
+    display: block;
+    font-size: 30px;
+    color: #fff;
+    -webkit-text-stroke: 1.5px #345361;
+    paint-order: stroke fill;
+    white-space: nowrap;
+}
+
+.cs-capacity span {
+    font-size: 17px;
+    white-space: nowrap;
+}
+
+.cs-capacity p {
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+}
+
+.cs-empty {
+    grid-row: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #f5f5ee;
+    font-size: 22px;
+}
+
+.cs-message {
+    text-align: center;
+    font-size: 13px;
+    min-height: 16px;
+    margin-top: 4px;
+}
+
+/* Classic shipment layout corrections */
+
+#classic-shipment-overlay .cs-window button {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: 0 0 auto !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+#classic-shipment-overlay .cs-window {
+    overflow: visible;
+}
+
+#classic-shipment-overlay .cs-close {
+    position: absolute !important;
+    top: -15px !important;
+    right: -15px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    border: none !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+}
+
+#classic-shipment-overlay .cs-close img {
+    display: block;
+    width: 42px !important;
+    height: 42px !important;
+    object-fit: contain;
+}
+
+#classic-shipment-overlay .cs-window h1 {
+    font-weight: 900;
+    font-size: 36px;
+    color: #ffc529;
+    -webkit-text-stroke: 3px #80501e;
+    paint-order: stroke fill;
+    text-shadow: 0 2px 1px #80501e;
+}
+
+#classic-shipment-overlay .cs-body {
+    padding: 30px 43px 12px 13px;
+}
+
+#classic-shipment-overlay .cs-orders {
+    width: 100%;
+    min-width: 0;
+}
+
+#classic-shipment-overlay .cs-navigation {
+    right: 3px;
+    top: 88px;
+    width: 35px;
+    gap: 6px;
+}
+
+#classic-shipment-overlay .cs-navigation button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px !important;
+    max-width: 32px !important;
+    height: 32px !important;
+    border-radius: 6px !important;
+    border: 2px solid #b18a21 !important;
+    background: linear-gradient(
+        #ffdc39, #eeb400
+    ) !important;
+    color: #fff;
+    font-size: 25px;
+    line-height: 1;
+    text-shadow: 0 2px 1px #897324;
+}
+
+#classic-shipment-overlay .cs-navigation
+button:nth-child(2),
+#classic-shipment-overlay .cs-navigation
+button:nth-child(3) {
+    height: 65px !important;
+    font-size: 36px;
+}
+
+#classic-shipment-overlay .cs-navigation
+button:disabled {
+    background: linear-gradient(
+        #e0e0e0, #a6a6a6
+    ) !important;
+    border-color: #8a8a8a !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+#classic-shipment-overlay .cs-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    align-items: center;
+}
+
+#classic-shipment-overlay .cs-toolbar button {
+    width: 49px !important;
+    max-width: 49px !important;
+    height: 42px !important;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 6px !important;
+}
+
+#classic-shipment-overlay .cs-toolbar button img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+}
+
+#classic-shipment-overlay .cs-toolbar
+button.selected {
+    outline: 2px solid #ffc629;
+    outline-offset: -2px;
+}
+
+#classic-shipment-overlay .cs-toolbar
+.cs-order-more {
+    background: linear-gradient(
+        #a4c5d7, #47778e
+    ) !important;
+    border: 2px solid #466b80 !important;
+    color: #ffc629;
+    font-size: 35px;
+}
+
+#classic-shipment-overlay .cs-page {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+#classic-shipment-overlay .cs-capacity strong {
+    font-size: 32px;
+    font-weight: 900;
+    color: #fff;
+    -webkit-text-stroke: 3px #345361;
+    paint-order: stroke fill;
+}
+
+#classic-shipment-overlay .cs-order-actions button {
+    width: 53px !important;
+    max-width: 53px !important;
+    height: 61px !important;
+}
+
+#classic-shipment-overlay .cs-order-actions
+button[data-action="cancel"],
+#classic-shipment-overlay .cs-order-actions
+button[data-action="reject"] {
+    background: transparent !important;
+    border: none !important;
+}
+
+
+/* Final classic shipment refinements */
+
+#classic-shipment-overlay .cs-order-time {
+    font-size: 0;
+}
+
+#classic-shipment-overlay .cs-order-time::after {
+    content: attr(data-time);
+    position: absolute;
+    top: 19px;
+    left: 3px;
+    font-size: 15px;
+    font-weight: 900;
+    transform: rotate(-35deg);
+    color: white;
+    text-shadow: 1px 2px #225775;
+}
+
+#classic-shipment-overlay .cs-product-info strong {
+    font-size: 21px;
+    font-weight: 900;
+    -webkit-text-stroke: 2.5px #80501e;
+    paint-order: stroke fill;
+    text-shadow: 0 1px #80501e;
+}
+
+#classic-shipment-overlay .cs-navigation button {
+    position: relative;
+    font-size: 0 !important;
+}
+
+#classic-shipment-overlay .cs-navigation button::before,
+#classic-shipment-overlay .cs-navigation button::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-top: 5px solid white;
+    border-left: 5px solid white;
+    filter: drop-shadow(0 1px 1px #666);
+    transform: translate(-50%, -50%) rotate(45deg);
+    top: 50%;
+}
+
+#classic-shipment-overlay .cs-navigation
+button[data-action="first"]::before {
+    top: 36%;
+}
+
+#classic-shipment-overlay .cs-navigation
+button[data-action="first"]::after {
+    top: 70%;
+}
+
+#classic-shipment-overlay .cs-navigation
+button[data-action="previous"]::after,
+#classic-shipment-overlay .cs-navigation
+button[data-action="next"]::after {
+    display: none;
+}
+
+#classic-shipment-overlay .cs-navigation
+button[data-action="next"]::before,
+#classic-shipment-overlay .cs-navigation
+button[data-action="last"]::before,
+#classic-shipment-overlay .cs-navigation
+button[data-action="last"]::after {
+    transform: translate(-50%, -50%) rotate(225deg);
+}
+
+#classic-shipment-overlay .cs-navigation
+button[data-action="last"]::before {
+    top: 30%;
+}
+
+#classic-shipment-overlay .cs-navigation
+button[data-action="last"]::after {
+    top: 64%;
+}
+
+#classic-shipment-overlay .cs-capacity strong {
+    color: #fff;
+    -webkit-text-stroke: 3.5px #345361;
+    text-shadow: 1px 2px #345361;
+}
+

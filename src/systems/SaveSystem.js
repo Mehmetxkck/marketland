@@ -350,6 +350,7 @@ export default class SaveSystem {
         return {
             version: 1,
 
+            furnitureInventory: s.furnitureInventory.serialize(),
             productMastery: productMastery.serialize(),
 
             wallLayout: serializeWallLayout(),
@@ -391,7 +392,11 @@ export default class SaveSystem {
                 [
                     'totalCustomers',
                     'totalSales',
-                    'totalProductsSold'
+                    'totalProductsSold',
+                    'totalServed',
+                    'decorationSpent',
+                    'rookieAwardClaimed',
+                    'giftsSent'
                 ]
             ),
 
@@ -695,6 +700,10 @@ export default class SaveSystem {
             this.validate(data);
 
             this.loading = true;
+
+            if (!s.furnitureInventory.restore(data.furnitureInventory ?? {})) {
+                throw new Error('Invalid furniture inventory');
+            }
 
             Object.assign(
                 s.economy,

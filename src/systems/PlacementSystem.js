@@ -1,3 +1,7 @@
+import ECommerceMachine from '../entities/ECommerceMachine.js';
+import Attraction from '../entities/Attraction.js';
+import { AttractionData } from '../data/AttractionData.js';
+import { recordDecorationSpending, isDecoration } from './DecorationSpending.js';
 import { GameConfig } from '../config/GameConfig.js';
 import { BuildConfig } from '../config/BuildConfig.js';
 import { FurnitureData } from '../data/FurnitureData.js';
@@ -108,6 +112,7 @@ export default class PlacementSystem {
     }
 
     select(type) {
+        this.inventorySelection = false;
         if (
             !Object.hasOwn(
                 FurnitureData,
@@ -203,7 +208,7 @@ export default class PlacementSystem {
         }
 
         if (
-            !this.economy.canAfford(
+            !this.inventorySelection && !this.economy.canAfford(
                 data.price
             )
         ) {
@@ -211,7 +216,7 @@ export default class PlacementSystem {
         }
 
         if (
-            this.economy.level <
+            !this.inventorySelection && this.economy.level <
             (data.requiredLevel ?? 1)
         ) {
             return false;
@@ -386,6 +391,13 @@ export default class PlacementSystem {
 
         this.items.push(item);
 
+        if (isDecoration(type, data)) {
+            recordDecorationSpending(
+                this.economy,
+                data.price
+            );
+        }
+
         this.economy.addXP(
             BuildConfig.furniture.placementXP
         );
@@ -395,7 +407,42 @@ export default class PlacementSystem {
         return true;
     }
 
+    selectStored(type) {
+        if (!this.scene.buildSystem.active || !this.scene.furnitureInventory?.has(type)) return false;
+        this.select(type);
+        if (this.selectedType !== type) return false;
+        this.inventorySelection = true;
+        const grid = this.getGrid(this.scene.input.activePointer);
+        this.drawPreview(grid.x, grid.y);
+        return true;
+    }
+
+    placeStored(x, y) {
+        const type = this.selectedType;
+        const inventory = this.scene.furnitureInventory;
+        if (!this.inventorySelection || !this.scene.buildSystem.active || !this.canPlace(x, y) || !inventory.has(type)) return false;
+        let item;
+        try {
+            item = type === 'ecommerce'
+                ? new ECommerceMachine(this.scene, x, y, this.rotation)
+                : Object.hasOwn(AttractionData, type)
+                    ? new Attraction(this.scene, type, x, y, this.rotation)
+                    : new Furniture(this.scene, type, x, y, this.rotation);
+        } catch (error) {
+            console.error('Stored furniture placement failed', error);
+            return false;
+        }
+        if (!inventory.remove(type)) { item.destroy(); return false; }
+        this.items.push(item);
+        this.cancel();
+        this.scene.luxurySystem?.update?.();
+        this.scene.saveSystem?.save(false);
+        this.scene.showMessage('Inventory item placed!');
+        return true;
+    }
+
     cancel() {
+        this.inventorySelection = false;
         this.selectedType = null;
 
         this.preview.clear();

@@ -30,6 +30,10 @@ export default class CustomerSystem {
 
         this.totalCustomers = 0;
         this.totalSales = 0;
+        this.totalServed = 0;
+        this.decorationSpent = 0;
+        this.rookieAwardClaimed = 0;
+        this.giftsSent = 0;
         this.totalProductsSold = 0;
 
         this.busyCheckouts = new Set();
@@ -380,6 +384,10 @@ export default class CustomerSystem {
         this.economy.addXP(xp);
 
         this.totalSales += total;
+
+        if (quantity > 0) {
+            this.totalServed++;
+        }
         this.totalProductsSold += quantity;
 
         this.showFloatingText(

@@ -1,0 +1,252 @@
+#classic-delivery-detail[hidden] {
+    display: none !important;
+}
+
+#classic-delivery-detail {
+    position: fixed;
+    inset: 0;
+    z-index: 30000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .32);
+    font-family: Arial, Helvetica, sans-serif;
+    color: #345563;
+    font-weight: 800;
+}
+
+#classic-delivery-detail * {
+    box-sizing: border-box;
+}
+
+.cdd-window {
+    position: relative;
+    width: min(710px, 94vw);
+    max-height: 94vh;
+    overflow: auto;
+    padding: 12px 20px 20px;
+    background: #e0e9fa;
+    border: 5px solid white;
+    border-radius: 13px;
+    box-shadow: 0 5px 12px #0004;
+}
+
+.cdd-window h1,
+.cdd-window h2 {
+    color: #ffcc24;
+    font-weight: 1000;
+    text-align: center;
+    letter-spacing: -.8px;
+    -webkit-text-stroke: 1px #865015;
+    text-shadow: 0 2px 1px #865015;
+    margin: 0;
+}
+
+.cdd-window h1 {
+    font-size: 37px;
+    margin-bottom: 12px;
+}
+
+.cdd-window h2 {
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.cdd-close {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 39px;
+    height: 39px;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+.cdd-close img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.cdd-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.cdd-left,
+.cdd-right {
+    background: #9dbac7;
+    border-radius: 11px;
+    padding: 17px;
+}
+
+.cdd-left {
+    text-align: center;
+}
+
+.cdd-product {
+    height: 190px;
+    background: #f3f3ec;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 1px 2px 2px #48616d;
+    font-size: 75px;
+}
+
+.cdd-product img {
+    width: 145px;
+    height: 145px;
+    object-fit: contain;
+}
+
+.cdd-quantity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 30px;
+    font-size: 17px;
+}
+
+.cdd-quantity img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.cdd-time {
+    font-size: clamp(28px, 5vw, 48px);
+    letter-spacing: -1.5px;
+    margin: 16px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.cdd-right {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.cdd-right article {
+    background: #f3f3ec;
+    border-radius: 11px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 1px 2px 2px #48616d;
+}
+
+.cdd-illustration {
+    display: block;
+    width: 145px;
+    height: 125px;
+    object-fit: contain;
+    margin: 0 auto 8px;
+}
+
+.cdd-right p {
+    font-size: 16px;
+    margin: 7px 0;
+}
+
+.cdd-green,
+.cdd-cancel {
+    color: white;
+    font-size: 18px;
+    font-weight: 900;
+    border-radius: 5px;
+    cursor: pointer;
+    text-shadow: 0 2px 2px #34552b;
+}
+
+.cdd-green {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(#a5ed55, #4fa81b);
+    border: 2px solid #57952d;
+    min-height: 39px;
+    padding: 2px 12px;
+}
+
+.cdd-green img {
+    width: 39px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.cdd-cancel {
+    background: linear-gradient(#dedede, #888);
+    border: 2px solid #777;
+    padding: 5px 28px;
+}
+
+.cdd-green:disabled {
+    filter: grayscale(1);
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.cs-order {
+    cursor: pointer;
+}
+
+@media (max-width: 550px) {
+    .cdd-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Original Marketland visual refinements */
+
+#classic-delivery-detail .cdd-product img {
+    width: 165px !important;
+    height: 165px !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain;
+}
+
+#classic-delivery-detail .cdd-green {
+    height: 39px !important;
+    min-height: 39px !important;
+    padding: 2px 12px !important;
+    box-shadow: none !important;
+}
+
+#classic-delivery-detail .cdd-cancel {
+    width: 140px;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 2px 12px !important;
+    box-shadow: none !important;
+}
+
+#classic-delivery-detail h1,
+#classic-delivery-detail h2 {
+    font-family: "Arial Rounded MT Bold",
+                 "Arial Black", Arial, sans-serif;
+    font-weight: 900;
+    color: #ffca23;
+    -webkit-text-stroke: 1.2px #915415;
+    paint-order: stroke fill;
+}
+
+#classic-delivery-detail .cdd-close {
+    top: -3px;
+    right: -3px;
+}
+
+#classic-delivery-detail .cdd-illustration {
+    width: 155px;
+    height: 135px;
+}
+
+#classic-delivery-detail .cdd-window {
+    overflow: visible;
+}
+

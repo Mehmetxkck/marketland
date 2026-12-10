@@ -119,6 +119,7 @@ export default class ECommerceSystem {
             );
 
         this.placement.place = (x, y) => {
+            if (this.placement.inventorySelection) return this.placement.placeStored(x, y);
             if (
                 this.placement.selectedType !==
                 'ecommerce'

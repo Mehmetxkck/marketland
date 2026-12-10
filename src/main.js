@@ -1,3 +1,4 @@
+import FurnitureInventory from './systems/FurnitureInventory.js';
 import { installClassicSettings } from './visuals/ClassicSettingsPanel.js';
 import {
     installTruckMovement
@@ -367,6 +368,8 @@ class ExtendedMarketScene extends MarketScene {
     this.questSystem =
       new QuestSystem(this);
 
+    this.furnitureInventory = new FurnitureInventory();
+
     this.saveSystem =
       new SaveSystem(this);
 
@@ -563,3 +566,16 @@ import './visuals/ClassicRightCards.css';
 import './visuals/ClassicQuestPanel.js';
 
 import './visuals/MasteryNotification.js';
+
+import {
+    installClassicShipmentUI
+} from './visuals/ClassicShipmentUI.js';
+
+installClassicShipmentUI(game);
+
+
+import {
+    installClassicAchievementsUI
+} from './visuals/ClassicAchievementsUI.js';
+
+installClassicAchievementsUI(game);

@@ -1,3 +1,4 @@
+import { recordDecorationSpending } from './DecorationSpending.js';
 import {
     WallDecorationData
 } from '../config/WallDecorationData.js';
@@ -78,6 +79,11 @@ export function purchaseDecoration(
         position,
         width: data.width
     });
+
+    recordDecorationSpending(
+        economy,
+        data.price
+    );
 
     return true;
 }

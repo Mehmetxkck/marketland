@@ -1,0 +1,312 @@
+#classic-achievements[hidden] {
+    display: none !important;
+}
+
+#classic-achievements {
+    position: fixed;
+    inset: 0;
+    z-index: 30000;
+    background: #0006;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #345563;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 800;
+}
+
+#classic-achievements * {
+    box-sizing: border-box;
+}
+
+.ca-window {
+    position: relative;
+    width: min(810px, 94vw);
+    max-height: 92vh;
+    overflow: auto;
+    padding: 12px 28px 22px;
+    background: #e0e9fa;
+    border: 5px solid white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px #0004;
+}
+
+.ca-window h1,
+.ca-window h2 {
+    font-family: "Arial Rounded MT Bold",
+                 "Arial Black", Arial, sans-serif;
+    color: #ffcb23;
+    font-weight: 900;
+    -webkit-text-stroke: 1.2px #895014;
+    paint-order: stroke fill;
+    text-shadow: 0 2px 1px #895014;
+    margin: 0;
+    text-align: center;
+}
+
+.ca-window h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.ca-window h2 {
+    font-size: 22px;
+    position: relative;
+    z-index: 1;
+}
+
+#classic-achievements .ca-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.ca-close img {
+    width: 100%;
+    height: 100%;
+}
+
+.ca-summary {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 15px;
+    background: #9dbac7;
+    border-radius: 11px;
+    padding: 14px;
+    margin-bottom: 9px;
+}
+
+.ca-award-body {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 12px;
+    min-height: 106px;
+    background: #f3f3ec;
+    border-radius: 10px;
+    box-shadow: 1px 2px 2px #48616d;
+}
+
+.ca-award-ribbon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ca-award-ribbon b {
+    font-size: 20px;
+}
+
+.ca-ribbon {
+    width: 57px;
+    height: 74px;
+    object-fit: contain;
+}
+
+.ca-reward-items {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ca-reward-items > div {
+    flex: 1;
+    min-width: 0;
+    height: 106px;
+    background: #f3f3ec;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 1px 2px 2px #48616d;
+}
+
+.ca-reward-items img {
+    width: 65px;
+    height: 73px;
+    object-fit: contain;
+}
+
+.ca-reward-items > span {
+    color: #65c42b;
+    font-size: 42px;
+    -webkit-text-stroke: 1px #356c1d;
+}
+
+.ca-list {
+    position: relative;
+    padding: 14px 47px 10px 12px;
+    background: #9dbac7;
+    border-radius: 11px;
+}
+
+.ca-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.ca-achievement {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f3f3ec;
+    border-radius: 9px;
+    min-height: 86px;
+    padding: 8px 17px;
+    box-shadow: 1px 2px 2px #48616d;
+}
+
+.ca-progress-section {
+    flex: 1;
+    min-width: 0;
+}
+
+.ca-progress-section strong {
+    font-size: 17px;
+}
+
+.ca-progress {
+    position: relative;
+    width: min(240px, 100%);
+    height: 23px;
+    background: #c4c7d6;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.ca-progress-fill {
+    height: 100%;
+    background: linear-gradient(
+        #b3eb73,
+        #68b82b
+    );
+}
+
+.ca-progress span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.ca-ribbons {
+    display: flex;
+    gap: 5px;
+}
+
+.ca-arrows {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#classic-achievements .ca-arrows button {
+    width: 30px;
+    height: 45px;
+    min-height: 0;
+    padding: 0;
+    border: 2px solid #777;
+    border-radius: 5px;
+    background: linear-gradient(#ddd, #999);
+    color: white;
+    font-size: 23px;
+    box-shadow: none;
+}
+
+#classic-achievements .ca-arrows button:first-child,
+#classic-achievements .ca-arrows button:last-child {
+    height: 27px;
+}
+
+.ca-list footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 10px;
+    color: white;
+    text-shadow: 1px 1px 2px #345563;
+}
+
+.ca-list footer b {
+    background: linear-gradient(#80a8bd, #426c82);
+    border: 2px solid #426477;
+    border-radius: 4px;
+    padding: 6px 15px;
+}
+
+/* Achievement layout corrections */
+
+#classic-achievements .ca-close {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+#classic-achievements .ca-close img {
+    display: block;
+    width: 38px !important;
+    height: 38px !important;
+    object-fit: fill;
+}
+
+#classic-achievements .ca-list {
+    padding-right: 48px;
+}
+
+#classic-achievements .ca-arrows {
+    position: absolute;
+    right: 8px;
+    width: 32px;
+    gap: 5px;
+}
+
+#classic-achievements .ca-arrows button {
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    padding: 0 !important;
+    margin: 0;
+}
+
+#classic-achievements .ca-ribbons {
+    flex-shrink: 0;
+}
+
+#classic-achievements .ca-award-body {
+    height: 124px;
+}
+
+#classic-achievements .ca-reward-items > div {
+    height: 124px;
+}
+
+
+.ca-claim { background: #79ae35; color: white; border: 1px solid #487b1c; border-radius: 5px; font-weight: bold; cursor: pointer; padding: 4px 12px; }

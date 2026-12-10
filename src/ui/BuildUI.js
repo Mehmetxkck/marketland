@@ -253,7 +253,7 @@ export default class BuildUI {
             );
         }
 
-        if (this.mode === 'inventory') return 0;
+        if (this.mode === 'inventory') return Math.max(0, Math.ceil((this.build.scene.furnitureInventory?.getEntries().length ?? 0) / this.pageSize) - 1);
 
         return Math.max(
             0,
@@ -293,6 +293,7 @@ export default class BuildUI {
 
         find('#cb-inventory-tab').onclick = () => {
             this.mode = 'inventory';
+            this.category = 'displays';
             this.page = 0;
             this.refresh();
         };
@@ -371,6 +372,12 @@ export default class BuildUI {
 
             if (wallEdit && this.build.active) {
                 this.build.scene.wallEditor?.start();
+                return;
+            }
+
+            const stored = event.target.closest('[data-stored]');
+            if (stored && this.build.active) {
+                if (this.build.scene.placement.selectStored(stored.dataset.stored)) this.panel.classList.add('hidden');
                 return;
             }
 
@@ -484,13 +491,16 @@ export default class BuildUI {
         }
 
         if (this.mode === 'inventory') {
-            items.innerHTML = `
-                <div class="cb-empty">
-                    <img src="${icon('inventory-category')}">
-                    <strong>Inventory</strong>
-                    <small>Furniture storage is not connected yet.</small>
-                </div>
-            `;
+            const entries = this.build.scene.furnitureInventory?.getEntries() ?? [];
+            this.page = Math.min(this.page, this.getMaxPage());
+            items.innerHTML = entries.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize).map(({type, quantity}) => {
+                const data = FurnitureData[type];
+                if (!data) return '';
+                return `<button class="cb-item reference-item" data-stored="${type}" title="${data.name}" ${this.build.active ? '' : 'disabled'}>
+                    <div class="cb-item-image">${renderBuildShelfImage(type, data)}</div>
+                    <div class="cb-price">×${quantity}</div>
+                </button>`;
+            }).join('') || '<div class="cb-empty">Inventory is empty.</div>';
             return;
         }
 
