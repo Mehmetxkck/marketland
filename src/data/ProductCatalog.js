@@ -1,13 +1,12 @@
 export const ProductCatalog = {
-    vegetable: {
-        id: 'vegetable',
-        name: 'Vegetable',
+    vegetables: {
+        id: 'vegetables',
         category: 'fruit',
-        icon: '🥬',
+        name: 'Vegetables',
+        icon: '🥦',
         sellPrice: 9,
         warehouseCapacity: 3000,
         requiredLevel: 1,
-        verified: true,
 
         suppliers: [
             {
@@ -37,44 +36,92 @@ export const ProductCatalog = {
         ]
     },
 
-    freshFruit: {
-        id: 'freshFruit',
-        name: 'Fruit',
-        category: 'fruit',
-        icon: '🍎',
-        verified: false,
-        suppliers: []
+    newspaper: {
+        id: 'newspaper',
+        category: 'books',
+        name: 'Newspaper',
+        icon: '📰',
+        sellPrice: 5,
+        warehouseCapacity: 2500,
+        requiredLevel: 2,
+
+        suppliers: [
+            {
+                id: 'janice',
+                name: 'Janice',
+                duration: 180,
+                cost: 26,
+                quantity: 36,
+                xp: 25
+            },
+            {
+                id: 'laura',
+                name: 'Laura',
+                duration: 14400,
+                cost: 912,
+                quantity: 697,
+                xp: 931
+            },
+            {
+                id: 'bernard',
+                name: 'Bernard',
+                duration: 43200,
+                cost: 3193,
+                quantity: 1650,
+                xp: 2393
+            }
+        ]
     }
 };
 
-export function getCatalogProduct(id) {
-    return ProductCatalog[id] ?? null;
+export function getProductById(id) {
+    return Object.hasOwn(ProductCatalog, id)
+        ? ProductCatalog[id]
+        : null;
 }
 
-export function getCategoryProducts(category) {
-    return Object.values(ProductCatalog)
-        .filter(product =>
-            product.category === category
-        );
+export function getProductsByCategory(category) {
+    return Object.values(ProductCatalog).filter(
+        product => product.category === category
+    );
 }
 
-export function getCatalogSupplier(productId, supplierId) {
-    const product = getCatalogProduct(productId);
+export function getDefaultProduct(category) {
+    return getProductsByCategory(category)[0] ?? null;
+}
+
+export function getProductSupplier(productId, supplierId) {
+    const product = getProductById(productId);
 
     if (!product) return null;
 
-    const supplier = product.suppliers.find(
-        item => item.id === supplierId
+    return product.suppliers.find(
+        supplier => supplier.id === supplierId
+    ) ?? null;
+}
+
+export function getUnlockedProducts(category, level) {
+    return getProductsByCategory(category).filter(
+        product => level >= product.requiredLevel
+    );
+}
+
+export function getSupplierProfit(productId, supplierId) {
+    const product = getProductById(productId);
+
+    const supplier = getProductSupplier(
+        productId,
+        supplierId
     );
 
-    if (!supplier) return null;
+    if (!product || !supplier) return null;
 
     const revenue =
         product.sellPrice * supplier.quantity;
 
     return {
-        ...supplier,
         revenue,
+        cost: supplier.cost,
         profit: revenue - supplier.cost
     };
 }
