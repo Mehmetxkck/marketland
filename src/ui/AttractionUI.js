@@ -10,7 +10,6 @@ export default class AttractionUI {
         this.category = 'attraction';
         this.selectedItem = null;
 
-        this.createButton();
         this.createPanel();
         this.createItemPanel();
     }

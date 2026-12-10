@@ -121,7 +121,6 @@ function refreshNormalMenu() {
         'products-button',
         'shop-button',
         'quests-button',
-        'attractions-button'
     ];
 
     menuOrder.forEach((id, index) => {

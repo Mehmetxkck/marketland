@@ -761,3 +761,17 @@
     cursor: not-allowed;
 }
 
+
+/* Attractions belongs exclusively to Build Mode */
+
+#attractions-button {
+    display: none !important;
+}
+
+.classic-build
+[data-build-category="attractions"] img {
+    width: 33px;
+    height: 33px;
+    object-fit: contain;
+}
+

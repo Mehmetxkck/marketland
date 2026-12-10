@@ -39,6 +39,7 @@ const categories = [
     ['flags', 'Flags', 'sign'],
     ['coolers', 'Coolers', 'glass-display'],
     ['booster', 'Booster Gadgets', 'crown'],
+    ['attractions', 'Attractions', 'attractions'],
     ['checkout', 'Checkout', 'checkout'],
     ['luxury', 'Luxury', 'luxury'],
     ['expand', 'Expand Market', 'expand-market']
@@ -212,7 +213,17 @@ export default class BuildUI {
                     return /window/.test(name);
                 }
 
+                if (this.category === 'attractions') {
+                    return ['attraction', 'coinop'].includes(
+                        data.category
+                    );
+                }
+
                 if (this.category === 'booster') {
+                    if (['attraction', 'coinop'].includes(
+                        data.category
+                    )) return false;
+
                     return /booster|vending|arcade|robot|capsule/.test(name);
                 }
 
