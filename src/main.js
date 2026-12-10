@@ -1,3 +1,4 @@
+import ProductInventory from './systems/ProductInventory.js';
 
 import LuxuryShelfIntegration, {
     preloadLuxuryShelfIcon,
@@ -229,6 +230,15 @@ class ExtendedMarketScene extends MarketScene {
 
     this.initializeCatalog();
     this.initializeSystems();
+
+        this.productInventory = new ProductInventory(
+            this.inventory
+        );
+
+        if (import.meta.env.DEV) {
+            window.marketProductInventory =
+                this.productInventory;
+        }
         this.luxuryShelfIntegration = new LuxuryShelfIntegration(this);
     this.initializeMenuIntegration();
     this.initializeResetProtection();
