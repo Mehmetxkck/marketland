@@ -684,6 +684,10 @@ export default class SaveSystem {
                     data.deliveries.nextId ?? 1;
             }
 
+            s.inventory.restoreReservations(
+                s.delivery.orders
+            );
+
             this.restoreStatistics(
                 s.customerSystem,
                 data.customers

@@ -241,10 +241,12 @@ function renderOriginalSelectedProduct() {
         );
 
     const totalStock =
-        this.inventory.getTotalStock();
+        this.inventory.hasIndependentCapacity(this.selectedType)
+            ? this.inventory.getStock(this.selectedType)
+            : this.inventory.getSharedStock();
 
     const capacity =
-        this.inventory.capacity;
+        this.inventory.getCapacity(this.selectedType);
 
     const canStock =
         stock > 0 &&
@@ -406,7 +408,9 @@ function renderOriginalSuppliers() {
                 );
 
             const rewards =
-                getRewards(offer.quantity);
+                Number.isSafeInteger(offer.xp)
+                    ? offer.xp
+                    : getRewards(offer.quantity);
 
             return `
                 <article class="classic-supplier-card">

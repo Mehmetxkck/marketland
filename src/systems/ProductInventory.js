@@ -26,9 +26,9 @@ export default class ProductInventory {
     getStock(productId) {
         const key = this.getStorageKey(productId);
 
-        if (!key) return 0;
-
-        return this.inventory.stock[key] ?? 0;
+        return key
+            ? this.inventory.getStock(key)
+            : 0;
     }
 
     getCapacity(productId) {
@@ -36,65 +36,42 @@ export default class ProductInventory {
             ?.warehouseCapacity ?? 0;
     }
 
-    getAvailableSpace(productId) {
-        return Math.max(
-            0,
-            this.getCapacity(productId) -
-            this.getStock(productId)
-        );
+    getReservedStock(productId) {
+        const key = this.getStorageKey(productId);
+
+        return key
+            ? this.inventory.getReservedStock(key)
+            : 0;
     }
 
-    isValidQuantity(quantity) {
-        return Number.isSafeInteger(quantity)
-            && quantity > 0;
+    getAvailableSpace(productId) {
+        const key = this.getStorageKey(productId);
+
+        return key
+            ? this.inventory.getAvailableSpace(key)
+            : 0;
     }
 
     addStock(productId, quantity) {
         const key = this.getStorageKey(productId);
 
-        if (
-            !key ||
-            !this.isValidQuantity(quantity) ||
-            quantity > this.getAvailableSpace(productId) ||
-            quantity > this.inventory.getAvailableSpace()
-        ) {
-            return false;
-        }
-
-        this.inventory.stock[key] =
-            this.getStock(productId) + quantity;
-
-        this.inventory.notify();
-
-        return true;
+        return key
+            ? this.inventory.addStock(key, quantity)
+            : false;
     }
 
     removeStock(productId, quantity) {
         const key = this.getStorageKey(productId);
 
-        if (
-            !key ||
-            !this.isValidQuantity(quantity) ||
-            quantity > this.getStock(productId)
-        ) {
-            return false;
-        }
-
-        this.inventory.stock[key] =
-            this.getStock(productId) - quantity;
-
-        this.inventory.notify();
-
-        return true;
+        return key
+            ? this.inventory.removeStock(key, quantity)
+            : false;
     }
 
     getCategoryStock(category) {
         return getProductsByCategory(category)
-            .reduce(
-                (total, product) =>
-                    total + this.getStock(product.id),
-                0
-            );
+            .reduce((total, product) =>
+                total + this.getStock(product.id), 0);
     }
 
     getStatistics() {
@@ -105,6 +82,8 @@ export default class ProductInventory {
                 category: product.category,
                 stock: this.getStock(product.id),
                 capacity: this.getCapacity(product.id),
+                reserved:
+                    this.getReservedStock(product.id),
                 availableSpace:
                     this.getAvailableSpace(product.id)
             }));

@@ -1,3 +1,8 @@
+import {
+    getDefaultProduct,
+    getProductSupplier
+} from './ProductCatalog.js';
+
 export const Suppliers = [
     {
         id: 'express',
@@ -67,15 +72,50 @@ export const ProductData = {
     }
 };
 
-export function getSupplierOffer(
-    type,
-    supplierId
-) {
+export function registerOriginalSuppliers() {
+    for (const [type, data] of Object.entries(ProductData)) {
+        const product = getDefaultProduct(type);
+
+        if (!product) continue;
+
+        data.suppliers = product.suppliers.map(
+            supplier => ({
+                ...supplier,
+                icon: '🚚'
+            })
+        );
+    }
+}
+
+export function getSupplierOffer(type, supplierId) {
     if (!Object.hasOwn(ProductData, type)) {
         return null;
     }
 
     const product = ProductData[type];
+
+    const originalProduct = getDefaultProduct(type);
+
+    if (originalProduct) {
+        const originalSupplier = getProductSupplier(
+            originalProduct.id,
+            supplierId
+        );
+
+        if (originalSupplier) {
+            const revenue =
+                originalProduct.sellPrice *
+                originalSupplier.quantity;
+
+            return {
+                ...originalSupplier,
+                icon: '🚚',
+                productId: originalProduct.id,
+                revenue,
+                profit: revenue - originalSupplier.cost
+            };
+        }
+    }
 
     const supplier = product.suppliers.find(
         item => item.id === supplierId
@@ -95,8 +135,7 @@ export function getSupplierOffer(
     );
 
     const revenue =
-        product.sellPrice *
-        supplier.quantity;
+        product.sellPrice * supplier.quantity;
 
     return {
         ...supplier,

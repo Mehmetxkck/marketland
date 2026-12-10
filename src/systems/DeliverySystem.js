@@ -117,7 +117,7 @@ export default class DeliverySystem {
 
         if (
             offer.quantity >
-            this.inventory.getAvailableSpace()
+            this.inventory.getAvailableSpace(type)
         ) {
             return this.failure(
                 'Not enough stockroom space.'
@@ -143,9 +143,7 @@ export default class DeliverySystem {
         const offer = validation.offer;
 
         if (
-            !this.inventory.reserve(
-                offer.quantity
-            )
+            !this.inventory.reserve(offer.quantity, type)
         ) {
             return this.failure(
                 'Not enough stockroom space.'
@@ -157,9 +155,7 @@ export default class DeliverySystem {
                 offer.cost
             )
         ) {
-            this.inventory.release(
-                offer.quantity
-            );
+            this.inventory.release(offer.quantity, type);
 
             return this.failure(
                 'Payment failed.'
@@ -186,7 +182,11 @@ export default class DeliverySystem {
             damagedQuantity: 0,
             usableQuantity: offer.quantity,
 
-            refundAmount: 0
+            refundAmount: 0,
+
+            rewardXP: Number.isSafeInteger(offer.xp)
+                ? offer.xp
+                : null
         };
 
         this.orders.push(order);
@@ -334,8 +334,22 @@ export default class DeliverySystem {
         }
     }
 
-    awardDeliveryXP(quantity) {
+    awardDeliveryXP(quantity, order = null) {
         if (quantity <= 0) return;
+
+        if (
+            Number.isSafeInteger(order?.rewardXP) &&
+            order.rewardXP >= 0 &&
+            order.quantity > 0
+        ) {
+            const xp = Math.floor(
+                order.rewardXP *
+                Math.min(1, quantity / order.quantity)
+            );
+
+            this.economy.addXP(xp);
+            return;
+        }
 
         const rewards =
             DeliveryConfig.rewards;
@@ -393,7 +407,8 @@ export default class DeliverySystem {
             order.quantity;
 
         this.awardDeliveryXP(
-            order.quantity
+            order.quantity,
+            order
         );
 
         const productName =
@@ -436,7 +451,7 @@ export default class DeliverySystem {
             usable < 0 ||
             damaged < 0 ||
             usable + damaged !== order.quantity ||
-            order.quantity > this.inventory.reserved
+            order.quantity > this.inventory.getReservedStock(order.type)
         ) {
             return this.failure(
                 'Invalid delivery data.'
@@ -458,7 +473,7 @@ export default class DeliverySystem {
         }
 
         if (damaged > 0) {
-            this.inventory.release(damaged);
+            this.inventory.release(damaged, order.type);
         }
 
         this.removeOrder(order);
@@ -472,7 +487,7 @@ export default class DeliverySystem {
                 order.refundAmount;
         }
 
-        this.awardDeliveryXP(usable);
+        this.awardDeliveryXP(usable, order);
 
         this.statistics.completedOrders++;
 
@@ -506,8 +521,7 @@ export default class DeliverySystem {
         }
 
         if (
-            order.quantity >
-            this.inventory.reserved
+            order.quantity > this.inventory.getReservedStock(order.type)
         ) {
             return this.failure(
                 'Invalid stockroom reservation.'
@@ -516,9 +530,7 @@ export default class DeliverySystem {
 
         this.removeOrder(order);
 
-        this.inventory.release(
-            order.quantity
-        );
+        this.inventory.release(order.quantity, order.type);
 
         this.economy.earn(order.cost);
 

@@ -1,4 +1,5 @@
 import { ProductData } from '../data/ProductData.js';
+import { getDefaultProduct } from '../data/ProductCatalog.js';
 
 export default class InventorySystem {
     constructor() {
@@ -18,39 +19,89 @@ export default class InventorySystem {
         });
 
         this.reserved = 0;
-
+        this.reservedByType = Object.create(null);
         this.listeners = new Set();
     }
 
     isValidQuantity(quantity) {
-        return (
-            Number.isSafeInteger(quantity) &&
-            quantity > 0
-        );
+        return Number.isSafeInteger(quantity)
+            && quantity > 0;
     }
 
     isValidProduct(type) {
-        return Object.hasOwn(
-            ProductData,
-            type
-        );
+        return Object.hasOwn(ProductData, type);
+    }
+
+    hasIndependentCapacity(type) {
+        return this.isValidProduct(type)
+            && Boolean(getDefaultProduct(type));
+    }
+
+    getCapacity(type = null) {
+        if (this.hasIndependentCapacity(type)) {
+            return getDefaultProduct(type)
+                .warehouseCapacity;
+        }
+
+        return this.capacity;
+    }
+
+    getTotalCapacity() {
+        let total = this.capacity;
+
+        for (const type of Object.keys(ProductData)) {
+            if (this.hasIndependentCapacity(type)) {
+                total += this.getCapacity(type);
+            }
+        }
+
+        return total;
     }
 
     getTotalStock() {
         return Object.values(this.stock)
-            .reduce(
-                (total, quantity) =>
-                    total + quantity,
-                0
-            );
+            .reduce((total, quantity) =>
+                total + quantity, 0);
     }
 
-    getAvailableSpace() {
+    getSharedStock() {
+        return Object.entries(this.stock)
+            .filter(([type]) =>
+                !this.hasIndependentCapacity(type))
+            .reduce((total, [, quantity]) =>
+                total + quantity, 0);
+    }
+
+    getSharedReserved() {
+        const independent = Object.entries(
+            this.reservedByType
+        )
+            .filter(([type]) =>
+                this.hasIndependentCapacity(type))
+            .reduce((total, [, quantity]) =>
+                total + quantity, 0);
+
+        return Math.max(
+            0,
+            this.reserved - independent
+        );
+    }
+
+    getAvailableSpace(type = null) {
+        if (this.hasIndependentCapacity(type)) {
+            return Math.max(
+                0,
+                this.getCapacity(type) -
+                this.getStock(type) -
+                this.getReservedStock(type)
+            );
+        }
+
         return Math.max(
             0,
             this.capacity -
-            this.getTotalStock() -
-            this.reserved
+            this.getSharedStock() -
+            this.getSharedReserved()
         );
     }
 
@@ -62,44 +113,81 @@ export default class InventorySystem {
         return this.stock[type] ?? 0;
     }
 
-    getReservedStock() {
-        return this.reserved;
+    getReservedStock(type = null) {
+        if (type === null) {
+            return this.reserved;
+        }
+
+        return this.reservedByType[type] ?? 0;
     }
 
-    getUsagePercentage() {
+    getUsagePercentage(type = null) {
+        if (this.hasIndependentCapacity(type)) {
+            return Math.min(
+                100,
+                (
+                    this.getStock(type) +
+                    this.getReservedStock(type)
+                ) / this.getCapacity(type) * 100
+            );
+        }
+
         return Math.min(
             100,
             (
-                this.getTotalStock() +
-                this.reserved
+                this.getSharedStock() +
+                this.getSharedReserved()
             ) / this.capacity * 100
         );
     }
 
-    reserve(quantity) {
+    reserve(quantity, type = null) {
         if (
             !this.isValidQuantity(quantity) ||
-            quantity > this.getAvailableSpace()
+            (type !== null &&
+                !this.isValidProduct(type)) ||
+            quantity > this.getAvailableSpace(type)
         ) {
             return false;
         }
 
+        const key = type ?? '__shared__';
+
         this.reserved += quantity;
+
+        this.reservedByType[key] =
+            (this.reservedByType[key] ?? 0)
+            + quantity;
 
         this.notify();
 
         return true;
     }
 
-    release(quantity) {
-        if (!this.isValidQuantity(quantity)) {
+    consumeReservation(type, quantity) {
+        const key = type ?? '__shared__';
+
+        const reserved =
+            this.reservedByType[key] ?? 0;
+
+        if (
+            !this.isValidQuantity(quantity) ||
+            quantity > reserved ||
+            quantity > this.reserved
+        ) {
             return false;
         }
 
-        this.reserved = Math.max(
-            0,
-            this.reserved - quantity
-        );
+        this.reservedByType[key] -= quantity;
+        this.reserved -= quantity;
+
+        return true;
+    }
+
+    release(quantity, type = null) {
+        if (!this.consumeReservation(type, quantity)) {
+            return false;
+        }
 
         this.notify();
 
@@ -109,13 +197,14 @@ export default class InventorySystem {
     receive(type, quantity) {
         if (
             !this.isValidProduct(type) ||
-            !this.isValidQuantity(quantity) ||
-            quantity > this.reserved
+            !this.isValidQuantity(quantity)
         ) {
             return false;
         }
 
-        this.reserved -= quantity;
+        if (!this.consumeReservation(type, quantity)) {
+            return false;
+        }
 
         this.stock[type] =
             this.getStock(type) + quantity;
@@ -129,7 +218,7 @@ export default class InventorySystem {
         if (
             !this.isValidProduct(type) ||
             !this.isValidQuantity(quantity) ||
-            quantity > this.getAvailableSpace()
+            quantity > this.getAvailableSpace(type)
         ) {
             return false;
         }
@@ -146,7 +235,7 @@ export default class InventorySystem {
         if (
             !this.isValidProduct(type) ||
             !this.isValidQuantity(quantity) ||
-            this.getStock(type) < quantity
+            quantity > this.getStock(type)
         ) {
             return false;
         }
@@ -156,6 +245,30 @@ export default class InventorySystem {
         this.notify();
 
         return true;
+    }
+
+    restoreReservations(orders = []) {
+        this.reserved = 0;
+        this.reservedByType = Object.create(null);
+
+        for (const order of orders) {
+            if (
+                !['delivering', 'ready', 'damaged']
+                    .includes(order.status) ||
+                !this.isValidProduct(order.type) ||
+                !this.isValidQuantity(order.quantity)
+            ) {
+                continue;
+            }
+
+            this.reserved += order.quantity;
+
+            this.reservedByType[order.type] =
+                (this.reservedByType[order.type] ?? 0)
+                + order.quantity;
+        }
+
+        this.notify();
     }
 
     restockFurniture(item) {
@@ -172,29 +285,18 @@ export default class InventorySystem {
             item.data.capacity - item.stock
         );
 
-        const available =
-            this.getStock(item.type);
-
         const quantity = Math.min(
             missing,
-            available
+            this.getStock(item.type)
         );
 
-        if (quantity <= 0) {
-            return 0;
-        }
+        if (quantity <= 0) return 0;
 
-        if (
-            !this.removeStock(
-                item.type,
-                quantity
-            )
-        ) {
+        if (!this.removeStock(item.type, quantity)) {
             return 0;
         }
 
         item.stock += quantity;
-
         item.draw();
 
         return quantity;
@@ -202,29 +304,37 @@ export default class InventorySystem {
 
     getStatistics() {
         return {
-            capacity: this.capacity,
-
-            totalStock:
-                this.getTotalStock(),
-
-            reserved:
-                this.reserved,
+            capacity: this.getTotalCapacity(),
+            totalStock: this.getTotalStock(),
+            reserved: this.reserved,
 
             availableSpace:
-                this.getAvailableSpace(),
+                this.getAvailableSpace() +
+                Object.keys(ProductData)
+                    .filter(type =>
+                        this.hasIndependentCapacity(type))
+                    .reduce((total, type) =>
+                        total + this.getAvailableSpace(type), 0),
 
-            usagePercentage:
-                this.getUsagePercentage(),
+            usagePercentage: Math.min(
+                100,
+                (
+                    this.getTotalStock() +
+                    this.reserved
+                ) / this.getTotalCapacity() * 100
+            ),
 
-            products: {
-                ...this.stock
+            products: { ...this.stock },
+
+            reservedByType: {
+                ...this.reservedByType
             }
         };
     }
 
     subscribe(callback) {
         if (typeof callback !== 'function') {
-            return () => { };
+            return () => {};
         }
 
         this.listeners.add(callback);

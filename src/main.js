@@ -1,3 +1,7 @@
+import {
+    registerOriginalSuppliers
+} from './data/ProductData.js';
+
 
 import {
     registerIndividualProducts,
@@ -125,6 +129,7 @@ import './visuals/HUDLayoutFix.css';
 registerExpandedCatalog();
 registerOriginalShelfCatalog();
 registerIndividualProducts();
+registerOriginalSuppliers();
 installProductShelfIntegration();
 
 setupExpandedFurniture();
