@@ -1,0 +1,181 @@
+body #top-bar {
+    top: 7px !important;
+
+    gap: 5px !important;
+    padding: 6px 8px !important;
+
+    background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #e9f6ff 48%,
+        #c3e1f2 100%
+    ) !important;
+
+    border: 2px solid #77afd0 !important;
+    border-radius: 8px !important;
+
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 3px 5px #00000026 !important;
+
+    font-family: Arial, sans-serif !important;
+}
+
+body #top-bar .game-logo {
+    color: #2585bd !important;
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    letter-spacing: -1px;
+
+    text-shadow:
+        0 1px 0 #ffffff !important;
+}
+
+body #top-bar .stat,
+body #top-bar > button {
+    gap: 4px !important;
+
+    height: 34px !important;
+    min-height: 34px !important;
+
+    padding: 4px 8px !important;
+
+    background: linear-gradient(
+        #ffffff,
+        #e0eff8
+    ) !important;
+
+    border: 1px solid #93b8d1 !important;
+    border-radius: 5px !important;
+
+    box-shadow:
+        inset 0 1px 1px #ffffff,
+        0 1px 1px #7cabc329 !important;
+
+    font-size: 13px !important;
+    font-weight: 700 !important;
+
+    font-variant-numeric: tabular-nums;
+}
+
+body #top-bar #level {
+    color: #9b641a !important;
+
+    background: linear-gradient(
+        #fffde5,
+        #ffe39a
+    ) !important;
+
+    border-color: #d6ad43 !important;
+}
+
+body #top-bar #money {
+    color: #a47a19 !important;
+}
+
+body #top-bar #cash {
+    color: #398b39 !important;
+}
+
+body #top-bar #total-sales {
+    color: #268b49 !important;
+}
+
+body #top-bar #luxury-points {
+    color: #a14bac !important;
+}
+
+body #top-bar .xp-container {
+    width: 135px !important;
+    flex-basis: 135px !important;
+
+    padding: 4px 7px !important;
+
+    background: linear-gradient(
+        #ffffff,
+        #e3f2fb
+    ) !important;
+
+    border: 1px solid #91b9d4 !important;
+    border-radius: 5px !important;
+}
+
+body #top-bar .xp-label {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    gap: 4px;
+
+    font-size: 11px !important;
+    font-weight: 700 !important;
+
+    color: #2b729f !important;
+}
+
+body #top-bar .xp-track {
+    height: 9px !important;
+
+    background: #b9d3e5 !important;
+    border: 1px solid #9dbbd0;
+
+    border-radius: 5px !important;
+    overflow: hidden;
+}
+
+body #top-bar .xp-fill {
+    background: linear-gradient(
+        #a5eaff,
+        #4bb7ee 45%,
+        #238dce
+    ) !important;
+
+    border-radius: 4px !important;
+    transition: width 250ms ease;
+}
+
+body #top-bar .market-original-icon {
+    width: 23px !important;
+    height: 23px !important;
+
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+body #top-bar .xp-label img {
+    width: 15px !important;
+    height: 15px !important;
+}
+
+body #top-bar button:hover {
+    filter: brightness(1.05);
+}
+
+@media (max-width: 1050px) {
+    body #top-bar {
+        gap: 3px !important;
+        padding: 5px !important;
+    }
+
+    body #top-bar .stat,
+    body #top-bar > button {
+        font-size: 11px !important;
+        padding: 3px 5px !important;
+        height: 29px !important;
+        min-height: 29px !important;
+    }
+
+    body #top-bar .game-logo {
+        font-size: 16px !important;
+    }
+
+    body #top-bar .xp-container {
+        width: 105px !important;
+        flex-basis: 105px !important;
+    }
+
+    body #top-bar .market-original-icon {
+        width: 19px !important;
+        height: 19px !important;
+    }
+}

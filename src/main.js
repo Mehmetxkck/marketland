@@ -174,6 +174,7 @@ import './visuals/original-hud.css';
 /* Final HUD layout corrections */
 
 import './visuals/HUDLayoutFix.css';
+import './visuals/ClassicTopHUD.css';
 
 /* Register catalogs */
 

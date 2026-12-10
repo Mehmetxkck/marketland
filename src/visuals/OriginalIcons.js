@@ -147,6 +147,7 @@ function updateXP() {
 function updateOriginalIcons() {
     updateStat('#money', 'coin');
     updateStat('#cash', 'cash');
+    updateStat('#luxury-points', 'luxury');
 
 
     updateXP();
