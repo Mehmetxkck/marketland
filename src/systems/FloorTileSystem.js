@@ -106,7 +106,8 @@ export function getFloorTile(x, y) {
 export function purchaseFloorTiles(
     economy,
     id,
-    quantity = 1
+    quantity = 1,
+    currency = 'coins'
 ) {
     if (!isValidFloorTile(id)) return false;
 
@@ -123,7 +124,19 @@ export function purchaseFloorTiles(
         return false;
     }
 
-    const cost = data.price * quantity;
+    if (!['coins', 'cash'].includes(currency)) {
+        return false;
+    }
+
+    if (currency === 'cash' && !data.cashPrice) {
+        return false;
+    }
+
+    const unitPrice = currency === 'cash'
+        ? data.cashPrice
+        : data.price;
+
+    const cost = unitPrice * quantity;
 
     const newStock =
         getFloorTileStock(id) + quantity;
@@ -135,7 +148,11 @@ export function purchaseFloorTiles(
         return false;
     }
 
-    if (!economy.spend(cost)) return false;
+    const paid = currency === 'cash'
+        ? economy.spendCash(cost)
+        : economy.spend(cost);
+
+    if (!paid) return false;
 
     FloorTileState.inventory[id] = newStock;
 

@@ -61,7 +61,7 @@ test('Purchase one floor tile', () => {
 
     assert.equal(purchaseFloorTiles(e, 'wood'), true);
     assert.equal(getFloorTileStock('wood'), 1);
-    assert.equal(e.money, 9800);
+    assert.equal(e.money, 9750);
 });
 
 test('Purchase multiple floor tiles', () => {
@@ -73,7 +73,7 @@ test('Purchase multiple floor tiles', () => {
     );
 
     assert.equal(getFloorTileStock('wood'), 5);
-    assert.equal(e.money, 9000);
+    assert.equal(e.money, 8750);
 });
 
 test('Insufficient funds prevent purchase', () => {

@@ -1,3 +1,7 @@
+import {
+    preloadFloorTiles
+} from './visuals/FloorTileAssets.js';
+
 import FloorTilePlacement from './visuals/FloorTilePlacement.js';
 
 import {
@@ -260,6 +264,7 @@ class ExtendedMarketScene extends MarketScene {
     }
 
     preloadOriginalShelves(this);
+    preloadFloorTiles(this);
     preloadWallDecorations(this);
         preloadLuxuryShelfIcon(this);
   }

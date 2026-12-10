@@ -723,3 +723,41 @@
     font-weight: bold;
 }
 
+
+.original-floor-image {
+    width: 92px;
+    height: 65px;
+    object-fit: contain;
+    image-rendering: auto;
+    pointer-events: none;
+    user-select: none;
+}
+
+.cb-floor-buy-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.cb-floor-buy-buttons button {
+    min-width: 40px;
+    font-size: 11px;
+}
+
+.cb-floor-buy-buttons .cb-cash-buy {
+    background: linear-gradient(
+        #91cb63,
+        #539b32
+    );
+
+    color: white;
+    border: 1px solid #43842a;
+    border-radius: 4px;
+}
+
+.cb-floor-buy-buttons button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
