@@ -85,6 +85,7 @@ import AdvertisingSystem from './systems/AdvertisingSystem.js';
 import QuestSystem from './systems/QuestSystem.js';
 import ExperienceSystem from './systems/ExperienceSystem.js';
 
+import { installClassicCheckout, preloadClassicCheckout } from './visuals/ClassicCheckout.js';
 import CashierPersistence from './systems/CashierPersistence.js';
 import DeliveryPersistence from './systems/DeliveryPersistence.js';
 import BuildIntegration from './systems/BuildIntegration.js';
@@ -215,6 +216,7 @@ installCustomerEntranceIntegration();
 
 installOriginalHUD();
 installLuxuryShelfIntegration();
+installClassicCheckout();
 
 /* Main interface */
 
@@ -287,6 +289,7 @@ document.querySelector('#app').innerHTML = `
 class ExtendedMarketScene extends MarketScene {
 
   preload() {
+    preloadClassicCheckout(this);
     if (
       typeof super.preload ===
       'function'

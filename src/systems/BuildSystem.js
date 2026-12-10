@@ -1,3 +1,4 @@
+import { drawCheckoutOutline } from './CheckoutGeometry.js';
 import BuildRules from './BuildRules.js';
 import { FurnitureData } from '../data/FurnitureData.js';
 import { getEntrance } from '../utils/Isometric.js';
@@ -235,6 +236,10 @@ export default class BuildSystem {
 
     drawHighlight(x, y, width, height, color) {
         this.highlight.clear();
+        if (this.selected?.type === 'checkout') {
+            drawCheckoutOutline(this.highlight,x,y,this.selected.rotation,color);
+            return;
+        }
 
         const points = [
             toIso(x, y),
@@ -342,7 +347,7 @@ export default class BuildSystem {
 
         const item = this.selected;
 
-        const rotation = (item.rotation + 1) % 2;
+        const rotation = (item.rotation + 1) % (item.type === 'checkout' ? 4 : 2);
 
         if (
             !this.canFit(
@@ -361,11 +366,11 @@ export default class BuildSystem {
 
         item.rotation = rotation;
 
-        item.width = rotation === 0
+        item.width = rotation % 2 === 0
             ? item.data.width
             : item.data.height;
 
-        item.height = rotation === 0
+        item.height = rotation % 2 === 0
             ? item.data.height
             : item.data.width;
 

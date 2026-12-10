@@ -1,3 +1,4 @@
+import { drawCheckoutOutline } from './CheckoutGeometry.js';
 import ECommerceMachine from '../entities/ECommerceMachine.js';
 import Attraction from '../entities/Attraction.js';
 import { AttractionData } from '../data/AttractionData.js';
@@ -79,7 +80,7 @@ export default class PlacementSystem {
 
                 this.rotation = (
                     this.rotation + 1
-                ) % BuildConfig.furniture.rotationSteps;
+                ) % (this.selectedType === 'checkout' ? 4 : BuildConfig.furniture.rotationSteps);
 
                 const grid = this.getGrid(
                     this.scene.input.activePointer
@@ -153,11 +154,11 @@ export default class PlacementSystem {
         }
 
         return {
-            width: this.rotation === 0
+            width: this.rotation % 2 === 0
                 ? data.width
                 : data.height,
 
-            height: this.rotation === 0
+            height: this.rotation % 2 === 0
                 ? data.height
                 : data.width
         };
@@ -250,6 +251,11 @@ export default class PlacementSystem {
         const color = valid
             ? BuildConfig.colors.validPlacement
             : BuildConfig.colors.invalidPlacement;
+
+        if (this.selectedType === 'checkout') {
+            drawCheckoutOutline(this.preview,x,y,this.rotation,color,.35);
+            return;
+        }
 
         const points = [
             toIso(x, y),

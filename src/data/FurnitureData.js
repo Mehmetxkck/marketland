@@ -36,7 +36,7 @@ export const FurnitureData = {
         name: 'Checkout',
         price: 400,
         width: 2,
-        height: 1,
+        height: 2,
         visualHeight: 35,
         color: 0x66a6cf,
         icon: '💳',

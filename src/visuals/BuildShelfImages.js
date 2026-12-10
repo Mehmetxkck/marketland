@@ -52,6 +52,7 @@ const NAME_IMAGES = [
 ];
 
 export function getBuildShelfImage(type, data = {}) {
+    if (type === 'checkout') return `${BASE}assets/checkouts/checkout-0.png`;
     const name = data.name ?? '';
 
     const matched = NAME_IMAGES.find(
