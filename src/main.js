@@ -1,4 +1,8 @@
 import {
+    preloadCityBackground
+} from './visuals/CityBackground.js';
+
+import {
     preloadFloorTiles
 } from './visuals/FloorTileAssets.js';
 
@@ -264,6 +268,7 @@ class ExtendedMarketScene extends MarketScene {
     }
 
     preloadOriginalShelves(this);
+    preloadCityBackground(this);
     preloadFloorTiles(this);
     preloadWallDecorations(this);
         preloadLuxuryShelfIcon(this);
