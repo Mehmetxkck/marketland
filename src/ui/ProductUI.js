@@ -1,5 +1,6 @@
 import {
     ProductData,
+    getProduct,
     getSupplierOffer
 } from '../data/ProductData.js';
 
@@ -578,7 +579,10 @@ export default class ProductUI {
         const html = this.delivery.orders.map(
             order => {
                 const product =
-                    ProductData[order.type];
+                    getProduct(order.type) ?? {
+                        name: 'Unknown Product',
+                        icon: '📦'
+                    };
 
                 const ready =
                     order.status === 'ready';

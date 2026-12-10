@@ -1,5 +1,5 @@
 import {
-    ProductData,
+    getProduct,
     getSupplierOffer
 } from '../data/ProductData.js';
 
@@ -294,7 +294,7 @@ export default class DeliverySystem {
             order.refundAmount = 0;
 
             const productName =
-                ProductData[order.type]?.name ??
+                getProduct(order.type)?.name ??
                 order.type;
 
             this.showNotification(
@@ -412,7 +412,7 @@ export default class DeliverySystem {
         );
 
         const productName =
-            ProductData[order.type]?.name ??
+            getProduct(order.type)?.name ??
             order.type;
 
         this.showNotification(

@@ -1,3 +1,4 @@
+import ProductDelivery from './systems/ProductDelivery.js';
 import {
     registerOriginalSuppliers
 } from './data/ProductData.js';
@@ -243,6 +244,13 @@ class ExtendedMarketScene extends MarketScene {
 
     this.initializeCatalog();
     this.initializeSystems();
+
+        this.productDelivery = new ProductDelivery(this);
+
+        if (import.meta.env.DEV) {
+            window.marketProductDelivery =
+                this.productDelivery;
+        }
 
         this.productInventory = new ProductInventory(
             this.inventory

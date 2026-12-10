@@ -1,7 +1,12 @@
 import {
     getDefaultProduct,
+    getProductById,
     getProductSupplier
 } from './ProductCatalog.js';
+
+import {
+    getProductIdFromStorageKey
+} from './ProductIdentity.js';
 
 export const Suppliers = [
     {
@@ -72,6 +77,14 @@ export const ProductData = {
     }
 };
 
+export function getCatalogProduct(type) {
+    const id = getProductIdFromStorageKey(type);
+
+    return id
+        ? getProductById(id)
+        : null;
+}
+
 export function registerOriginalSuppliers() {
     for (const [type, data] of Object.entries(ProductData)) {
         const product = getDefaultProduct(type);
@@ -88,34 +101,34 @@ export function registerOriginalSuppliers() {
 }
 
 export function getSupplierOffer(type, supplierId) {
+    const originalProduct = getCatalogProduct(type);
+
+    if (originalProduct) {
+        const supplier = getProductSupplier(
+            originalProduct.id,
+            supplierId
+        );
+
+        if (!supplier) return null;
+
+        const revenue =
+            originalProduct.sellPrice *
+            supplier.quantity;
+
+        return {
+            ...supplier,
+            icon: '🚚',
+            productId: originalProduct.id,
+            revenue,
+            profit: revenue - supplier.cost
+        };
+    }
+
     if (!Object.hasOwn(ProductData, type)) {
         return null;
     }
 
     const product = ProductData[type];
-
-    const originalProduct = getDefaultProduct(type);
-
-    if (originalProduct) {
-        const originalSupplier = getProductSupplier(
-            originalProduct.id,
-            supplierId
-        );
-
-        if (originalSupplier) {
-            const revenue =
-                originalProduct.sellPrice *
-                originalSupplier.quantity;
-
-            return {
-                ...originalSupplier,
-                icon: '🚚',
-                productId: originalProduct.id,
-                revenue,
-                profit: revenue - originalSupplier.cost
-            };
-        }
-    }
 
     const supplier = product.suppliers.find(
         item => item.id === supplierId
@@ -151,6 +164,16 @@ export function getProductTypes() {
 }
 
 export function getProduct(type) {
+    const original = getCatalogProduct(type);
+
+    if (original) {
+        return {
+            ...ProductData[original.category],
+            ...original,
+            productId: original.id
+        };
+    }
+
     return Object.hasOwn(ProductData, type)
         ? ProductData[type]
         : null;
