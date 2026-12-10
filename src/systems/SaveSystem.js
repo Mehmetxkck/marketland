@@ -1,4 +1,8 @@
 import {
+    restoreDeliveryClock
+} from './DeliveryClock.js';
+
+import {
     serializeFloorTiles,
     restoreFloorTiles,
     resetFloorTiles
@@ -745,6 +749,13 @@ export default class SaveSystem {
             if (data.deliveries) {
                 s.delivery.orders =
                     data.deliveries.orders ?? [];
+
+                for (const order of s.delivery.orders) {
+                    restoreDeliveryClock(
+                        order,
+                        data.savedAt
+                    );
+                }
 
                 s.delivery.nextId =
                     data.deliveries.nextId ?? 1;

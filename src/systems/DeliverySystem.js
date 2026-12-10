@@ -1,4 +1,11 @@
 import {
+    initializeDeliveryClock,
+    restoreDeliveryClock,
+    getRemainingSeconds,
+    finishDeliveryClock
+} from './DeliveryClock.js';
+
+import {
     getProduct,
     getSupplierOffer
 } from '../data/ProductData.js';
@@ -189,6 +196,8 @@ export default class DeliverySystem {
                 : null
         };
 
+        initializeDeliveryClock(order);
+
         this.orders.push(order);
 
         this.statistics.totalOrders++;
@@ -253,7 +262,7 @@ export default class DeliverySystem {
             return false;
         }
 
-        order.remaining = 0;
+        finishDeliveryClock(order);
 
         const damagedQuantity =
             this.calculateDamage(order);
@@ -317,10 +326,22 @@ export default class DeliverySystem {
                 continue;
             }
 
-            order.remaining = Math.max(
-                0,
-                order.remaining - 1
-            );
+            if (!Number.isFinite(order.readyAt)) {
+                restoreDeliveryClock(
+                    order,
+                    Date.now()
+                );
+            }
+
+            const remaining =
+                getRemainingSeconds(order);
+
+            if (remaining === order.remaining &&
+                remaining > 0) {
+                continue;
+            }
+
+            order.remaining = remaining;
 
             changed = true;
 

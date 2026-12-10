@@ -1,4 +1,8 @@
 import {
+    getRemainingSeconds
+} from './DeliveryClock.js';
+
+import {
     DeliveryCardConfig
 } from '../config/DeliveryCardConfig.js';
 
@@ -230,7 +234,16 @@ export default class DeliveryCardSystem {
             return false;
         }
 
-        const savedSeconds = order.remaining;
+        const savedSeconds =
+            getRemainingSeconds(order);
+
+        if (savedSeconds <= 0) {
+            this.delivery.completeDelivery(order);
+
+            this.ui.refresh();
+
+            return false;
+        }
 
         if (!this.consumeCard('quickDelivery')) {
             return false;
