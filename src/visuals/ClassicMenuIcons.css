@@ -1,0 +1,39 @@
+body #bottom-bar .classic-png-icon {
+    display: block !important;
+
+    width: 32px !important;
+    height: 32px !important;
+
+    min-width: 32px !important;
+    min-height: 32px !important;
+
+    background-image: var(--classic-icon) !important;
+    background-position: center !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+
+    font-size: 0 !important;
+    color: transparent !important;
+
+    margin: 0 auto !important;
+
+    pointer-events: none;
+}
+
+body #bottom-bar .classic-png-icon > * {
+    visibility: hidden !important;
+}
+
+body #bottom-bar button:hover .classic-png-icon {
+    filter: brightness(1.08);
+}
+
+@media (max-width: 850px) {
+    body #bottom-bar .classic-png-icon {
+        width: 26px !important;
+        height: 26px !important;
+
+        min-width: 26px !important;
+        min-height: 26px !important;
+    }
+}

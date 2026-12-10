@@ -535,3 +535,5 @@ import './visuals/ClassicNeighbors.css';
 import './visuals/QuestHUDIntegration.js';
 
 import './visuals/ClassicQuestHUD.css';
+
+import './visuals/ClassicMenuIcons.js';
