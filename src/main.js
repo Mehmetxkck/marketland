@@ -1,3 +1,7 @@
+
+import '@fontsource/fredoka/500.css';
+import '@fontsource/fredoka/600.css';
+import '@fontsource/fredoka/700.css';
 import FurnitureInventory from './systems/FurnitureInventory.js';
 import { installClassicSettings } from './visuals/ClassicSettingsPanel.js';
 import {

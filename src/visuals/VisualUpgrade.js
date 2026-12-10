@@ -486,7 +486,6 @@ export default class VisualUpgrade {
             'decorate-button': '🪴',
             'build-button': '🔨',
             'quests-button': '📋',
-            'advertising-button': '📢',
             'save-game-button': '💾'
         };
 

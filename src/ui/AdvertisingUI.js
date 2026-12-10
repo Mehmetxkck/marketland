@@ -15,21 +15,12 @@ export default class AdvertisingUI {
         this.button = document.createElement('button');
         this.button.id = 'advertising-button';
 
-        this.iconElement = document.createElement('span');
-        this.iconElement.className = 'market-menu-icon';
-        this.iconElement.textContent = '📢';
-
-        this.labelElement = document.createElement('span');
-        this.labelElement.className = 'market-menu-label';
-        this.labelElement.textContent = 'Advertising';
-
-        this.button.append(
-            this.iconElement,
-            this.labelElement
-        );
-
-        document.querySelector('#bottom-bar')
-            .appendChild(this.button);
+        this.button.type = 'button';
+        this.button.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle class="ad-ring-track" cx="30" cy="30" r="26"/><circle class="ad-ring-value" cx="30" cy="30" r="26" pathLength="100" transform="rotate(-90 30 30)"/></svg><img class="ad-toolbar-art" alt="">`;
+        this.ring = this.button.querySelector('.ad-ring-value');
+        this.toolbarArt = this.button.querySelector('img');
+        (document.querySelector('#card-toolbar') || document.body).appendChild(this.button);
+        this.scene.events.once('shutdown', () => { this.button.remove(); this.panel.remove(); });
 
         this.button.addEventListener(
             'click',
@@ -149,6 +140,18 @@ export default class AdvertisingUI {
     }
 
     refresh() {
+        const toolbar = document.querySelector('#card-toolbar');
+        if (toolbar && this.button.parentElement !== toolbar) toolbar.appendChild(this.button);
+        const campaign = this.system.activeCampaign;
+        const seconds = this.system.getRemainingTime();
+        const fraction = campaign && campaign.duration > 0 ? Math.max(0, Math.min(1, seconds / campaign.duration)) : 0;
+        const toolbarArtName = campaign?.art || 'brochure';
+        const url = `${import.meta.env.BASE_URL}assets/classic-panels/advertising/${toolbarArtName}.png`;
+        if (this.toolbarArt.getAttribute('src') !== url) this.toolbarArt.src = url;
+        this.ring.setAttribute('stroke-dasharray', `${fraction * 100} 100`);
+        this.button.classList.toggle('ad-running', fraction > 0);
+        this.button.title = campaign ? `${campaign.name} · ${this.formatTime(seconds)} remaining` : 'Start Campaign';
+        this.button.setAttribute('aria-label', this.button.title);
         if (this.panel.classList.contains('hidden')) return;
         const base = `${import.meta.env.BASE_URL}assets/`;
         const art = base + 'classic-panels/advertising/';

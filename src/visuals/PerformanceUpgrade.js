@@ -91,18 +91,6 @@ const ICONS = {
     `,
 
 
-    'advertising-button': `
-        <path d="M5 15h10L34 5v30L15 25H5z"
-            fill="#f8e6b4" stroke="#9c672b"
-            stroke-width="2"/>
-        <rect x="6" y="15" width="10" height="10"
-            rx="2" fill="#d58a3c"/>
-        <path d="M11 25l5 14h7l-5-14"
-            fill="#b97435"/>
-        <path d="M37 10l4-3M38 20h4M37 30l4 3"
-            stroke="#fff5cc" stroke-width="2.5"
-            stroke-linecap="round"/>
-    `,
 
     'save-game-button': `
         <rect x="5" y="4" width="33" height="35"

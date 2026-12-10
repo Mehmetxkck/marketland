@@ -71,7 +71,7 @@ export default class AdvertisingSystem {
         this.scene.shopperCardSystem.amount -= campaign.price;
         this.scene.shopperCardSystem.ui.refresh();
 
-        const now = this.scene.time.now;
+        const now = Date.now();
 
         this.activeCampaign = {
             type,
@@ -123,7 +123,7 @@ export default class AdvertisingSystem {
             Math.ceil(
                 (
                     this.activeCampaign.endsAt -
-                    this.scene.time.now
+                    Date.now()
                 ) / 1000
             )
         );
@@ -244,7 +244,7 @@ export default class AdvertisingSystem {
             return;
         }
 
-        const now = this.scene.time.now;
+        const now = Date.now();
 
         if (now >= this.activeCampaign.endsAt) {
             this.finishCampaign();

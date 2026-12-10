@@ -82,6 +82,12 @@ export default class CustomerSystem {
 
     spawnCustomer() {
         if (
+            this.scene.checkoutSystem?.marketOpen === false
+        ) {
+            return;
+        }
+
+        if (
             this.scene.buildSystem?.active ||
             this.scene.buildSystem?.pending
         ) {

@@ -444,7 +444,7 @@ export default class SaveSystem {
                                 0,
                                 s.advertisingSystem
                                     .activeCampaign.endsAt -
-                                s.time.now
+                                Date.now()
                             )
                         }
                         : null
@@ -808,19 +808,62 @@ export default class SaveSystem {
                 const campaign =
                     data.advertising.campaign;
 
-                if (campaign?.remaining > 0) {
-                    s.advertisingSystem.activeCampaign = {
-                        ...campaign,
-                        startedAt: s.time.now,
-                        endsAt:
-                            s.time.now +
-                            campaign.remaining
-                    };
+                const now = Date.now();
 
-                    s.advertisingSystem.nextExtraSpawnAt =
-                        s.time.now +
-                        s.advertisingSystem
-                            .getExtraSpawnInterval();
+                s.advertisingSystem.activeCampaign = null;
+                s.advertisingSystem.nextExtraSpawnAt = null;
+
+                if (campaign) {
+                    const config =
+                        s.advertisingSystem.getCampaign(
+                            campaign.type
+                        );
+
+                    if (config) {
+                        const duration =
+                            config.duration * 1000;
+
+                        // Support existing save files.
+                        const savedAt =
+                            Number.isFinite(data.savedAt)
+                                ? data.savedAt
+                                : now;
+
+                        const elapsed = Math.max(
+                            0,
+                            now - savedAt
+                        );
+
+                        const remaining =
+                            campaign.endsAt > 1000000000000
+                                ? campaign.endsAt - now
+                                : (campaign.remaining ?? 0)
+                                    - elapsed;
+
+                        const safeRemaining = Math.min(
+                            duration,
+                            Math.max(0, remaining)
+                        );
+
+                        if (safeRemaining > 0) {
+                            s.advertisingSystem.activeCampaign = {
+                                type: campaign.type,
+                                ...config,
+                                startedAt:
+                                    now - (duration - safeRemaining),
+                                endsAt:
+                                    now + safeRemaining
+                            };
+
+                            s.advertisingSystem.nextExtraSpawnAt =
+                                now +
+                                s.advertisingSystem
+                                    .getExtraSpawnInterval();
+                        } else {
+                            s.advertisingSystem
+                                .statistics.campaignsCompleted++;
+                        }
+                    }
                 }
             }
 

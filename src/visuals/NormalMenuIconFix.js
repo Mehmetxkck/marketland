@@ -81,7 +81,7 @@ function refreshIcons() {
 
     createButton(
         'rn-discount-button',
-        () => clickButton('advertising-button')
+        () => {} // Promotions is separate from advertising.
     );
 
     createButton(
