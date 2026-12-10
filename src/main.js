@@ -1,4 +1,8 @@
 import {
+    installTruckMovement
+} from './visuals/TruckMovementIntegration.js';
+
+import {
     preloadTruckAssets
 } from './visuals/TruckAssets.js';
 
@@ -198,6 +202,7 @@ installOriginalWorld();
 
 installDeliveryTruckIntegration();
 installTruckSprites();
+installTruckMovement();
 installMarketEntrance();
 installWallModels();
 installCustomerEntranceIntegration();
