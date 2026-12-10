@@ -148,38 +148,18 @@ export default class CustomerSystem {
         const shelves =
             this.getAffordableShelves(customer);
 
-        let bestShelf = null;
-        let bestPath = null;
-
+        const candidates = [];
         for (const shelf of shelves) {
-            const path =
-                await this.pathfinding.findPathToItem(
-                    {
-                        x: customer.gridX,
-                        y: customer.gridY
-                    },
-                    shelf
-                );
-
+            const path = await this.pathfinding.findPathToItem(
+                { x: customer.gridX, y: customer.gridY }, shelf
+            );
+            if (!customer.active) return null;
             if (!path) continue;
-
-            if (
-                !bestPath ||
-                path.length < bestPath.length
-            ) {
-                bestShelf = shelf;
-                bestPath = path;
-            }
+            const visits = customer.basket.filter(item => item.shelf === shelf).length;
+            candidates.push({ shelf, path, score: path.length + visits * 8 + Math.random() * 3 });
         }
-
-        if (!bestShelf) {
-            return null;
-        }
-
-        return {
-            shelf: bestShelf,
-            path: bestPath
-        };
+        candidates.sort((a, b) => a.score - b.score);
+        return candidates[0] ?? null;
     }
 
     async runCustomer(customer) {
@@ -229,8 +209,12 @@ export default class CustomerSystem {
                 const product =
                     (shelf.getAssignedProduct?.() ?? ProductData[shelf.type]);
 
+                if (!customer.active) return;
+
                 if (
+                    !this.placement.items.includes(shelf) ||
                     shelf.stock <= 0 ||
+                    !product ||
                     !customer.canPurchase(product)
                 ) {
                     failedAttempts++;
@@ -248,13 +232,13 @@ export default class CustomerSystem {
                     shelf.draw();
 
                     failedAttempts = 0;
+                    customer.setState('shopping', product.icon || '🛒');
+                    await customer.wait(650);
+                } else {
+                    failedAttempts++;
                 }
 
-                customer.setState(
-                    'shopping',
-                    '🛒'
-                );
-
+                customer.setState('shopping', '🛒');
                 await customer.wait(300);
             }
 
