@@ -182,6 +182,7 @@ export default class BuildUI {
     getEntries() {
         return Object.entries(FurnitureData)
             .filter(([type, data]) => {
+                if (data.hiddenReplacement) return false;
                 const name = (
                     type + ' ' +
                     (data.name ?? '') + ' ' +

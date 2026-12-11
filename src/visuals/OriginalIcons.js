@@ -117,17 +117,7 @@ function updateSupplierIcons() {
         replaceIcon(element, 'xp', 25);
     });
 
-    document.querySelectorAll(
-        '#product-panel .stock-all-button > span'
-    ).forEach(element => {
-        replaceIcon(element, 'inventory', 44);
-    });
 
-    document.querySelectorAll(
-        '#product-panel .instant-serve-button > span'
-    ).forEach(element => {
-        replaceIcon(element, 'instant', 44);
-    });
 }
 
 function updateXP() {

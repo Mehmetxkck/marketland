@@ -1,3 +1,4 @@
+import { orderProgress } from '../systems/OrderMastery.js';
 import { getProduct } from '../data/ProductData.js';
 import {
     resolveProductImage
@@ -16,6 +17,7 @@ import {
 
 import './original-suppliers.css';
 import './original-suppliers-v2.css';
+import './supplier-reference.css';
 
 const BASE_URL = import.meta.env.BASE_URL;
 
@@ -302,16 +304,26 @@ function renderOriginalSelectedProduct() {
         this.selectedItem = null;
     }
 
+    const cardSystem =
+        this.delivery.scene.deliveryCardSystem;
+
+    const canInstantServe = Boolean(
+        validItem &&
+        cardSystem?.canUseProductCard(selectedItem)
+    );
+
+    const mastery = orderProgress(this.selectedType);
+    const stars = count => Array.from({length: 3}, (_, i) =>
+        `<span class="product-star ${i < count ? 'star-gold' : 'star-gray'}">★</span>`).join('');
     const html = `
-        <div class="original-product-stars"
-             title="Product mastery — coming soon">
-
-            <span class="product-star star-gold">★</span>
-
-            <span class="product-star star-gray">★</span>
-
-            <span class="product-star star-gray">★</span>
-
+        <div class="original-product-stars" tabindex="0" aria-label="Product mastery">
+            ${stars(mastery.stars)}
+            <div class="order-mastery-tooltip" role="tooltip">
+                <div class="order-mastery-heading"><span>${mastery.stars === 3 ? 'Mastery complete!' : 'Order more to win a Star!'}</span><span>${formatNumber(mastery.total)}/${formatNumber(mastery.target)}</span></div>
+                <div class="order-mastery-row"><span>${stars(1)}</span><img src="${BASE_URL}assets/icons/coin.png" alt="">Decreases Cost 10%</div>
+                <div class="order-mastery-row"><span>${stars(2)}</span><span>📦</span>Increase Quantity 10%</div>
+                <div class="order-mastery-row"><span>${stars(3)}</span><img src="${BASE_URL}assets/icons/xp-star.png" alt="">Increases XP 10%</div>
+            </div>
         </div>
 
         <div class="original-product-header">
@@ -332,9 +344,7 @@ function renderOriginalSelectedProduct() {
 
                     <div class="original-unit-price">
 
-                        <span class="supplier-coin-icon">
-                            M
-                        </span>
+                        <img class="supplier-coin-icon" src="${BASE_URL}assets/icons/coin.png" alt="">
 
                         <div>
                             Unit Price:
@@ -373,17 +383,18 @@ function renderOriginalSelectedProduct() {
                         class="stock-action-button stock-all-button"
                         ${canStock ? '' : 'disabled'}
                     >
-                        <span>📦</span>
+                        <span><img src="${BASE_URL}assets/supplier-actions/stock-all.png" alt=""></span>
 
                         <strong>Stock All</strong>
                     </button>
 
                     <button
+                        id="original-instant-serve"
                         class="stock-action-button instant-serve-button"
-                        disabled
-                        title="Instant Serve will be added in the next product system update."
+                        ${canInstantServe ? '' : 'disabled'}
+                        title="Instantly refill this display"
                     >
-                        <span>🎁</span>
+                        <span><img src="${BASE_URL}assets/supplier-actions/instant-serve.png" alt=""></span>
 
                         <strong>Instant Serve</strong>
                     </button>
@@ -391,6 +402,7 @@ function renderOriginalSelectedProduct() {
                 </div>
 
                 <div class="original-stock-capacity"
+                     style="--stock-progress: ${Math.max(0, Math.min(100, totalStock / Math.max(1, capacity) * 100))}%"
                      title="Total warehouse stock">
 
                     <span>📦</span>
@@ -476,7 +488,7 @@ function renderOriginalSuppliers() {
 
                     <div class="classic-delivery-time">
 
-                        <span class="classic-clock"></span>
+                        <img class="classic-clock" src="${BASE_URL}assets/suppliers/clock.png" alt="">
 
                         <strong>
                             ${formatDuration(
@@ -492,9 +504,7 @@ function renderOriginalSuppliers() {
 
                             <span class="classic-stat-label">
 
-                                <span class="supplier-coin-icon">
-                                    M
-                                </span>
+                                <img class="supplier-coin-icon" src="${BASE_URL}assets/icons/coin.png" alt="">
 
                                 Cost
 
@@ -528,9 +538,7 @@ function renderOriginalSuppliers() {
 
                             <span class="classic-stat-label">
 
-                                <span class="classic-xp-icon">
-                                    ★
-                                </span>
+                                <img class="classic-xp-icon" src="${BASE_URL}assets/icons/xp-star.png" alt="">
 
                                 Rewards
 
@@ -682,6 +690,29 @@ export function installOriginalSupplierUI() {
     };
 
     prototype.handleClick = function (event) {
+
+        if (
+            event.target.closest(
+                '#original-instant-serve'
+            )
+        ) {
+            const cards =
+                this.delivery.scene.deliveryCardSystem;
+
+            const item = this.selectedItem;
+
+            if (
+                cards &&
+                item &&
+                cards.canUseProductCard(item)
+            ) {
+                cards.useProductCard(item);
+                this.refresh();
+            }
+
+            return;
+        }
+
 
         if (
             event.target.closest(

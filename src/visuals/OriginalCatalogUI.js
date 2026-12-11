@@ -134,6 +134,7 @@ function installShopUI() {
 
             for (const [type, data] of
                 getOrderedEntries(FurnitureData)) {
+                if (data.hiddenReplacement) continue;
 
                 const requiredLevel =
                     getRequiredLevel(data);

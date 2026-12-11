@@ -1,3 +1,4 @@
+import { serializeOrderMastery, restoreOrderMastery } from './OrderMastery.js';
 import {
     restoreDeliveryClock
 } from './DeliveryClock.js';
@@ -352,6 +353,7 @@ export default class SaveSystem {
 
             furnitureInventory: s.furnitureInventory.serialize(),
             productMastery: productMastery.serialize(),
+            orderMastery: serializeOrderMastery(),
 
             wallLayout: serializeWallLayout(),
             wallpapers: serializeWallpapers(),
@@ -684,6 +686,7 @@ export default class SaveSystem {
 
             if (!raw) {
                 productMastery.reset();
+                restoreOrderMastery();
                 resetFloorTiles();
         resetWallpapers();
 
@@ -910,6 +913,7 @@ export default class SaveSystem {
 
             s.luxurySystem?.updateUI?.();
 
+            restoreOrderMastery(data.orderMastery);
             if (Object.hasOwn(data, 'productMastery')) {
                 if (!productMastery.restore(data.productMastery)) {
                     throw new Error('Invalid product mastery data');
@@ -1002,6 +1006,7 @@ export default class SaveSystem {
         localStorage.removeItem(SAVE_KEY);
 
         productMastery.reset();
+                restoreOrderMastery();
         resetFloorTiles();
         resetWallpapers();
 

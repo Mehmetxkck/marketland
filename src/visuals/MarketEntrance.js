@@ -16,6 +16,9 @@ export default class MarketEntrance {
 
         this.graphics.setDepth(-0.8);
 
+        this.matGraphics = scene.add.graphics();
+        this.matGraphics.setDepth(-0.7);
+
         this.progress = 0;
         this.target = 0;
 
@@ -34,6 +37,52 @@ export default class MarketEntrance {
         );
 
         this.draw();
+    }
+
+    drawEntranceMat() {
+        const g = this.matGraphics;
+        const door = wallLayout.door;
+
+        if (!g) return;
+
+        g.clear();
+
+        const point = (along, depth) =>
+            door.side === 'right'
+                ? toIso(door.position + along, depth)
+                : toIso(depth, door.position + along);
+
+        const polygon = (a, b, c, d, color) => {
+            g.fillStyle(color, 1);
+
+            g.fillPoints([
+                point(a, c),
+                point(b, c),
+                point(b, d),
+                point(a, d)
+            ], true);
+        };
+
+        const width = door.width;
+
+        polygon(0, width, 0.04, 0.8, 0x526e7c);
+
+        polygon(
+            0.06,
+            width - 0.06,
+            0.10,
+            0.74,
+            0x7896a4
+        );
+
+        g.lineStyle(1, 0xadc1c9, 0.8);
+
+        for (let i = 0.12; i < width - 0.08; i += 0.12) {
+            const a = point(i, 0.12);
+            const b = point(i, 0.72);
+
+            g.lineBetween(a.x, a.y, b.x, b.y);
+        }
     }
 
     point(x, height) {
@@ -89,16 +138,36 @@ export default class MarketEntrance {
         );
     }
 
+    normalizedPoint(x, height) {
+        return this.point(
+            x * wallLayout.door.width,
+            height
+        );
+    }
+
+    normalizedPanel(from, to, bottom, top, color, alpha = 1) {
+        const width = wallLayout.door.width;
+
+        return this.panel(
+            from * width,
+            to * width,
+            bottom,
+            top,
+            color,
+            alpha
+        );
+    }
+
     drawGlass(from, to) {
         if (to - from < 0.025) {
             return;
         }
 
-        this.panel(
+        this.normalizedPanel(
             from,
             to,
             3,
-            78,
+            100,
             0x6d8794
         );
 
@@ -107,41 +176,41 @@ export default class MarketEntrance {
             (to - from) / 4
         );
 
-        this.panel(
+        this.normalizedPanel(
             from + inset,
             to - inset,
             7,
-            74,
+            95,
             0xb4dce8,
             0.9
         );
 
-        this.panel(
+        this.normalizedPanel(
             from + inset,
             to - inset,
-            48,
-            74,
+            61,
+            95,
             0xe2f4f7,
             0.7
         );
 
         this.line(
-            this.point(from, 39),
-            this.point(to, 39),
+            this.normalizedPoint(from, 50),
+            this.normalizedPoint(to, 50),
             0xeef5f5,
             2
         );
 
         this.line(
-            this.point(from, 4),
-            this.point(from, 77),
+            this.normalizedPoint(from, 4),
+            this.normalizedPoint(from, 98),
             0xf4f7f6,
             2
         );
 
         this.line(
-            this.point(to, 4),
-            this.point(to, 77),
+            this.normalizedPoint(to, 4),
+            this.normalizedPoint(to, 98),
             0x597582,
             2
         );
@@ -153,25 +222,25 @@ export default class MarketEntrance {
         g.clear();
 
         // Door frame.
-        this.panel(
+        this.normalizedPanel(
             -0.08,
             1.08,
             0,
-            86,
+            110,
             0x536d7c
         );
 
         // Door opening.
-        this.panel(
+        this.normalizedPanel(
             0.03,
             0.97,
             0,
-            80,
+            102,
             0xc8d9dc
         );
 
         // Threshold.
-        this.panel(
+        this.normalizedPanel(
             0.03,
             0.97,
             0,
@@ -194,43 +263,43 @@ export default class MarketEntrance {
         );
 
         // Left frame.
-        this.panel(
+        this.normalizedPanel(
             -0.08,
             0.03,
             0,
-            86,
+            110,
             0xe1e9eb
         );
 
         // Right frame.
-        this.panel(
+        this.normalizedPanel(
             0.97,
             1.08,
             0,
-            86,
+            110,
             0xe1e9eb
         );
 
         // Top automatic-door mechanism.
-        this.panel(
+        this.normalizedPanel(
             -0.08,
             1.08,
-            80,
-            86,
+            102,
+            110,
             0x839aa6
         );
 
         this.line(
-            this.point(-0.08, 86),
-            this.point(1.08, 86),
+            this.normalizedPoint(-0.08, 110),
+            this.normalizedPoint(1.08, 110),
             0xffffff,
             2
         );
 
         // Door sensor.
-        const sensor = this.point(
+        const sensor = this.normalizedPoint(
             0.5,
-            83
+            106
         );
 
         g.fillStyle(
@@ -250,8 +319,8 @@ export default class MarketEntrance {
         const door = wallLayout.door;
 
         const center = door.side === 'right'
-            ? toIso(door.position + 0.5, 0)
-            : toIso(0, door.position + 0.5);
+            ? toIso(door.position + door.width / 2, 0)
+            : toIso(0, door.position + door.width / 2);
 
         const customers =
             this.scene.customerSystem
@@ -276,7 +345,7 @@ export default class MarketEntrance {
 
                 return (
                     dx * dx + dy * dy <
-                    48 * 48
+                    64 * 64
                 );
             }
         );
@@ -318,6 +387,9 @@ export default class MarketEntrance {
             'update',
             this.update
         );
+
+        this.matGraphics?.destroy();
+        this.matGraphics = null;
 
         this.graphics?.destroy();
 

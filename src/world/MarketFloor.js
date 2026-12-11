@@ -96,27 +96,7 @@ export default class MarketFloor {
     }
 
     drawEntrance() {
-        const g = this.entranceGraphics;
-        const { x, y } = getEntrance();
-
-        const points = [
-            toIso(x + .06, y + .06),
-            toIso(x + .94, y + .06),
-            toIso(x + .94, y + .94),
-            toIso(x + .06, y + .94)
-        ];
-
-        g.fillStyle(0x78959d, 1);
-        g.fillPoints(points, true);
-
-        g.lineStyle(1, 0xd5e4e5, .55);
-
-        for (let i = 1; i < 9; i++) {
-            const a = toIso(x + .14, y + i / 10);
-            const b = toIso(x + .86, y + i / 10);
-
-            g.lineBetween(a.x, a.y, b.x, b.y);
-        }
+        this.entranceGraphics.clear();
     }
 
     destroy() {

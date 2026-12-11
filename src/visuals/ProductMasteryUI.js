@@ -12,6 +12,12 @@ function updateMasteryUI(ui) {
         '#selected-product .original-product-stars'
     );
 
+    // The supplier panel owns its order-mastery stars and tooltip.
+    // Never overwrite that markup with the legacy sales-mastery UI.
+    if (container?.querySelector('.order-mastery-tooltip')) {
+        return;
+    }
+
     if (!container || !ui.selectedType) {
         return;
     }

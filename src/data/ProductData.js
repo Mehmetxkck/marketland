@@ -1,3 +1,4 @@
+import { applyOrderMastery } from '../systems/OrderMastery.js';
 import {
     getDefaultProduct,
     getProductById,
@@ -115,13 +116,13 @@ export function getSupplierOffer(type, supplierId) {
             originalProduct.sellPrice *
             supplier.quantity;
 
-        return {
+        return applyOrderMastery(type, {
             ...supplier,
             icon: '🚚',
             productId: originalProduct.id,
             revenue,
             profit: revenue - supplier.cost
-        };
+        }, originalProduct.sellPrice);
     }
 
     if (!Object.hasOwn(ProductData, type)) {
@@ -150,13 +151,13 @@ export function getSupplierOffer(type, supplierId) {
     const revenue =
         product.sellPrice * supplier.quantity;
 
-    return {
+    return applyOrderMastery(type, {
         ...supplier,
         cost,
         duration,
         revenue,
         profit: revenue - cost
-    };
+    }, product.sellPrice);
 }
 
 export function getProductTypes() {

@@ -33,8 +33,8 @@ function drawWindowModel(x, y, direction) {
         ? toIso(x + 1.8, y)
         : toIso(x, y + 1.8);
 
-    const top = GameConfig.wallHeight - 15;
-    const bottom = 35;
+    const top = 110;
+    const bottom = 60;
 
     const left = Math.min(start.x, end.x);
     const upper = Math.min(start.y, end.y) - top;
@@ -80,12 +80,12 @@ function drawDoorModel(entrance) {
     }
 
     const start = entrance.point(0, 0);
-    const end = entrance.point(1, 0);
+    const end = entrance.point(door.width, 0);
 
     const width = Math.abs(end.x - start.x);
 
     const height =
-        86 + Math.abs(end.y - start.y);
+        110 + Math.abs(end.y - start.y);
 
     if (!entrance.doorSprite) {
         entrance.doorSprite = scene.add.image(
@@ -115,7 +115,7 @@ function drawDoorModel(entrance) {
                 ? extraWidth
                 : 0
         ),
-        Math.min(start.y, end.y) - 86
+        Math.min(start.y, end.y) - 110
     );
 
     sprite.setDisplaySize(
@@ -171,6 +171,8 @@ export function installWallModels() {
         MarketEntrance.prototype.draw;
 
     MarketEntrance.prototype.draw = function (...args) {
+        this.drawEntranceMat();
+
         if (drawDoorModel(this)) {
             return;
         }

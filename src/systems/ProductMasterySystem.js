@@ -44,13 +44,13 @@ export class ProductMasterySystem {
 
         const silver =
             Number.isSafeInteger(custom?.silver) &&
-            custom.silver > 0
+                custom.silver > 0
                 ? custom.silver
                 : MasteryThresholds.silver;
 
         const gold =
             Number.isSafeInteger(custom?.gold) &&
-            custom.gold > silver
+                custom.gold > silver
                 ? custom.gold
                 : Math.max(
                     MasteryThresholds.gold,
@@ -125,7 +125,7 @@ export class ProductMasterySystem {
 
     subscribe(listener) {
         if (typeof listener !== 'function') {
-            return () => {};
+            return () => { };
         }
 
         this.listeners.add(listener);

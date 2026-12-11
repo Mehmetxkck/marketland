@@ -7,7 +7,7 @@ export const GameConfig = {
     mapWidth: 10,
     mapHeight: 10,
 
-    wallHeight: 100,
+    wallHeight: 150,
 
     startingMoney: 5000,
     startingCash: 10,

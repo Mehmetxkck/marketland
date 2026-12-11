@@ -124,7 +124,12 @@ export default class ProductUI {
                 supplier.dataset.supplier
             );
 
-            this.handleResult(result);
+            if (result.success) {
+                this.showMessage('', true);
+                this.close();
+            } else {
+                this.handleResult(result);
+            }
 
             return;
         }

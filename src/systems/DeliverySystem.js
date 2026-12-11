@@ -1,3 +1,4 @@
+import { recordOrder } from './OrderMastery.js';
 import {
     initializeDeliveryClock,
     restoreDeliveryClock,
@@ -201,6 +202,7 @@ export default class DeliverySystem {
         this.orders.push(order);
 
         this.statistics.totalOrders++;
+        recordOrder(type, order.quantity);
 
         this.notify();
 

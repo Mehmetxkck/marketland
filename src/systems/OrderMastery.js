@@ -1,0 +1,29 @@
+// Ordered quantities are independent of historical sales mastery.
+let totals = Object.create(null);
+export const ORDER_MASTERY_SECOND = 6250;
+export const ORDER_MASTERY_THIRD = 62500;
+export function orderProgress(key) {
+    const total = totals[key] ?? 0;
+    const stars = total >= ORDER_MASTERY_THIRD ? 3 : total >= ORDER_MASTERY_SECOND ? 2 : 1;
+    return { total, stars, target: stars === 1 ? ORDER_MASTERY_SECOND : ORDER_MASTERY_THIRD };
+}
+export function recordOrder(key, quantity) {
+    const next = (totals[key] ?? 0) + quantity;
+    if (Number.isSafeInteger(next) && next >= 0) totals[key] = next;
+}
+export function serializeOrderMastery() { return {...totals}; }
+export function restoreOrderMastery(data = {}) {
+    totals = Object.create(null);
+    for (const [key, value] of Object.entries(data ?? {})) {
+        if (Number.isSafeInteger(value) && value >= 0) totals[key] = value;
+    }
+}
+export function applyOrderMastery(key, offer, sellPrice) {
+    const {stars} = orderProgress(key);
+    const cost = Math.ceil(offer.cost * 0.9);
+    const quantity = stars >= 2 ? Math.ceil(offer.quantity * 1.1) : offer.quantity;
+    const baseXP = Number.isSafeInteger(offer.xp) ? offer.xp : Math.max(1, Math.floor(offer.quantity / 10));
+    const xp = stars >= 3 ? Math.ceil(baseXP * 1.1) : baseXP;
+    const revenue = sellPrice * quantity;
+    return {...offer, cost, quantity, xp, revenue, profit: revenue - cost};
+}

@@ -6,7 +6,7 @@ export const wallLayout = {
     door: {
         side: 'right',
         position: 6,
-        width: 1
+        width: 2
     },
     windows: [
         { id: 1, side: 'right', position: 2, width: 2 },
@@ -127,7 +127,7 @@ export function validateWallLayout(data) {
         return false;
     }
 
-    if (data.door.width !== 1) {
+    if (![1, 2].includes(data.door.width)) {
         return false;
     }
 
@@ -212,10 +212,50 @@ export function restoreWallLayout(data) {
         return false;
     }
 
+    data = JSON.parse(JSON.stringify(data));
+
+    if (data.door.width === 1) {
+        const door = data.door;
+        const originalPosition = door.position;
+
+        const obstacles = [
+            ...data.windows,
+            ...(data.decorations ?? [])
+        ];
+
+        const positions = Array.from(
+            { length: getWallLength(door.side) - 1 },
+            (_, i) => i
+        ).sort((a, b) =>
+            Math.abs(a - originalPosition) -
+            Math.abs(b - originalPosition)
+        );
+
+        const position = positions.find(pos =>
+            !obstacles.some(other =>
+                other.side === door.side &&
+                pos < other.position + other.width &&
+                pos + 2 > other.position
+            )
+        );
+
+        if (position === undefined) {
+            console.warn("Kapı genişletilemedi.");
+            return false;
+        }
+
+        door.position = position;
+        door.width = 2;
+    }
+
+    if (!validateWallLayout(data)) {
+        return false;
+    }
+
     Object.assign(wallLayout.door, {
         side: data.door.side,
         position: data.door.position,
-        width: 1
+        width: 2
     });
 
     wallLayout.decorations = (data.decorations ?? []).map(item => ({

@@ -460,7 +460,26 @@ export default class MarketScene extends Phaser.Scene {
                     world.y
                 );
 
+                const clickedShelf = this.placement.items
+                    .filter(furniture => {
+                        const sprite = furniture.originalShelfSprite;
+
+                        return (
+                            ProductData[furniture.type] &&
+                            sprite?.visible &&
+                            sprite.getBounds().contains(
+                                world.x,
+                                world.y
+                            )
+                        );
+                    })
+                    .sort((a, b) =>
+                        b.originalShelfSprite.depth -
+                        a.originalShelfSprite.depth
+                    )[0];
+
                 const item =
+                    clickedShelf ||
                     this.placement.items.find(
                         furniture =>
                             grid.x >= furniture.gridX &&

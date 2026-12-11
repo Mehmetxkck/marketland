@@ -1,0 +1,841 @@
+
+body #product-panel.classic-supplier-panel {width:716px!important;padding:18px 27px 12px!important;--classic-background:#e3eaff;--classic-blue:#a3bfca;--classic-card:#f3f3ed; font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;}
+body #product-panel.classic-supplier-panel #selected-product {padding:18px 8px 10px!important;margin-top:0!important;}
+#product-panel .original-product-header {padding:0!important;grid-template-columns:minmax(0,1fr) 186px;gap:10px;}
+#product-panel .original-product-stars {position:absolute!important;top:-29px!important;left:8px!important;margin:0!important;height:46px!important;flex-direction:row!important;gap:4px!important;}
+#product-panel .mastery-stars {gap:4px!important;}
+#product-panel .product-star {display:inline-block!important;width:44px;height:44px;font-size:0!important;background:center/contain no-repeat;filter:none!important;text-shadow:none!important;}
+#product-panel .product-star.star-gold {background-image:url('/assets/suppliers/star-gold.png');}
+#product-panel .product-star.star-gray {background-image:url('/assets/suppliers/star-gray.png');}
+#product-panel .original-product-information {min-height:118px;gap:22px;}
+#product-panel .original-product-picture {flex:0 0 110px;width:110px;}
+#product-panel .original-product-description h2 {font-size:28px!important;}
+#product-panel .original-unit-price {font-size:16px;}
+#product-panel img.supplier-coin-icon {background:none;border:0;box-shadow:none;object-fit:contain;}
+#product-panel .original-unit-price img.supplier-coin-icon {width:42px;height:42px;}
+#product-panel img.classic-clock {width:38px;height:38px;border:0;background:none;box-shadow:none;object-fit:contain;}
+#product-panel img.classic-clock::before,#product-panel img.classic-clock::after {display:none;}
+body #product-panel.classic-supplier-panel #supplier-grid {gap:28px!important;padding:19px 17px 36px!important;}
+#product-panel .classic-supplier-card {min-height:296px;padding:7px 9px 23px;}
+#product-panel .classic-character-picture {height:125px;overflow:hidden;}
+#product-panel .classic-character-picture img {height:137px;width:100%;object-fit:contain;object-position:center top;}
+body #product-panel .classic-character-name {font-size:23px!important;}
+#product-panel .classic-delivery-time {font-size:17px;min-height:39px;}
+#product-panel .classic-stat-row {grid-template-columns:minmax(0,1fr) 60px;font-size:13px;min-height:24px;}
+#product-panel .classic-stat-label {font-size:11px;}
+body #product-panel .classic-order-button {width:132px!important;height:31px!important;bottom:-16px!important;}
+body #product-panel #classic-order-heading {font-size:30px!important;}
+body #product-panel #classic-product-catalog-toggle {position:absolute;top:6px;right:45px;font-size:10px!important;height:19px!important;opacity:.85;}
+body #product-panel .product-header {height:12px;}
+body #product-panel #close-products {top:-15px!important;right:-21px!important;background:#52778c url('/assets/classic-panels/common/close.png') center/contain no-repeat!important;border:0!important;font-size:0!important;}
+@media(max-width:650px){body #product-panel.classic-supplier-panel {padding:18px 10px 12px!important;}#product-panel .original-product-header{grid-template-columns:1fr;}body #product-panel.classic-supplier-panel #supplier-grid{gap:8px!important;padding:12px 6px 30px!important;}#product-panel .classic-stat-row{grid-template-columns:1fr;}body #product-panel .classic-order-button{width:90%!important;} }
+
+/* Hide legacy deliveries section */
+#product-panel .delivery-title,
+#product-panel .classic-delivery-heading,
+#product-panel #delivery-statistics,
+#product-panel #delivery-list {
+    display: none !important;
+}
+
+body #product-panel.classic-supplier-panel {
+    padding-bottom: 16px !important;
+}
+
+
+/* Remove Products button */
+body #product-panel #classic-product-catalog-toggle {
+    display: none !important;
+}
+
+/* Compact mastery stars */
+body #product-panel .product-star {
+    width: 42px !important;
+    height: 38px !important;
+    background-size: 100% 100% !important;
+}
+
+body #product-panel .original-product-stars {
+    height: 38px !important;
+    top: -24px !important;
+    gap: 4px !important;
+}
+
+
+/* Order mastery hover panel */
+#product-panel .original-product-stars {z-index:30;cursor:help;}
+#product-panel .order-mastery-tooltip {display:none;position:absolute;top:100%;left:0;width: min(465px, 70vw);padding:8px 10px;background:#f3f3ed;border:2px solid #729daf;border-radius:14px;box-shadow:0 2px 2px #53748444;color:#39596a;font-size:13px;font-weight:800;line-height:1.3;box-sizing:border-box;}
+#product-panel .original-product-stars:hover .order-mastery-tooltip,#product-panel .original-product-stars:focus-within .order-mastery-tooltip {display:block;}
+#product-panel .order-mastery-tooltip::before {content:'';position:absolute;top:-10px;left:55px;width:16px;height:16px;background:#f3f3ed;border-left:2px solid #729daf;border-top:2px solid #729daf;transform:rotate(45deg);}
+#product-panel .order-mastery-heading {display:flex;justify-content:space-between;gap:8px;color:#77b72c;font-size:16px;text-shadow:1px 1px #385719,-1px -1px #385719;margin-bottom:5px;position:relative;}
+#product-panel .order-mastery-row {display:flex;align-items:center;gap:8px;min-height:23px;}
+#product-panel .order-mastery-row > span:first-child {display:flex;gap:1px;width:64px;}
+#product-panel .order-mastery-row .product-star {width:19px!important;height:17px!important;}
+#product-panel .order-mastery-row img {width:17px;height:17px;object-fit:contain;}
+
+/* Mastery tooltip hover fix */
+
+body #product-panel #selected-product {
+    position: relative !important;
+    overflow: visible !important;
+    z-index: 50 !important;
+}
+
+body #product-panel .original-product-stars {
+    display: flex !important;
+    position: absolute !important;
+    z-index: 999 !important;
+    pointer-events: auto !important;
+    overflow: visible !important;
+    cursor: help !important;
+}
+
+body #product-panel .original-product-stars > .product-star {
+    pointer-events: auto !important;
+    cursor: help !important;
+}
+
+body #product-panel .order-mastery-tooltip {
+    display: none !important;
+    position: absolute !important;
+    top: calc(100% + 5px) !important;
+    left: 0 !important;
+    z-index: 1000 !important;
+    width: 465px !important;
+    max-width: 70vw !important;
+    pointer-events: none !important;
+}
+
+body #product-panel .original-product-stars:hover
+.order-mastery-tooltip {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+body #product-panel .original-product-stars:focus-within
+.order-mastery-tooltip {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+
+/* Original Marketland typography */
+
+body #product-panel.classic-supplier-panel {
+    font-family: "Arial Rounded MT Bold",
+                 "Trebuchet MS", Arial, sans-serif !important;
+    font-weight: 800;
+}
+
+/* Yellow titles with brown outlines */
+
+body #product-panel #classic-order-heading,
+body #product-panel .original-product-description h2,
+body #product-panel .classic-character-name {
+    color: #ffcc32 !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 3px #895017 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+    letter-spacing: -0.4px !important;
+}
+
+/* Order More! */
+
+body #product-panel #classic-order-heading {
+    font-size: 30px !important;
+}
+
+/* Product name */
+
+body #product-panel .original-product-description h2 {
+    font-size: 28px !important;
+}
+
+/* Supplier names */
+
+body #product-panel .classic-character-name {
+    font-size: 23px !important;
+    -webkit-text-stroke: 2.8px #895017 !important;
+}
+
+/* Order buttons */
+
+body #product-panel .classic-order-button {
+    color: #ffffff !important;
+    font-size: 18px !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 2.5px #285c19 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+}
+
+/* Product mastery tooltip */
+
+body #product-panel .order-mastery-heading {
+    color: #86c82c !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 2px #3e641c !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+}
+
+/* Information text */
+
+body #product-panel .original-unit-price,
+body #product-panel .classic-delivery-time,
+body #product-panel .classic-stat-row,
+body #product-panel .classic-stat-label {
+    color: #39596a !important;
+    font-weight: 800 !important;
+    text-shadow: none !important;
+}
+
+
+/* Original Stock All and Instant Serve icons */
+
+body #product-panel .stock-action-button span {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+body #product-panel .stock-action-button img {
+    width: 54px !important;
+    height: 43px !important;
+    object-fit: contain !important;
+    background: transparent !important;
+}
+
+
+/* Original supplier window proportions */
+
+body #product-panel.classic-supplier-panel {
+    width: 716px !important;
+    padding: 10px 27px 12px !important;
+    overflow: visible !important;
+}
+
+body #product-panel .product-header {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body #product-panel.classic-supplier-panel #selected-product {
+    margin-top: 18px !important;
+    padding: 18px 8px 10px !important;
+}
+
+body #product-panel #close-products {
+    position: absolute !important;
+    top: -19px !important;
+    right: -18px !important;
+    width: 36px !important;
+    height: 36px !important;
+}
+
+/* Supplier portrait zoom */
+
+body #product-panel .classic-character-picture {
+    position: relative !important;
+    height: 122px !important;
+    overflow: hidden !important;
+}
+
+body #product-panel .classic-character-picture img {
+    position: absolute !important;
+    top: 0 !important;
+    left: 50% !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 195px !important;
+    object-fit: contain !important;
+    transform: translateX(-50%) !important;
+}
+
+body #product-panel .classic-supplier-card {
+    min-height: 294px !important;
+    padding-top: 7px !important;
+    padding-bottom: 18px !important;
+}
+
+body #product-panel.classic-supplier-panel #supplier-grid {
+    padding: 18px 17px 36px !important;
+    gap: 28px !important;
+}
+
+body #product-panel .classic-character-name {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+body #product-panel #classic-order-heading {
+    margin-top: 3px !important;
+    margin-bottom: 3px !important;
+}
+
+/* Original warehouse stock indicator */
+
+body #product-panel .original-stock-capacity {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    height: 25px !important;
+    margin-top: 4px !important;
+    margin-left: 8px !important;
+    padding-left: 18px !important;
+
+    background: linear-gradient(
+        to bottom,
+        #57ac28 0%,
+        #368d19 48%,
+        #247b13 100%
+    ) !important;
+
+    border: 1px solid #347d1a !important;
+    border-radius: 8px !important;
+
+    color: #ffffff !important;
+    font-size: 20px !important;
+    font-weight: 900 !important;
+
+    -webkit-text-stroke: 2.5px #276716 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+    white-space: nowrap !important;
+}
+
+body #product-panel .original-stock-capacity img,
+body #product-panel .original-stock-capacity .classic-box-icon {
+    position: absolute !important;
+    left: -10px !important;
+    top: -3px !important;
+    width: 30px !important;
+    height: 30px !important;
+    object-fit: contain !important;
+    z-index: 2 !important;
+}
+
+
+/* Supplier portrait adjustment */
+
+body #product-panel .classic-character-picture img {
+    height: 175px !important;
+}
+
+/* Close button aligned to outer corner */
+
+body #product-panel.classic-supplier-panel
+#close-products {
+    position: absolute !important;
+    top: -22px !important;
+    right: -22px !important;
+    width: 36px !important;
+    height: 36px !important;
+    z-index: 2000 !important;
+    margin: 0 !important;
+    transform: none !important;
+}
+
+/* Dynamic warehouse progress bar */
+
+body #product-panel .original-stock-capacity {
+    position: relative !important;
+    isolation: isolate;
+    overflow: visible !important;
+
+    height: 25px !important;
+    margin-left: 12px !important;
+    padding: 0 4px 0 14px !important;
+
+    background: #286719 !important;
+    border: 1px solid #347d1a !important;
+    border-radius: 8px !important;
+}
+
+/* Bright green progress fill */
+
+body #product-panel .original-stock-capacity::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    width: var(--stock-progress, 0%);
+
+    background: linear-gradient(
+        to bottom,
+        #91dc42,
+        #60bf28 48%,
+        #439b1c
+    );
+
+    border-radius: 7px;
+    z-index: -1;
+
+    transition: width 180ms ease;
+}
+
+/* Warehouse box fixed on left */
+
+body #product-panel .original-stock-capacity > span {
+    position: absolute !important;
+    left: -15px !important;
+    top: 50% !important;
+
+    transform: translateY(-50%) !important;
+
+    width: 30px !important;
+    height: 30px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    z-index: 3 !important;
+}
+
+body #product-panel .original-stock-capacity > span img {
+    position: static !important;
+    width: 30px !important;
+    height: 30px !important;
+    object-fit: contain !important;
+}
+
+/* Stock number */
+
+body #product-panel .original-stock-capacity strong {
+    position: relative !important;
+    z-index: 2 !important;
+
+    font-size: 20px !important;
+    color: #ffffff !important;
+    font-weight: 900 !important;
+
+    -webkit-text-stroke: 2.5px #245c15 !important;
+    paint-order: stroke fill !important;
+}
+
+
+/* Warehouse box size */
+
+body #product-panel .original-stock-capacity > span {
+    width: 38px !important;
+    height: 38px !important;
+    left: -19px !important;
+}
+
+body #product-panel .original-stock-capacity > span img {
+    width: 38px !important;
+    height: 38px !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+}
+
+/* Original Marketland yellow text outline */
+
+body #product-panel :is(
+    h1,
+    h2,
+    h3,
+    .classic-product-name,
+    .classic-order-title,
+    .classic-supplier-name,
+    .classic-character-name,
+    .original-product-name,
+    .original-order-title,
+    .original-supplier-name
+) {
+    -webkit-text-stroke: 3px #784009 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+}
+
+/* Original Marketland Order button outline */
+
+body #product-panel :is(
+    .order-button,
+    .order-btn,
+    .classic-order-button,
+    .original-order-button,
+    button[data-supplier],
+    button[data-supplier-id],
+    button[data-order]
+) {
+    color: #ffffff !important;
+    -webkit-text-stroke: 3px #285b16 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+    font-weight: 900 !important;
+}
+
+
+/* Warehouse box - 50px */
+
+body #product-panel .original-stock-capacity > span {
+    width: 40px !important;
+    height: 40px !important;
+    left: -20px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+}
+
+body #product-panel .original-stock-capacity > span img {
+    width: 40px !important;
+    height: 40px !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+}
+
+/* Thick yellow text outline */
+
+body #product-panel :is(
+    h1,
+    h2,
+    h3,
+    #classic-order-heading,
+    .classic-product-name,
+    .classic-order-title,
+    .classic-supplier-name,
+    .classic-character-name,
+    .original-product-name,
+    .original-order-title,
+    .original-supplier-name
+) {
+    -webkit-text-stroke: 4.5px #784009 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+}
+
+/* Thick Order button outline */
+
+body #product-panel :is(
+    .order-button,
+    .order-btn,
+    .classic-order-button,
+    .original-order-button,
+    button[data-supplier],
+    button[data-supplier-id],
+    button[data-order]
+) {
+    -webkit-text-stroke: 4.5px #285b16 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+    font-weight: 900 !important;
+}
+
+/* Thick stock counter outline */
+
+body #product-panel .original-stock-capacity,
+body #product-panel .original-stock-capacity strong {
+    -webkit-text-stroke: 4px #245c15 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+}
+
+/* Stock All and Instant Serve text */
+
+body #product-panel :is(
+    .original-stock-all,
+    .original-instant-serve,
+    .classic-stock-all,
+    .classic-instant-serve
+) {
+    -webkit-text-stroke: 2px #20536b !important;
+    paint-order: stroke fill !important;
+}
+
+
+/* Force warehouse box size */
+
+html body #product-panel .original-stock-capacity > span {
+    position: absolute !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    left: -20px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    overflow: visible !important;
+    z-index: 100 !important;
+}
+
+html body #product-panel .original-stock-capacity img {
+    position: absolute !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: none !important;
+    max-height: none !important;
+    left: 0 !important;
+    top: 0 !important;
+    object-fit: contain !important;
+    transform: scale(1.2) !important;
+}
+
+/* Exact outer corner alignment */
+
+html body #product-panel.classic-supplier-panel {
+    overflow: visible !important;
+}
+
+html body #product-panel.classic-supplier-panel
+.product-header {
+    position: static !important;
+    overflow: visible !important;
+}
+
+html body #product-panel.classic-supplier-panel
+#close-products {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    transform: translate(50%, -50%) !important;
+    z-index: 99999 !important;
+}
+
+
+/* Force actual warehouse icon size */
+
+html body #product-panel .original-stock-capacity > span {
+    font-size: 40px !important;
+    line-height: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    left: -20px !important;
+    overflow: visible !important;
+    flex-shrink: 0 !important;
+}
+
+html body #product-panel .original-stock-capacity img {
+    --icon-size: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: none !important;
+    max-height: none !important;
+    transform: none !important;
+}
+
+html body #product-panel .original-stock-capacity
+.original-icon {
+    --icon-size: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+}
+
+
+/* Final warehouse box size */
+
+html body #product-panel .original-stock-capacity > span {
+    font-size: 40px !important;
+    line-height: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    left: -20px !important;
+}
+
+html body #product-panel .original-stock-capacity img,
+html body #product-panel .original-stock-capacity .original-icon {
+    --icon-size: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: 40px !important;
+    max-height: 40px !important;
+    transform: none !important;
+}
+
+/* Reduce empty space above mastery stars */
+
+html body #product-panel.classic-supplier-panel {
+    padding-top: 4px !important;
+}
+
+html body #product-panel.classic-supplier-panel
+#selected-product {
+    margin-top: 0 !important;
+}
+
+
+/* Original warehouse action panel */
+
+html body #product-panel .original-stock-controls {
+    box-sizing: border-box !important;
+    width: 186px !important;
+    min-width: 186px !important;
+    height: 122px !important;
+    padding: 5px 8px 6px !important;
+    background: #f2f3ed !important;
+    border: 1px solid #d5dcd9 !important;
+    border-radius: 10px !important;
+    box-shadow: 1px 2px 0 #718a94 !important;
+}
+
+/* Button layout */
+
+html body #product-panel .original-stock-buttons {
+    display: grid !important;
+    grid-template-columns: 78px 78px !important;
+    gap: 10px !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Original blue buttons */
+
+html body #product-panel .stock-action-button {
+    box-sizing: border-box !important;
+    width: 78px !important;
+    height: 78px !important;
+    min-width: 78px !important;
+    min-height: 78px !important;
+    padding: 3px !important;
+    margin: 0 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 1px !important;
+
+    background: linear-gradient(
+        135deg,
+        #51a9cf 0%,
+        #2488b1 48%,
+        #00668c 100%
+    ) !important;
+
+    border: 2px solid #18566f !important;
+    border-radius: 8px !important;
+
+    box-shadow:
+        inset 1px 1px 2px #83c6df,
+        inset -1px -2px 3px #005371,
+        1px 2px 3px #8b9b9e !important;
+
+    opacity: 1 !important;
+}
+
+/* Disabled grey button */
+
+html body #product-panel .stock-action-button:disabled {
+    background: linear-gradient(
+        135deg,
+        #bdc7c9,
+        #96a4a8 55%,
+        #77898e
+    ) !important;
+
+    border: 2px solid #687b82 !important;
+
+    box-shadow:
+        inset 1px 1px 3px #d7dedf,
+        inset -1px -2px 3px #687a80,
+        1px 2px 3px #9da9ac !important;
+
+    opacity: 1 !important;
+    filter: none !important;
+    cursor: default !important;
+}
+
+/* Original button icons */
+
+html body #product-panel .stock-action-button > span {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 54px !important;
+    height: 46px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    flex-shrink: 0 !important;
+}
+
+html body #product-panel .stock-action-button img {
+    width: 54px !important;
+    height: 46px !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+/* Instant Serve card proportions */
+
+html body #product-panel .instant-serve-button img {
+    width: 44px !important;
+    height: 36px !important;
+}
+
+/* Original button labels */
+
+html body #product-panel .stock-action-button strong {
+    display: block !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    line-height: 12px !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: 0 1px 1px #536b76 !important;
+    margin: 0 !important;
+}
+
+html body #product-panel .instant-serve-button strong {
+    width: 48px !important;
+    white-space: normal !important;
+}
+
+/* Original stock bar proportions */
+
+html body #product-panel .original-stock-capacity {
+    box-sizing: border-box !important;
+    height: 24px !important;
+    margin: 6px 0 0 12px !important;
+    padding: 0 3px 0 12px !important;
+    border: 1px solid #39851e !important;
+    border-radius: 7px !important;
+    background: #286719 !important;
+}
+
+html body #product-panel .original-stock-capacity::before {
+    background: linear-gradient(
+        to bottom,
+        #91d843,
+        #59b72c 45%,
+        #38951b
+    ) !important;
+    border-radius: 6px !important;
+}
+
+html body #product-panel .original-stock-capacity strong {
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 3.5px #276817 !important;
+    paint-order: stroke fill !important;
+}
+

@@ -182,9 +182,9 @@ export default class MarketWalls {
             ? toIso(x + 1.8, y)
             : toIso(x, y + 1.8);
 
-        const top = GameConfig.wallHeight - 15;
+        const top = 110;
 
-        const bottom = 35;
+        const bottom = 60;
 
         // Window shadow.
         this.panel(

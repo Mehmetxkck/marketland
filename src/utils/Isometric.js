@@ -56,11 +56,25 @@ export function getEntranceApproach() {
 export function getEntranceClearance(
     door = wallLayout.door
 ) {
-    return [0, 1].map(offset =>
-        door.side === 'right'
-            ? { x: door.position, y: offset }
-            : { x: offset, y: door.position }
-    );
+    const tiles = [];
+
+    for (let lane = 0; lane < door.width; lane++) {
+        for (let depth = 0; depth < 2; depth++) {
+            tiles.push(
+                door.side === 'right'
+                    ? {
+                        x: door.position + lane,
+                        y: depth
+                    }
+                    : {
+                        x: depth,
+                        y: door.position + lane
+                    }
+            );
+        }
+    }
+
+    return tiles;
 }
 
 export function isEntranceTile(x, y) {

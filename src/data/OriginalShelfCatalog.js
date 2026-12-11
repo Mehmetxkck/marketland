@@ -16,13 +16,13 @@ export const OriginalShelfCatalog = [
     ['sports', 'Sports', 'sports', '🏀', 11],
     ['homeImprovement', 'Home Improvement', 'home-improvement', '🔨', 12],
     ['kitchenware', 'Kitchenware', 'kitchenware', '🍴', 13],
-    ['shoes', 'Shoes', 'shoes', '👟', 14],
+    ['shoes', 'Shoes', 'slippers', '👟', 14],
     ['electronics', 'Electronics', 'electronics', '📱', 15],
-    ['accessories', 'Accessories', 'accessories', '👜', 16],
-    ['homeAppliances', 'Home Appliances', 'home-appliances', '🧹', 17],
+    ['accessories', 'Accessories', 'hat-rack', '👜', 16],
+    ['homeAppliances', 'Home Appliances', 'hair-dryer', '🧹', 17],
     ['musicalInstruments', 'Musical Instruments', 'musical-instruments', '🎸', 18],
     ['fitness', 'Fitness', 'fitness', '🏋️', 19],
-    ['homeEntertainment', 'Home Entertainment', 'home-entertainment', '📺', 20],
+    ['homeEntertainment', 'Home Entertainment', 'tv-monitor', '📺', 20],
     ['computer', 'Computer', 'computer', '💻', 21],
     ['furniture', 'Furniture', 'furniture', '🛋️', 22],
     ['whiteGoods', 'White Goods', 'white-goods', '🧺', 23],
@@ -32,6 +32,20 @@ export const OriginalShelfCatalog = [
     ['watercrafts', 'Watercrafts', 'watercrafts', '⛵', 27],
     ['exoticItems', 'Exotic Items', 'exotic-items', '🔮', 28],
     ['robots', 'Robots', 'robots', '🤖', 30]
+,
+    ["stationery", "Stationery", "stationery", "📚", 2],
+    ["seafood", "Seafood", "seafood", "🐟", 3],
+    ["bottle-display", "Bottle", "bottle-display", "🍾", 1],
+    ["strawberry", "Strawberry", "strawberry", "🍓", 9],
+    ["espresso", "Espresso Machine", "espresso", "☕", 10],
+    ["golf", "Golf Equipment", "golf", "⛳", 11],
+    ["jar-display", "Jar", "jar-display", "🥫", 1],
+    ["mixer", "Mixer", "mixer", "🍴", 13],
+    ["bedding", "Bedding", "bedding", "🛏️", 22],
+    ["poster-record", "Poster & Record", "poster-record", "💿", 5],
+    ["board-game", "Board Game", "board-game", "🎲", 6],
+    ["care-cart", "Personal Care", "care-cart", "💄", 7],
+    ["swimwear", "Swimwear", "swimwear", "👙", 8]
 ].map(([id, name, sprite, icon, level]) => ({
     id,
     name,
@@ -39,6 +53,14 @@ export const OriginalShelfCatalog = [
     icon,
     level
 }));
+
+// Keep legacy IDs for saved furniture and existing product stock.
+export const ShelfReplacements = Object.freeze({
+    books: 'stationery', frozen: 'seafood', shelf: 'bottle-display',
+    kitchenAppliances: 'espresso', sports: 'golf', kitchenware: 'mixer',
+    furniture: 'bedding', musicMovies: 'poster-record', toys: 'board-game',
+    beauty: 'care-cart', apparels: 'swimwear'
+});
 
 export function registerOriginalShelfCatalog() {
     const suppliers = ProductData.shelf.suppliers;
@@ -93,4 +115,25 @@ export function registerOriginalShelfCatalog() {
             expandedCatalog: true
         };
     }
+    for (const category of OriginalShelfCatalog) {
+        if (category.sprite.startsWith('produce')) continue;
+
+        FurnitureData[category.id].width = 2;
+        FurnitureData[category.id].height = 1;
+    }
+
+    for (const [oldId, newId] of Object.entries(ShelfReplacements)) {
+        FurnitureData[oldId].width = 2;
+        FurnitureData[oldId].height = 1;
+        const sprite = FurnitureData[newId].originalSprite;
+        FurnitureData[oldId].originalSprite = sprite;
+        ProductData[oldId].originalSprite = sprite;
+        FurnitureData[newId].hiddenReplacement = true;
+    }
+
+    const emptySprites = new Set(['bedding', 'board-game', 'care-cart', 'espresso', 'golf', 'jar-display', 'mixer', 'poster-record', 'swimwear', 'slippers', 'tv-monitor', 'hat-rack', 'hair-dryer']);
+    for (const data of Object.values(FurnitureData)) {
+        if (emptySprites.has(data.originalSprite)) data.startsEmpty = true;
+    }
+
 }

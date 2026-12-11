@@ -16,6 +16,8 @@ import {
     OriginalShelfCatalog
 } from '../data/OriginalShelfCatalog.js';
 
+const EmptyShelfSprites = new Set(['bedding', 'board-game', 'care-cart', 'espresso', 'golf', 'jar-display', 'mixer', 'poster-record', 'swimwear', 'slippers', 'tv-monitor', 'hat-rack', 'hair-dryer']);
+
 function textureKey(name) {
     return `original-shelf-${name}`;
 }
@@ -43,7 +45,20 @@ export function preloadOriginalShelves(scene) {
         }
     }
 
+    for (const base of EmptyShelfSprites) {
+        for (let r = 0; r < 4; r++) {
+            const name = `${base}-empty-${r}`;
+            scene.load.image(textureKey(name), textureURL(name));
+        }
+    }
+
     for (const category of OriginalShelfCatalog) {
+        if (EmptyShelfSprites.has(category.sprite) || ["stationery", "seafood", "bottle-display", "strawberry", "espresso", "golf", "jar-display", "mixer", "bedding", "poster-record", "board-game", "care-cart", "swimwear"].includes(category.sprite)) {
+            for (let r=0;r<4;r++) {
+                const name = `${category.sprite}-${r}`;
+                scene.load.image(textureKey(name), textureURL(name));
+            }
+        }
         const key = textureKey(category.sprite);
 
         if (!scene.textures.exists(key)) {
@@ -64,7 +79,13 @@ function drawOriginalShelf(item) {
 
     const produce = getProduceSprite(item.type, item.stock);
     const rotation = ((item.rotation % 4) + 4) % 4;
-    const spriteName = produce ? `${produce}-${rotation}` : data.originalSprite;
+    const variant = `${data.originalSprite}-${rotation}`;
+    const directional = item.scene.textures.exists(textureKey(variant));
+    const emptyVariant = `${data.originalSprite}-empty-${rotation}`;
+    const empty = !produce && (item.stock ?? 0) <= 0 &&
+        EmptyShelfSprites.has(data.originalSprite) &&
+        item.scene.textures.exists(textureKey(emptyVariant));
+    const spriteName = produce ? `${produce}-${rotation}` : empty ? emptyVariant : directional ? variant : data.originalSprite;
 
     const key = textureKey(spriteName);
 
@@ -106,10 +127,16 @@ function drawOriginalShelf(item) {
 
     sprite.setTexture(key);
 
-    const scale = targetWidth /
-        (produce ? 256 : Math.max(1, sprite.width));
+    if (produce) {
+        sprite.setScale(targetWidth / 256);
+    } else {
+        const fullWidth = empty && directional
+            ? item.scene.textures.get(textureKey(variant)).getSourceImage().width
+            : sprite.width;
+        const scale = targetWidth / Math.max(1, fullWidth);
 
-    sprite.setScale(scale);
+        sprite.setScale(scale, scale);
+    }
 
     sprite.setPosition(
         position.x,
@@ -119,7 +146,7 @@ function drawOriginalShelf(item) {
     );
 
     sprite.setFlipX(
-        !produce && item.rotation % 2 !== 0
+        !produce && !directional && item.rotation % 2 !== 0
     );
 
     sprite.setDepth(depth);
