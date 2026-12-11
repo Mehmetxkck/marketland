@@ -347,7 +347,7 @@ export default class BuildSystem {
 
         const item = this.selected;
 
-        const rotation = (item.rotation + 1) % (item.type === 'checkout' ? 4 : 2);
+        const rotation = (item.rotation + 1) % 4;
 
         if (
             !this.canFit(

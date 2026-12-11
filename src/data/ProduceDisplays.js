@@ -105,6 +105,9 @@ export function registerProduceDisplays() {
             ...baseFurniture,
             ...FurnitureData[type],
 
+            width: 1,
+            height: 1,
+            visualHeight: 40,
             name: display.name,
             icon: display.icon,
             originalSprite: display.sprite,

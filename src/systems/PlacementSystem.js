@@ -80,7 +80,7 @@ export default class PlacementSystem {
 
                 this.rotation = (
                     this.rotation + 1
-                ) % (this.selectedType === 'checkout' ? 4 : BuildConfig.furniture.rotationSteps);
+                ) % 4;
 
                 const grid = this.getGrid(
                     this.scene.input.activePointer

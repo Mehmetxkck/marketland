@@ -32,6 +32,10 @@ export function preloadOriginalShelves(scene) {
         'produce-vegetables',
         'produce-nuts'
     ]) {
+        for (let r = 0; r < 4; r++) {
+            const variant = `${name}-${r}`;
+            scene.load.image(textureKey(variant), textureURL(variant));
+        }
         const key = textureKey(name);
 
         if (!scene.textures.exists(key)) {
@@ -58,9 +62,9 @@ function drawOriginalShelf(item) {
         return false;
     }
 
-    const spriteName =
-        getProduceSprite(item.type, item.stock)
-        ?? data.originalSprite;
+    const produce = getProduceSprite(item.type, item.stock);
+    const rotation = ((item.rotation % 4) + 4) % 4;
+    const spriteName = produce ? `${produce}-${rotation}` : data.originalSprite;
 
     const key = textureKey(spriteName);
 
@@ -103,7 +107,7 @@ function drawOriginalShelf(item) {
     sprite.setTexture(key);
 
     const scale = targetWidth /
-        Math.max(1, sprite.width);
+        (produce ? 256 : Math.max(1, sprite.width));
 
     sprite.setScale(scale);
 
@@ -115,7 +119,7 @@ function drawOriginalShelf(item) {
     );
 
     sprite.setFlipX(
-        item.rotation % 2 !== 0
+        !produce && item.rotation % 2 !== 0
     );
 
     sprite.setDepth(depth);
