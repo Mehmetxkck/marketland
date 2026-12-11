@@ -1,0 +1,81 @@
+html body #top-bar > #money,
+html body #top-bar > #cash,
+html body #top-bar > #customer-count,
+html body #top-bar > #luxury-points,
+html body #top-bar > .xp-container {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 0 !important;
+}
+
+html body #top-bar > #money {
+    flex: 1.6 1 0 !important;
+    padding-right: 2.3vw !important;
+}
+
+html body #top-bar > #cash {
+    flex: 1.2 1 0 !important;
+    padding-right: 2.3vw !important;
+}
+
+html body #top-bar > #customer-count,
+html body #top-bar > #luxury-points {
+    flex: 1 1 0 !important;
+}
+
+html body #top-bar > .xp-container {
+    flex: 1.7 1 0 !important;
+    padding-left: 2.8vw !important;
+}
+
+html body #top-bar > #classic-coin-add,
+html body #top-bar > #classic-cash-add {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: absolute !important;
+    top: 50% !important;
+    width: 2.05vw !important;
+    height: 2.05vw !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    z-index: 100 !important;
+    pointer-events: auto !important;
+}
+
+html body #top-bar > #classic-coin-add img,
+html body #top-bar > #classic-cash-add img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+}
+
+html body #top-bar > #level {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: absolute !important;
+    top: 50% !important;
+    width: 3.5vw !important;
+    height: 3.5vw !important;
+    transform: translateY(-50%) !important;
+    z-index: 101 !important;
+}
+
+html body #top-bar > #customer-count {
+    animation: none !important;
+    transition: none !important;
+    -webkit-text-stroke: 3px #a65c21 !important;
+}
+
+/* XP bar spacing adjustment */
+
+html body #top-bar > .xp-container {
+    margin-left: 1.5vw !important;
+    min-width: 0 !important;
+}

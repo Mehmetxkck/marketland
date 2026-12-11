@@ -1,0 +1,117 @@
+
+/* ORIGINAL MARKETLAND HUD DIMENSIONS */
+
+html body #top-bar {
+    box-sizing: border-box !important;
+    width: 72vw !important;
+    max-width: none !important;
+    height: 4.4vw !important;
+    min-height: 4.4vw !important;
+
+    left: 50% !important;
+    top: 0 !important;
+    transform: translateX(-50%) !important;
+
+    gap: 0.5vw !important;
+    padding: 0.3vw 0.6vw !important;
+}
+
+html body #top-bar .game-logo {
+    flex: 0 1 13vw !important;
+    min-width: 0 !important;
+    height: 3.3vw !important;
+}
+
+html body #top-bar .classic-store-profile {
+    width: 3vw !important;
+    height: 3.2vw !important;
+    flex-basis: 3vw !important;
+}
+
+html body #top-bar [data-store-name] {
+    font-size: 1.15vw !important;
+}
+
+html body #top-bar #money,
+html body #top-bar #cash,
+html body #top-bar #luxury-points,
+html body #top-bar .xp-container {
+    height: 2.3vw !important;
+    min-height: 2.3vw !important;
+    font-size: 1.3vw !important;
+}
+
+html body #top-bar #level {
+    width: 3.6vw !important;
+    height: 3.6vw !important;
+    flex-basis: 3.6vw !important;
+    font-size: 1.4vw !important;
+}
+
+html body #top-bar .classic-hud-action {
+    width: 2.3vw !important;
+    height: 2.3vw !important;
+    flex-basis: 2.3vw !important;
+}
+
+/* NORMAL BOTTOM MENU */
+
+html body #bottom-bar.reference-normal-menu {
+    width: 72vw !important;
+    max-width: none !important;
+
+    height: 12.5vw !important;
+    min-height: 12.5vw !important;
+    max-height: 12.5vw !important;
+
+    padding: 0 1vw !important;
+    gap: 0.3vw !important;
+
+    background: linear-gradient(
+        to bottom,
+        #a7c7d4 0,
+        #a7c7d4 2.7vw,
+        #eaf7fc 2.7vw,
+        #d2e7ef 100%
+    ) !important;
+}
+
+html body #bottom-bar.reference-normal-menu > button {
+    top: -2vw !important;
+
+    width: 5.2vw !important;
+    min-width: 5.2vw !important;
+    height: 4.3vw !important;
+    flex-basis: 5.2vw !important;
+}
+
+html body #bottom-bar.reference-normal-menu
+.market-menu-icon,
+html body #bottom-bar.reference-normal-menu
+.marketland-menu-icon {
+    width: 4.1vw !important;
+    height: 4.1vw !important;
+    min-width: 4.1vw !important;
+    min-height: 4.1vw !important;
+    flex-basis: 4.1vw !important;
+}
+
+/* FRIENDS AREA */
+
+html body #rn-friends {
+    top: 2.8vw !important;
+    bottom: 0.3vw !important;
+    left: 0.5vw !important;
+    right: 0.5vw !important;
+
+    grid-template-columns:
+        8.7vw 3.2vw minmax(0, 1fr) 3.2vw !important;
+
+    gap: 0.5vw !important;
+}
+
+html body #rn-friends .rn-lisa {
+    width: 8.7vw !important;
+    height: 9.2vw !important;
+}
+

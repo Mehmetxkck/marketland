@@ -1,0 +1,153 @@
+/* Original Marketland HUD precision layout */
+
+html body #top-bar {
+    gap: .65vw !important;
+    overflow: visible !important;
+    align-items: center !important;
+}
+
+/* Resource bars */
+
+html body #top-bar #money,
+html body #top-bar #cash,
+html body #top-bar #customer-count,
+html body #top-bar #luxury-points,
+html body #top-bar .xp-container {
+    position: relative !important;
+    border-radius: .45vw !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+}
+
+/* Resource numbers */
+
+html body #top-bar #money,
+html body #top-bar #cash,
+html body #top-bar #customer-count,
+html body #top-bar #luxury-points,
+html body #top-bar #luxury-points-value,
+html body #top-bar .xp-label,
+html body #top-bar #level {
+    color: #fff !important;
+    font-size: 1.22vw !important;
+    font-weight: 900 !important;
+    font-family: Arial Rounded MT Bold, Arial, sans-serif !important;
+    paint-order: stroke fill !important;
+    letter-spacing: -.025vw !important;
+    text-shadow: none !important;
+}
+
+/* Gold outline */
+
+html body #top-bar #money {
+    -webkit-text-stroke: 3px #80601b !important;
+    padding-right: 2.4vw !important;
+}
+
+/* Green outline */
+
+html body #top-bar #cash {
+    -webkit-text-stroke: 3px #376b26 !important;
+    padding-right: 2.4vw !important;
+}
+
+/* Orange outline */
+
+html body #top-bar #customer-count {
+    -webkit-text-stroke: 3px #a65c21 !important;
+}
+
+/* Purple outline */
+
+html body #top-bar #luxury-points,
+html body #top-bar #luxury-points-value {
+    -webkit-text-stroke: 3px #84308d !important;
+}
+
+/* Blue outline */
+
+html body #top-bar .xp-label,
+html body #top-bar #level {
+    -webkit-text-stroke: 3px #175b76 !important;
+}
+
+/* Integrated plus buttons */
+
+html body #top-bar #classic-coin-add,
+html body #top-bar #classic-cash-add {
+    position: absolute !important;
+    right: .12vw !important;
+    top: 50% !important;
+
+    width: 2.05vw !important;
+    height: 2.05vw !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+
+    transform: translateY(-50%) !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+
+    z-index: 10 !important;
+}
+
+html body #top-bar #classic-coin-add img,
+html body #top-bar #classic-cash-add img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+}
+
+/* XP star overlaps the XP bar */
+
+html body #top-bar .xp-container {
+    padding-left: 2.7vw !important;
+}
+
+html body #top-bar #level {
+    position: absolute !important;
+
+    left: -.7vw !important;
+    top: 50% !important;
+
+    width: 3.5vw !important;
+    height: 3.5vw !important;
+
+    transform: translateY(-50%) !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: url('/assets/hud-reference/level.png')
+        center / contain no-repeat !important;
+
+    border: 0 !important;
+    box-shadow: none !important;
+
+    z-index: 12 !important;
+}
+
+html body #top-bar #level::before,
+html body #top-bar #level::after {
+    content: none !important;
+}
+
+html body #top-bar .xp-label {
+    position: relative !important;
+    z-index: 2 !important;
+    white-space: nowrap !important;
+}
+
+html body #top-bar .xp-label img {
+    display: none !important;
+}

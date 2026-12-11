@@ -500,6 +500,28 @@ export default class CustomerSystem {
     }
 
     updateUI() {
+        // Customer capacity HUD
+        const customerHUD =
+            document.getElementById('customer-count');
+
+        if (customerHUD) {
+            const active = this.customers.length;
+            const capacity = Math.max(1, this.maxCustomers);
+
+            const percent = Math.min(
+                100,
+                Math.max(0, active / capacity * 100)
+            );
+
+            customerHUD.style.setProperty(
+                '--customer-fill',
+                `${percent}%`
+            );
+
+            customerHUD.title =
+                `Customers: ${active} / ${capacity}`;
+        }
+
         const count = document.querySelector(
             '#customer-count'
         );
@@ -508,9 +530,9 @@ export default class CustomerSystem {
             '#total-sales'
         );
 
-        if (count) {
+        if (count && count.textContent !== String(this.customers.length)) {
             count.textContent =
-                `👥 ${this.customers.length}`;
+                `${this.customers.length}`;
         }
 
         if (sales) {

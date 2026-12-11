@@ -162,9 +162,18 @@ export default class LuxurySystem {
             const xpContainer =
                 topBar.querySelector('.xp-container');
 
+            let anchor = xpContainer;
+
+            while (
+                anchor &&
+                anchor.parentElement !== topBar
+            ) {
+                anchor = anchor.parentElement;
+            }
+
             topBar.insertBefore(
                 element,
-                xpContainer
+                anchor || null
             );
         }
 

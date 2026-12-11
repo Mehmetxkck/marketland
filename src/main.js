@@ -586,3 +586,23 @@ import {
 } from './visuals/ClassicAchievementsUI.js';
 
 installClassicAchievementsUI(game);
+
+import './visuals/OriginalHUDDimensions.css';
+
+
+
+import './visuals/OriginalTopHUD.js';
+
+import './visuals/OriginalTopHUD.css';
+
+import './visuals/CustomerCapacityHUD.css';
+
+
+import './visuals/ClassicHUDPrecision.css';
+import './visuals/ClassicHUDPrecision.js';
+
+import './visuals/ClassicHUDStability.css';
+
+import './visuals/ClassicHUDCapacity.css';
+
+import './visuals/CustomerHUDVisibility.js';
