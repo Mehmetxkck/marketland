@@ -15,15 +15,37 @@ const CUSTOMER_TYPES = [
     'royal'
 ];
 
-const SPRITE_HEIGHT = 62;
+const DIRECTIONS = [
+    'front-left',
+    'front-right',
+    'back-left',
+    'back-right'
+];
+
+const SPRITE_HEIGHT = 78;
+const SPRITE_MAX_WIDTH = 64;
 const WALK_SPEED = 95;
 
-function getTextureKey(type) {
-    return `original-customer-${type}`;
+function getTextureKey(type, direction) {
+    return `customer-four-${type}-${direction}`;
 }
 
-function getTextureURL(type) {
-    return `${import.meta.env.BASE_URL}assets/customers/${type}.png`;
+function getTextureURL(type, direction) {
+    return `${import.meta.env.BASE_URL}assets/customers/four-directions/${type}-${direction}.png`;
+}
+
+function getDirection(customer) {
+    const vertical =
+        customer.direction === 'back'
+            ? 'back'
+            : 'front';
+
+    const horizontal =
+        customer.facing < 0
+            ? 'left'
+            : 'right';
+
+    return `${vertical}-${horizontal}`;
 }
 
 function loadCustomerTextures(scene) {
@@ -34,21 +56,22 @@ function loadCustomerTextures(scene) {
     scene.originalCustomerTexturesRequested = true;
 
     for (const type of CUSTOMER_TYPES) {
-        const key = getTextureKey(type);
+        for (const direction of DIRECTIONS) {
+            const key = getTextureKey(type, direction);
 
-        if (!scene.textures.exists(key)) {
-            scene.load.image(
-                key,
-                getTextureURL(type)
-            );
+            if (!scene.textures.exists(key)) {
+                scene.load.image(
+                    key,
+                    getTextureURL(type, direction)
+                );
+            }
         }
     }
 
     scene.load.once('complete', () => {
-        const customers =
-            scene.customerSystem?.customers ?? [];
+        for (const customer of
+            scene.customerSystem?.customers ?? []) {
 
-        for (const customer of customers) {
             if (customer.active) {
                 customer.draw();
             }
@@ -60,6 +83,17 @@ function loadCustomerTextures(scene) {
     }
 }
 
+function updateSpriteScale(customer, sprite) {
+    const scale = Math.min(
+        SPRITE_HEIGHT / Math.max(1, sprite.width * 0 + sprite.height),
+        SPRITE_MAX_WIDTH / Math.max(1, sprite.width)
+    );
+
+    customer.originalSpriteScale = scale;
+
+    sprite.setScale(scale);
+}
+
 function createCustomerSprite(customer, key) {
     const sprite = customer.scene.add.image(
         customer.position.x,
@@ -68,16 +102,11 @@ function createCustomerSprite(customer, key) {
     );
 
     sprite.setOrigin(0.5, 1);
-
-    const scale = Math.min(
-        SPRITE_HEIGHT / Math.max(1, sprite.height),
-        54 / Math.max(1, sprite.width)
-    );
-
-    sprite.setScale(scale);
+    sprite.setFlipX(false);
 
     customer.originalSprite = sprite;
-    customer.originalSpriteScale = scale;
+
+    updateSpriteScale(customer, sprite);
 
     customer.characterAnimation = {
         previousBasketSize: customer.basket.length,
@@ -93,7 +122,9 @@ function createCustomerSprite(customer, key) {
 
 function getCustomerSprite(customer) {
     const type = customer.type?.id ?? 'daily';
-    const key = getTextureKey(type);
+    const direction = getDirection(customer);
+
+    const key = getTextureKey(type, direction);
 
     if (!customer.scene.textures.exists(key)) {
         return null;
@@ -103,7 +134,16 @@ function getCustomerSprite(customer) {
         return createCustomerSprite(customer, key);
     }
 
-    return customer.originalSprite;
+    const sprite = customer.originalSprite;
+
+    if (sprite.texture.key !== key) {
+        sprite.setTexture(key);
+        sprite.setOrigin(0.5, 1);
+
+        updateSpriteScale(customer, sprite);
+    }
+
+    return sprite;
 }
 
 function drawShadow(customer) {
@@ -116,8 +156,8 @@ function drawShadow(customer) {
     g.fillEllipse(
         customer.position.x,
         customer.position.y,
-        23,
-        8
+        29,
+        10
     );
 }
 
@@ -125,7 +165,12 @@ function drawBasket(customer, x, y, depth) {
     const g = customer.basketGraphics;
 
     g.clear();
-    g.setDepth(depth + 0.5);
+
+    const back = customer.direction === 'back';
+
+    g.setDepth(
+        back ? depth + 0.1 : depth + 0.5
+    );
 
     if (!customer.basket.length) {
         return;
@@ -134,10 +179,9 @@ function drawBasket(customer, x, y, depth) {
     const facing =
         customer.facing < 0 ? -1 : 1;
 
-    const bx = x + facing * 15;
-    const by = y - 17;
+    const bx = x + facing * 19;
+    const by = y - 22;
 
-    // Basket handle.
     g.lineStyle(1.5, 0x69472f);
 
     g.strokeRoundedRect(
@@ -148,7 +192,6 @@ function drawBasket(customer, x, y, depth) {
         3
     );
 
-    // Basket body.
     g.fillStyle(0x985337);
 
     g.fillRoundedRect(
@@ -217,12 +260,7 @@ function drawVIP(customer, sprite) {
 
     g.lineStyle(2, 0xffd34d, 0.95);
 
-    g.strokeEllipse(
-        x,
-        y,
-        30,
-        11
-    );
+    g.strokeEllipse(x, y, 38, 14);
 
     const phase =
         customer.scene.time.now / 600;
@@ -232,14 +270,13 @@ function drawVIP(customer, sprite) {
             phase + i * Math.PI * 2 / 3;
 
         const px =
-            x + Math.cos(angle) * 19;
+            x + Math.cos(angle) * 24;
 
         const py =
             y - sprite.displayHeight * 0.5
-            + Math.sin(angle) * 20;
+            + Math.sin(angle) * 25;
 
         g.fillStyle(0xffdc64, 0.95);
-
         g.fillCircle(px, py, 1.8);
     }
 }
@@ -269,13 +306,13 @@ function updateAnimation(customer) {
 
     if (customer.walking) {
         bounce =
-            Math.abs(Math.sin(phase)) * 1.7;
+            Math.abs(Math.sin(phase)) * 1.8;
 
         tilt =
-            Math.sin(phase) * 0.025;
+            Math.sin(phase) * 0.018;
 
         scaleY =
-            1 + Math.sin(phase * 2) * 0.018;
+            1 + Math.sin(phase * 2) * 0.012;
     }
 
     if (
@@ -314,11 +351,8 @@ function drawSpriteCustomer(customer) {
     const x = customer.position.x;
     const groundY = customer.position.y;
 
-    const animation =
-        updateAnimation(customer);
-
-    const scale =
-        customer.originalSpriteScale;
+    const animation = updateAnimation(customer);
+    const scale = customer.originalSpriteScale;
 
     const depth =
         (groundY / 16 + 0.01) * 100;
@@ -342,9 +376,7 @@ function drawSpriteCustomer(customer) {
 
     sprite.setRotation(animation.tilt);
 
-    sprite.setFlipX(
-        customer.facing < 0
-    );
+    sprite.setFlipX(false);
 
     sprite.setDepth(depth + 0.2);
 
@@ -378,10 +410,9 @@ function installAnimationTimer(scene) {
             loop: true,
 
             callback: () => {
-                const customers =
-                    scene.customerSystem?.customers ?? [];
+                for (const customer of
+                    scene.customerSystem?.customers ?? []) {
 
-                for (const customer of customers) {
                     if (
                         !customer.active ||
                         !customer.originalSprite

@@ -119,3 +119,10 @@ html body #top-bar[data-reference-ready="true"] > .xp-container {
     min-width: 0 !important;
     margin-left: .55vw !important;
 }
+
+/* Open / Closed button spacing */
+
+html body #top-bar #market-status-button {
+    translate: 0 5px !important;
+}
+
