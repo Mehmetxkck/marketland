@@ -7,6 +7,25 @@ import { toIso } from '../utils/Isometric.js';
 
 import { WallTextures } from './WallModelAssets.js';
 
+const Models = {
+    window: {
+        width: 69,
+        height: 79,
+        elevation: 60
+    },
+
+    closedDoor: {
+        width: 68,
+        height: 173
+    },
+
+    openDoor: {
+        width: 121,
+        height: 174,
+        frameWidth: 68
+    }
+};
+
 function drawWindowModel(x, y, direction) {
     const scene = this.scene;
     const texture = WallTextures.window;
@@ -17,6 +36,10 @@ function drawWindowModel(x, y, direction) {
 
     if (!this.windowSprites) {
         this.windowSprites = [];
+    }
+
+    if (!this.windowCleanupInstalled) {
+        this.windowCleanupInstalled = true;
 
         scene.events.once('shutdown', () => {
             this.windowSprites?.forEach(
@@ -33,27 +56,28 @@ function drawWindowModel(x, y, direction) {
         ? toIso(x + 1.8, y)
         : toIso(x, y + 1.8);
 
-    const top = 110;
-    const bottom = 60;
-
-    const left = Math.min(start.x, end.x);
-    const upper = Math.min(start.y, end.y) - top;
-
     const width = Math.abs(end.x - start.x);
 
-    const height =
-        top - bottom +
-        Math.abs(end.y - start.y);
+    const scale = width / Models.window.width;
+
+    const height = Models.window.height * scale;
+
+    const left = Math.min(start.x, end.x);
+
+    const bottom = Math.max(start.y, end.y)
+        - Models.window.elevation;
 
     const sprite = scene.add.image(
         left,
-        upper,
+        bottom - height,
         texture
     );
 
     sprite.setOrigin(0, 0);
+
     sprite.setDisplaySize(width, height);
-    sprite.setFlipX(direction === 'left');
+
+    sprite.setFlipX(end.x < start.x);
 
     sprite.setDepth(
         this.graphics.depth + 0.05
@@ -82,14 +106,32 @@ function drawDoorModel(entrance) {
     const start = entrance.point(0, 0);
     const end = entrance.point(door.width, 0);
 
-    const width = Math.abs(end.x - start.x);
+    const frameWidth = Math.abs(
+        end.x - start.x
+    );
 
-    const height =
-        110 + Math.abs(end.y - start.y);
+    const scale =
+        frameWidth / Models.closedDoor.width;
+
+    const model = opened
+        ? Models.openDoor
+        : Models.closedDoor;
+
+    const modelWidth = model.width * scale;
+    const modelHeight = model.height * scale;
+
+    const left = Math.min(start.x, end.x);
+    const bottom = Math.max(start.y, end.y);
+
+    const flipped = end.x < start.x;
+
+    const extraWidth = modelWidth - frameWidth;
 
     if (!entrance.doorSprite) {
         entrance.doorSprite = scene.add.image(
-            0, 0, texture
+            0,
+            0,
+            texture
         );
 
         entrance.doorSprite.setOrigin(0, 0);
@@ -98,29 +140,24 @@ function drawDoorModel(entrance) {
 
     const sprite = entrance.doorSprite;
 
-    sprite.setTexture(texture);
-    sprite.setFlipX(door.side === 'left');
+    if (sprite.texture.key !== texture) {
+        sprite.setTexture(texture);
+    }
 
-    const modelWidth = opened
-        ? width * 1.78
-        : width;
-
-    const extraWidth = modelWidth - width;
-
-    const left = Math.min(start.x, end.x);
-
-    sprite.setPosition(
-        left - (
-            opened && door.side === 'right'
-                ? extraWidth
-                : 0
-        ),
-        Math.min(start.y, end.y) - 110
-    );
+    sprite.setFlipX(flipped);
 
     sprite.setDisplaySize(
         modelWidth,
-        height
+        modelHeight
+    );
+
+    sprite.setPosition(
+        left - (
+            opened && !flipped
+                ? extraWidth
+                : 0
+        ),
+        bottom - modelHeight
     );
 
     sprite.setVisible(true);
@@ -156,14 +193,22 @@ export function installWallModels() {
     MarketWalls.prototype.drawWindow =
         function (x, y, direction) {
 
-            if (drawWindowModel.call(
-                this, x, y, direction
-            )) {
+            if (
+                drawWindowModel.call(
+                    this,
+                    x,
+                    y,
+                    direction
+                )
+            ) {
                 return;
             }
 
             return originalWindowDraw.call(
-                this, x, y, direction
+                this,
+                x,
+                y,
+                direction
             );
         };
 
@@ -178,7 +223,8 @@ export function installWallModels() {
         }
 
         return originalEntranceDraw.apply(
-            this, args
+            this,
+            args
         );
     };
 
@@ -190,7 +236,8 @@ export function installWallModels() {
         this.doorSprite = null;
 
         return originalEntranceDestroy.apply(
-            this, args
+            this,
+            args
         );
     };
 }

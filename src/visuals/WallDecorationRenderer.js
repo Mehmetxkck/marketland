@@ -10,25 +10,25 @@ const DecorationSizes = {
     painting: {
         width: 44,
         height: 70,
-        elevation: 18
+        elevation: 48
     },
 
     luxuryPainting: {
         width: 53,
         height: 68,
-        elevation: 20
+        elevation: 50
     },
 
     clock: {
         width: 32,
         height: 42,
-        elevation: 40
+        elevation: 100
     },
 
     wallLamp: {
         width: 30,
         height: 38,
-        elevation: 42
+        elevation: 104
     }
 };
 
@@ -100,19 +100,26 @@ export default class WallDecorationRenderer {
             size.height / sprite.height
         );
 
-        sprite.setOrigin(.5, 1);
+        const renderedHeight =
+            sprite.height * scale;
 
+        const elevation = Math.min(
+            size.elevation,
+            GameConfig.wallHeight - renderedHeight - 8
+        );
+
+        sprite.setOrigin(0.5, 1);
         sprite.setScale(scale);
 
         sprite.setPosition(
             position.x,
-            position.y - size.elevation
+            position.y - elevation
         );
 
         sprite.setFlipX(item.side === 'left');
 
         sprite.setDepth(
-            this.graphics.depth + .01
+            this.graphics.depth + 0.01
         );
 
         sprite.setVisible(true);
