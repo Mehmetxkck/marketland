@@ -1,3 +1,5 @@
+// ML10.15
+
 // sheet, empty sheet, label, unlock level, estimated retail price, optional existing key, small footprint
 export const stands109=[
 [1,2,'Paketli Gıda',2,10],[3,4,'Kırtasiye Malzemeleri',3,13,0,1],[5,6,'Fotoğraf Albümü',6,24,0,1],
@@ -6,7 +8,7 @@ export const stands109=[
 [14,15,'Film',5,23,0,1],[16,2,'Müzik Albümü',5,23,0,1],[17,18,'Masa Oyunları',6,25,'toys'],
 [19,20,'Dondurma',3,12,'ice107'],[21,22,'Süt ve Yumurta',4,19,'sut106'],
 [23,24,'Dondurulmuş Gıda',4,18],[25,26,'Et ve Tavuk',5,22,'et106'],
-[27,28,'Narenciye',3,12,0,1],[29,30,'Gazete',1,5,'books'],[31,32,'Dergi',3,18,0,1],
+[27,28,'Narenciye',3,12,0,1],[29,30,'Gazete',1,5,'books',1],[31,32,'Dergi',3,18,0,1],
 [33,34,'Kitap',4,18,'kitap106'],[35,36,'Kartpostal',2,10,0,1],[37,18,'Parfüm',7,29,'beauty'],
 [38,102,'Tişört',8,32,0,1],[39,40,'Karpuz',3,13,0,1],[41,42,'Ayçiçeği',4,16,0,1],
 [43,44,'Simit',2,9,0,1],[45,46,'Takım Elbise',13,50],[47,48,'Şapka',9,32,'accessories',1],
@@ -44,6 +46,7 @@ export function apply109(f,p){
   a.originalSprite=b.originalSprite='stand109-'+sheet;
   Object.assign(a,{sheet109:sheet,empty109:empty,startsEmpty:!!empty,name:name+' Reyonu'});
   Object.assign(b,{sheet109:sheet,name});
+  if(small)Object.assign(a,{width:1,height:1});
   if(id)continue;
   const price=Math.round((level<=2?5000:level===3?7500:level<=8?5000*level:40000*Math.pow(1.14,level-8))/500)*500;
   Object.assign(a,{price,width:small?1:2,height:1,requiredLevel:level,luxuryPoints:Math.ceil(price/1000)});

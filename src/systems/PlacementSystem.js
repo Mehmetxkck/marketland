@@ -1,3 +1,5 @@
+// ML10.15
+
 // ML10.12
 
 // ML10.2
@@ -226,7 +228,7 @@ export default class PlacementSystem {
         }
 
         if (
-            !this.inventorySelection && this.economy.level <
+            (!this.inventorySelection || data.boost10) && this.economy.level <
             (data.requiredLevel ?? 1)
         ) {
             return false;
@@ -426,6 +428,8 @@ export default class PlacementSystem {
 
     selectStored(type) {
         if (!this.scene.buildSystem.active || !this.scene.furnitureInventory?.has(type)) return false;
+        const data=FurnitureData[type];
+        if(data?.boost10 && this.economy.level<data.requiredLevel)return false;
         this.select(type);
         if (this.selectedType !== type) return false;
         this.inventorySelection = true;

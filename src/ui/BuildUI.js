@@ -1,3 +1,5 @@
+// ML10.15
+
 // ML10.12
 
 // ML10.11
@@ -558,7 +560,7 @@ export default class BuildUI {
                 if(Object.hasOwn(WallDecorationData,type)||Object.hasOwn(frames102,type))return frameCard(this,type,quantity);
                 const data = FurnitureData[type];
                 if (!data) return '';
-                return `<div class="stored97"><button class="cb-item reference-item" data-stored="${type}" title="${catalogTR(data.name)}" ${this.build.active ? '' : 'disabled'}>
+                return `<div class="stored97"><button class="cb-item reference-item" data-stored="${type}" title="${catalogTR(data.name)}${data.boost10?' · Seviye '+data.requiredLevel:''}" ${this.build.active && (!data.boost10 || this.build.economy.level>=data.requiredLevel) ? '' : 'disabled'}>
                     <div class="cb-item-image">${renderBuildShelfImage(type, data)}</div>
                     <div class="cb-price">×${quantity}</div>
                 </button>
