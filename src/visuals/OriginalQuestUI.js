@@ -4,81 +4,81 @@ import './original-quests.css';
 
 const QUEST_CHARACTERS = {
     first_market: {
-        name: 'Market Manager',
+        name: 'Market Müdürü',
         icon: '👨🏻‍💼',
         color: 'blue',
-        message: 'Welcome! Let us grow your market.'
+        message: 'Hoş geldin! Marketini birlikte büyütelim.'
     },
 
     first_sales: {
-        name: 'Business Advisor',
+        name: 'İş Danışmanı',
         icon: '👩🏻‍💼',
         color: 'green',
-        message: 'Keep your customers shopping!'
+        message: 'Müşterilerinin alışverişe devam etmesini sağla!'
     },
 
     products: {
-        name: 'Store Assistant',
+        name: 'Reyon Görevlisi',
         icon: '👨🏻‍🍳',
         color: 'orange',
-        message: 'Make sure your shelves are stocked.'
+        message: 'Reyonların boş kalmasın.'
     },
 
     expansion: {
-        name: 'Construction Manager',
+        name: 'İnşaat Sorumlusu',
         icon: '👷🏻',
         color: 'orange',
-        message: 'Make room for more customers!'
+        message: 'Daha fazla müşteriye yer aç!'
     },
 
     luxury: {
-        name: 'Interior Designer',
+        name: 'İç Mimar',
         icon: '👩🏻',
         color: 'purple',
-        message: 'Make your market more attractive.'
+        message: 'Marketini güzelleştir.'
     },
 
     security: {
-        name: 'Security Officer',
+        name: 'Güvenlik Görevlisi',
         icon: '👮🏻',
         color: 'blue',
-        message: 'Keep your market safe.'
+        message: 'Marketini güvende tut.'
     },
 
     online: {
-        name: 'Technology Advisor',
+        name: 'Teknoloji Uzmanı',
         icon: '👨🏻‍💻',
         color: 'blue',
-        message: 'Grow your online business.'
+        message: 'Çevrim içi satışlarını artır.'
     },
 
     advertising: {
-        name: 'Marketing Manager',
+        name: 'Pazarlama Müdürü',
         icon: '👩🏻‍💼',
         color: 'green',
-        message: 'Bring more customers to your market.'
+        message: 'Marketine daha fazla müşteri çek.'
     },
 
     level: {
-        name: 'Market Manager',
+        name: 'Market Müdürü',
         icon: '👨🏻‍💼',
         color: 'blue',
-        message: 'Become a successful market owner!'
+        message: 'Başarılı bir market sahibi ol!'
     }
 };
 
 const DEFAULT_CHARACTER = {
-    name: 'Market Assistant',
+    name: 'Market Asistanı',
     icon: '👩🏻‍💼',
     color: 'blue',
-    message: 'Complete this task to earn rewards.'
+    message: 'Ödül kazanmak için bu görevi tamamla.'
 };
 
 const DAILY_CHARACTER = {
-    name: 'Daily Challenge',
+    name: 'Günlük Görev',
     icon: '👨🏻‍💼',
     color: 'green',
-    message: 'Complete your daily shopping goals.'
+    message: 'Günlük hedeflerini tamamla.'
 };
 
 function escapeHTML(value) {
@@ -105,7 +105,7 @@ function getCharacter(quest, daily) {
 
 function formatNumber(value) {
     return Number(value || 0)
-        .toLocaleString('en-US');
+        .toLocaleString('tr-TR');
 }
 
 function renderOriginalQuest(quest, daily = false) {
@@ -144,10 +144,10 @@ function renderOriginalQuest(quest, daily = false) {
             : 'pending';
 
     const status = claimed
-        ? 'Completed'
+        ? 'Tamamlandı'
         : completed
-            ? 'Reward Ready'
-            : 'In Progress';
+            ? 'Ödül Hazır'
+            : 'Devam Ediyor';
 
     return `
         <article class="
@@ -195,7 +195,7 @@ function renderOriginalQuest(quest, daily = false) {
                 </p>
 
                 <div class="original-quest-progress-label">
-                    <span>Progress</span>
+                    <span>İlerleme</span>
 
                     <strong>
                         ${formatNumber(progress)}
@@ -219,13 +219,15 @@ function renderOriginalQuest(quest, daily = false) {
 
                 <div class="original-quest-bottom">
                     <div class="original-quest-rewards">
+                        ${quest.id==='kiosk994'?'E-Ticaret Kiosku':''}
+                        <div style="display:${quest.id==='kiosk994'?'none':'contents'}">
                         <span class="quest-coin-reward">
                             🪙 ${formatNumber(quest.coins)}
                         </span>
 
                         <span class="quest-xp-reward">
                             ⭐ ${formatNumber(quest.xp)} XP
-                        </span>
+                        </span></div>
                     </div>
 
                     <button
@@ -237,10 +239,10 @@ function renderOriginalQuest(quest, daily = false) {
             : ''}
                     >
                         ${claimed
-            ? '✓ Claimed'
+            ? '✓ Alındı'
             : completed
-                ? 'Claim Reward'
-                : 'In Progress'}
+                ? 'Ödülü Al'
+                : 'Devam Ediyor'}
                     </button>
                 </div>
             </div>
@@ -305,19 +307,19 @@ function updateQuestSummary(system) {
         <div class="quest-summary-item">
             <span>⭐</span>
             <strong>${available}</strong>
-            <small>Rewards Ready</small>
+            <small>Hazır Ödüller</small>
         </div>
 
         <div class="quest-summary-item">
             <span>🏆</span>
             <strong>${completed}</strong>
-            <small>Quests Completed</small>
+            <small>Biten Görevler</small>
         </div>
 
         <div class="quest-summary-item">
             <span>📅</span>
             <strong>${daily}</strong>
-            <small>Daily Completed</small>
+            <small>Biten Günlükler</small>
         </div>
     `;
 }
@@ -340,10 +342,10 @@ function showRewardAnimation(system, coins, xp) {
     popup.innerHTML = `
         <div class="quest-reward-star">⭐</div>
 
-        <h3>Quest Completed!</h3>
+        <h3>Görev Tamamlandı!</h3>
 
         <div class="quest-reward-popup-coins">
-            +${formatNumber(coins)} Coins
+            +${formatNumber(coins)} Jeton
         </div>
 
         <div class="quest-reward-popup-xp">
@@ -396,6 +398,7 @@ export function installOriginalQuestUI() {
         id,
         daily = false
     ) {
+        if(id==="kiosk994")return originalClaim.call(this,id,daily);
         const claimedBefore = daily
             ? this.claimedDaily.has(id)
             : this.claimedQuests.has(id);

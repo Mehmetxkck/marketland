@@ -1,3 +1,7 @@
+// ML10.4
+
+// ML10.3
+
 import { FurnitureData } from '../data/FurnitureData.js';
 
 export const FurnitureFootprints = {
@@ -9,7 +13,7 @@ export function applyFurnitureFootprints() {
     const smallTypes = [
         'fruit',
         'bakery',
-        'books',
+
         'plant'
     ];
 
@@ -29,6 +33,9 @@ export function applyFurnitureFootprints() {
         }
     }
 
+    for(const id of ['books','stationery']){
+        if(FurnitureData[id])Object.assign(FurnitureData[id],{width:1,height:2});
+    }
     for (const id of ['fridge', 'shelf', 'checkout']) {
         if (FurnitureData[id]) {
             Object.assign(
@@ -38,3 +45,7 @@ export function applyFurnitureFootprints() {
         }
     }
 }
+
+
+
+

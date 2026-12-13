@@ -1,3 +1,15 @@
+// ML10.6
+
+// ML10.5
+
+// ML10.3
+import {fit103} from '../config/Decor103.js';
+// ML10.2
+
+// ML10.0
+
+// ML998
+
 import { serializeOrderMastery, restoreOrderMastery } from './OrderMastery.js';
 import {
     restoreDeliveryClock
@@ -90,16 +102,6 @@ export function setupExpandedFurniture() {
             if (this.stock > 0) {
                 for (let row = 0; row < 3; row++) {
                     for (let col = 0; col < 4; col++) {
-                        const index = row * 4 + col;
-
-                        if (
-                            index >=
-                            Math.ceil(
-                                this.stock /
-                                this.data.capacity * 12
-                            )
-                        ) continue;
-
                         const colors = [
                             0xffd45a,
                             0xe97757,
@@ -214,7 +216,7 @@ export default class SaveSystem {
         this.button = document.createElement('button');
 
         this.button.id = 'save-game-button';
-        this.button.textContent = '💾 Save';
+        this.button.textContent = '💾 Kaydet';
 
         document.querySelector('#bottom-bar')
             .appendChild(this.button);
@@ -227,7 +229,7 @@ export default class SaveSystem {
         this.status = document.createElement('div');
 
         this.status.id = 'save-status';
-        this.status.textContent = 'Autosave enabled';
+        this.status.textContent = 'Otomatik kayıt açık';
 
         document.body.appendChild(this.status);
     }
@@ -248,12 +250,14 @@ export default class SaveSystem {
 
     serializeFurniture(item) {
         const result = {
-            type: item.type,
+            power10:item.power10,
+            type: item.checkoutModel998 ?? item.type,
             gridX: item.gridX,
             gridY: item.gridY,
             rotation: item.rotation ?? 0,
             stock: item.stock ?? 0,
             productId: item.productId ?? null,
+            deliveryStandId: item.deliveryStandId ?? null,
             entity: 'furniture'
         };
 
@@ -274,6 +278,7 @@ export default class SaveSystem {
 
         if (item instanceof ECommerceMachine) {
             result.entity = 'ecommerce';
+            result.opened993 = !!item.opened993;
 
             result.completedOrders =
                 item.completedOrders;
@@ -351,6 +356,8 @@ export default class SaveSystem {
         return {
             version: 1,
 
+            packed102:s.packed102??{},
+            stored10:s.stored10??{},
             furnitureInventory: s.furnitureInventory.serialize(),
             productMastery: productMastery.serialize(),
             orderMastery: serializeOrderMastery(),
@@ -385,6 +392,7 @@ export default class SaveSystem {
             furniture,
 
             deliveries: {
+                maxOrders: s.delivery.maxOrders,
                 orders: clone(s.delivery.orders),
                 nextId: s.delivery.nextId
             },
@@ -453,6 +461,7 @@ export default class SaveSystem {
             },
 
             quests: {
+                extra106: {...q.extra106},
                 claimedQuests:
                     [...q.claimedQuests],
 
@@ -494,7 +503,7 @@ export default class SaveSystem {
             this.lastSavedAt = Date.now();
 
             this.status.textContent =
-                '✓ Saved ' +
+                '✓ Kaydedildi ' +
                 new Date().toLocaleTimeString();
 
             this.status.classList.remove(
@@ -503,7 +512,7 @@ export default class SaveSystem {
 
             if (showMessage) {
                 this.scene.showMessage(
-                    'Game saved successfully!'
+                    'Oyun kaydedildi!'
                 );
             }
 
@@ -512,7 +521,7 @@ export default class SaveSystem {
             console.error('Save failed:', error);
 
             this.status.textContent =
-                '⚠ Save failed';
+                '⚠ Kayıt başarısız';
 
             this.status.classList.add(
                 'save-error'
@@ -601,6 +610,7 @@ export default class SaveSystem {
                 item.totalSales =
                     saved.totalSales ?? 0;
 
+                item.opened993 = !!saved.opened993;
                 item.completedOrders =
                     saved.completedOrders ?? 0;
 
@@ -619,7 +629,7 @@ export default class SaveSystem {
                                 order.remainingPreparation
                     }));
             } else if (
-                saved.entity === 'attraction'
+                saved.entity === 'attraction'||FurnitureData[saved.type]?.fun105
             ) {
                 item = new Attraction(
                     s,
@@ -652,16 +662,24 @@ export default class SaveSystem {
                 );
             }
 
+            if(item.power10){
+                item.power10=Number.isFinite(saved.power10?.until)&&Number.isFinite(saved.power10?.next)?{...saved.power10}:{until:0,next:0};
+                item.draw();
+            }
             if (saved.productId) {
                 item.productId = saved.productId;
             }
 
+            if (typeof saved.deliveryStandId === 'string' && saved.deliveryStandId) {
+                item.deliveryStandId = saved.deliveryStandId;
+            }
             item.stock = saved.stock ?? 0;
 
             item.draw();
 
             s.placement.items.push(item);
         }
+        if(s.placement.rules?.canPlace)fit103(s.placement.items,s.placement.rules,GameConfig.mapWidth,GameConfig.mapHeight);
     }
 
     restoreStatistics(system, data) {
@@ -693,7 +711,7 @@ export default class SaveSystem {
                 initializeStarterMarket(this);
 
                 this.status.textContent =
-                    'New game · Autosave enabled';
+                    'Yeni oyun · Otomatik kayıt açık';
 
                 return false;
             }
@@ -704,6 +722,9 @@ export default class SaveSystem {
 
             this.loading = true;
 
+            s.last10=data.savedAt;
+            s.packed102=data.packed102??{};
+            s.stored10=data.stored10??{};
             if (!s.furnitureInventory.restore(data.furnitureInventory ?? {})) {
                 throw new Error('Invalid furniture inventory');
             }
@@ -741,8 +762,10 @@ export default class SaveSystem {
             s.walls.graphics.clear();
             s.walls.draw();
 
-            s.inventory.capacity =
-                data.inventory.capacity;
+            s.inventory.capacity = Math.max(
+                10000,
+                Number(data.inventory.capacity) || 10000
+            );
 
             s.inventory.stock =
                 data.inventory.stock;
@@ -759,6 +782,10 @@ export default class SaveSystem {
             );
 
             if (data.deliveries) {
+                const limit = data.deliveries.maxOrders;
+                if (Number.isSafeInteger(limit) && limit >= s.delivery.maxOrders) {
+                    s.delivery.maxOrders = limit;
+                }
                 s.delivery.orders =
                     data.deliveries.orders ?? [];
 
@@ -876,6 +903,7 @@ export default class SaveSystem {
             if (data.quests) {
                 const q = s.questSystem;
 
+                q.extra106={...data.quests.extra106};
                 q.claimedQuests = new Set(
                     data.quests.claimedQuests ?? []
                 );
@@ -922,6 +950,7 @@ export default class SaveSystem {
 
             s.productUI?.refresh?.();
 
+            s.ecommerceSystem.restore994();
             s.ecommerceSystem.ui.refresh();
 
             s.advertisingSystem.ui.refresh();
@@ -931,10 +960,10 @@ export default class SaveSystem {
             this.lastSavedAt = data.savedAt;
 
             this.status.textContent =
-                '✓ Saved game loaded';
+                '✓ Kayıt yüklendi';
 
             s.showMessage(
-                'Welcome back to Marketland!'
+                'Marketland’e tekrar hoş geldin!'
             );
 
             return true;
@@ -942,7 +971,7 @@ export default class SaveSystem {
             console.error('Load failed:', error);
 
             this.status.textContent =
-                '⚠ Could not load save';
+                '⚠ Kayıt yüklenemedi';
 
             this.status.classList.add(
                 'save-error'
@@ -996,7 +1025,7 @@ export default class SaveSystem {
 
     resetGame() {
         if (!window.confirm(
-            'Delete your saved market permanently?'
+            'Kayıtlı marketin kalıcı olarak silinsin mi?'
         )) {
             return false;
         }
@@ -1015,3 +1044,4 @@ export default class SaveSystem {
         return true;
     }
 }
+/* Siparis TR 7.2 */

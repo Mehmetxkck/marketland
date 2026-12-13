@@ -1,3 +1,4 @@
+import { productNameTR } from './ProductTurkish.js';
 import ProductUI from '../ui/ProductUI.js';
 
 import {
@@ -54,7 +55,7 @@ function renderSelection(ui) {
 
     panel.innerHTML = `
         <div class="product-selection-heading">
-            Select Product
+            Ürün Seç
         </div>
 
         <div class="product-selection-grid">
@@ -76,11 +77,11 @@ function renderSelection(ui) {
                     >
                         ${image
                             ? `<img src="${BASE}assets/products/${image}"
-                                    alt="${product.name}">`
+                                    alt="${productNameTR(product)}">`
                             : `<span>${product.icon}</span>`
                         }
 
-                        <strong>${product.name}</strong>
+                        <strong>${productNameTR(product)}</strong>
 
                         <span class="selection-stars">
                             ${'★'.repeat(stars)}
@@ -88,19 +89,19 @@ function renderSelection(ui) {
                         </span>
 
                         <small>
-                            Unit Price: ${product.sellPrice}
+                            Birim Fiyat: ${product.sellPrice}
                         </small>
 
                         <small>
-                            Warehouse: ${product.stock}
+                            Depo: ${product.stock}
                         </small>
 
                         <span class="selection-action">
                             ${product.selected
-                                ? 'Selected'
+                                ? 'Seçili'
                                 : product.unlocked
-                                    ? 'Select'
-                                    : 'Locked'
+                                    ? 'Seç'
+                                    : 'Kilitli'
                             }
                         </span>
                     </button>
@@ -109,7 +110,7 @@ function renderSelection(ui) {
         </div>
 
         <div class="selection-hint">
-            Customers must leave before changing products.
+            Ürünü değiştirmek için müşterilerin çıkmasını bekle.
         </div>
     `;
 

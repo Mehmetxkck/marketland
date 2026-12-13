@@ -1,3 +1,6 @@
+// ML10.6
+
+import { productMessageTR } from '../visuals/ProductTurkish.js';
 import {
     ProductData,
     getProduct,
@@ -121,7 +124,8 @@ export default class ProductUI {
         if (supplier) {
             const result = this.delivery.placeOrder(
                 this.selectedType,
-                supplier.dataset.supplier
+                supplier.dataset.supplier,
+                this.selectedItem
             );
 
             if (result.success) {
@@ -342,7 +346,7 @@ export default class ProductUI {
     }
 
     renderProductTabs() {
-        const html = Object.entries(ProductData)
+        const html = Object.entries(ProductData).filter(([,d])=>!d.hiddenReplacement)
             .map(([type, product]) => `
                 <button
                     class="product-tab ${type === this.selectedType
@@ -749,7 +753,7 @@ export default class ProductUI {
                 '#product-message'
             );
 
-        element.textContent = message;
+        element.textContent = productMessageTR(message);
 
         element.style.color = success
             ? '#36872c'

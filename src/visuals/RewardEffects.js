@@ -1,3 +1,7 @@
+// ML10.6
+
+// ML10.5
+import {level105} from './Panels105.js';
 import EconomySystem from '../systems/EconomySystem.js';
 
 import { FurnitureData } from '../data/FurnitureData.js';
@@ -430,7 +434,7 @@ class RewardEffects {
     }
 
     getUnlockedItems(level) {
-        return Object.entries(FurnitureData)
+        return Object.entries(FurnitureData).filter(([,item])=>!item.hiddenReplacement)
             .filter(([type, data]) => {
                 const requiredLevel =
                     Number(
@@ -523,80 +527,8 @@ class RewardEffects {
 
         overlay.id = 'level-up-overlay';
 
-        overlay.innerHTML = `
-            <section
-                class="level-up-window"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="level-up-title"
-            >
-                <div class="level-up-rays"></div>
-
-                <div class="level-up-ribbon">
-                    <h2 id="level-up-title">
-                        LEVEL UP!
-                    </h2>
-                </div>
-
-                <div class="level-up-subtitle">
-                    Congratulations!
-                </div>
-
-                <div class="level-up-star">
-                    <svg viewBox="0 0 120 120">
-                        <path
-                            d="M60 5 L77 39 L115 45
-                               L87 72 L94 110
-                               L60 92 L26 110
-                               L33 72 L5 45
-                               L43 39 Z"
-                            fill="#ffd34e"
-                            stroke="#c89424"
-                            stroke-width="4"
-                            stroke-linejoin="round"
-                        />
-                    </svg>
-
-                    <strong>
-                        ${reward.level}
-                    </strong>
-                </div>
-
-                <div class="level-up-description">
-                    You have reached Level
-                    ${reward.level}!
-                </div>
-
-                <div class="level-up-bonus">
-                    <span>🪙</span>
-
-                    +${formatNumber(reward.bonus)}
-                    Coins
-                </div>
-
-                ${this.renderUnlockedItems(
-            reward.unlocked
-        )}
-
-                <button
-                    class="level-up-continue"
-                    type="button"
-                >
-                    Continue
-                </button>
-
-                ${this.levelQueue.length
-                ? `
-                            <small class="level-up-queue">
-                                ${this.levelQueue.length}
-                                more level rewards
-                            </small>
-                        `
-                : ''
-            }
-            </section>
-        `;
-
+        overlay.innerHTML=level105(reward);
+        overlay.querySelector('.close105').onclick=()=>this.closeLevel();
         this.levelPopup = overlay;
 
         this.previousFocus =

@@ -1,0 +1,19 @@
+
+#build-panel#build-panel.classic-build .classic-side-tabs button,
+#build-panel#build-panel.classic-build .cb-footer #rotate-furniture{
+ background:transparent!important;border:none!important;padding:0!important;box-shadow:none!important}
+#build-panel#build-panel.classic-build .classic-side-tabs button img,
+#build-panel#build-panel.classic-build .cb-footer #rotate-furniture img{
+ display:block!important;width:100%!important;height:100%!important;object-fit:contain;pointer-events:none}
+#build-panel#build-panel .classic-side-tabs button[aria-pressed=true]{filter:brightness(1.12);outline:2px solid white}
+#build-panel#build-panel #cb-items .cb-item img.owned96{
+ position:absolute!important;top:4px!important;left:4px!important;width:24px!important;height:24px!important;z-index:4;pointer-events:none}
+#build-panel#build-panel #cb-items [data-buy]:disabled{pointer-events:auto!important}
+#build-tip96:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:5px;position:fixed;pointer-events:none;z-index:2147483645;
+ width:min(188px,94vw);box-sizing:border-box;padding:10px 6px;border-radius:9px;border:2px solid #a2bdcb;background:linear-gradient(white,#edf5ff);
+ color:#28485d;font:600 14px/1.14 Fredoka,Arial,sans-serif;text-align:center;box-shadow:0 4px 8px #1234}
+#build-tip96:after{content:'';position:absolute;bottom:-9px;width:14px;height:14px;transform:rotate(45deg);background:#edf5ff;border:solid #a2bdcb;border-width:0 2px 2px 0}
+#build-tip96 .cb-item-image,#build-tip96 .cb-item-image img{position:static!important;display:grid;place-items:center;width:100%!important;height:min(74px,14vh)!important;object-fit:contain}
+#build-tip96 span{display:flex;gap:4px;align-items:center;color:#744485}
+#build-tip96 span img{width:21px;height:20px;object-fit:contain}
+#build-tip96 small{font-size:12px}

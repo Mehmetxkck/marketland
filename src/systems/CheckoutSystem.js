@@ -1,3 +1,7 @@
+// ML10.6
+
+// ML10.5
+
 import Cashier from '../entities/Cashier.js';
 import OutfitUI from '../ui/OutfitUI.js';
 import PhysicalQueueSystem from './PhysicalQueueSystem.js';
@@ -104,8 +108,8 @@ export default class CheckoutSystem {
 
         this.scene.showMessage(
             this.marketOpen
-                ? 'Market is now OPEN!'
-                : 'Market is now CLOSED!'
+                ? 'Market açıldı!'
+                : 'Market kapandı!'
         );
 
         this.ui.refresh();
@@ -335,9 +339,21 @@ export default class CheckoutSystem {
                 this.complain(customer, 'queue');
             }
 
+            this.physicalQueue.face106?.(checkout,customer);
             customer.setState('paying', '💵');
 
-            await customer.wait(this.paymentTime);
+            customer.trading105=cashier.trading105=true;
+            const gesture=this.scene.time.addEvent({delay:80,loop:true,callback:()=>{
+                if(cashier.active)cashier.draw();
+                if(customer.active)customer.draw();
+            }});
+            try{await customer.wait(this.paymentTime);}
+            finally{
+                gesture.remove(false);
+                customer.trading105=cashier.trading105=false;
+                if(cashier.active)cashier.draw();
+                if(customer.active)customer.draw();
+            }
 
             if (
                 !customer.active ||

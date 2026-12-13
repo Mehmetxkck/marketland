@@ -317,7 +317,7 @@ export function installSpriteIntegration() {
 
             const ratio = Math.max(
                 0,
-                Math.min(1, this.stock / capacity)
+                Math.min(1, this.stock > 0 ? 1 : 0)
             );
 
             const count = Math.ceil(ratio * 12);

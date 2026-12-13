@@ -1,3 +1,6 @@
+// ML10.6
+
+import { catalogTR } from '../visuals/CatalogTR.js';
 import { DecorationData } from '../data/DecorationData.js';
 import { FurnitureData } from '../data/FurnitureData.js';
 
@@ -33,7 +36,7 @@ export default class DecorationUI {
 
         this.panel.innerHTML = `
             <div class="decoration-header">
-                <h2>🪴 Decorations</h2>
+                <h2>🪴 Dekorasyon</h2>
 
                 <button id="close-decorations">
                     ✕
@@ -46,7 +49,7 @@ export default class DecorationUI {
                 </div>
 
                 <div>
-                    <p>Luxury Points</p>
+                    <p>Lüks Puanı</p>
                     <strong id="luxury-total">
                         0
                     </strong>
@@ -58,7 +61,7 @@ export default class DecorationUI {
             <div id="decoration-message"></div>
 
             <div class="decoration-category">
-                Plants
+                Bitkiler
             </div>
 
             <div id="decoration-grid"></div>
@@ -132,7 +135,7 @@ export default class DecorationUI {
             decoration.requiredLevel
         ) {
             this.showMessage(
-                'Required level not reached.'
+                'Seviyen yetersiz.'
             );
 
             return;
@@ -140,7 +143,7 @@ export default class DecorationUI {
 
         if (!this.economy.canAfford(furniture.price)) {
             this.showMessage(
-                'Not enough coins.'
+                'Jetonun yetersiz.'
             );
 
             return;
@@ -151,7 +154,7 @@ export default class DecorationUI {
 
             if (!this.build.active) {
                 this.showMessage(
-                    'Waiting for customers to leave. Try again when build mode is ready.'
+                    'İnşa modu açılınca tekrar dene.'
                 );
 
                 return;
@@ -166,7 +169,7 @@ export default class DecorationUI {
             ?.classList.remove('hidden');
 
         this.scene.showMessage(
-            'Choose a location for your decoration.'
+            'Dekorasyon için yer seç.'
         );
     }
 
@@ -179,7 +182,7 @@ export default class DecorationUI {
         this.panel.querySelector(
             '#decoration-count'
         ).textContent =
-            `Placed decorations: ${this.luxury.getDecorationCount()
+            `Yerleştirilen dekorasyon: ${this.luxury.getDecorationCount()
             }`;
 
         this.renderDecorations();
@@ -195,7 +198,7 @@ export default class DecorationUI {
         ).map(([type, decoration]) => {
             const furniture = FurnitureData[type];
 
-            if (!furniture) return '';
+            if (!furniture||furniture.hiddenReplacement) return '';
 
             const locked =
                 this.economy.level <
@@ -217,7 +220,7 @@ export default class DecorationUI {
                         ${decoration.icon}
                     </div>
 
-                    <h3>${decoration.name}</h3>
+                    <h3>${catalogTR(decoration.name)}</h3>
 
                     <p class="decoration-luxury">
                         💎 +${decoration.luxuryPoints}
@@ -228,7 +231,7 @@ export default class DecorationUI {
                     </p>
 
                     <p class="decoration-level">
-                        Level ${decoration.requiredLevel}
+                        Seviye ${decoration.requiredLevel}
                     </p>
 
                     <button
@@ -236,10 +239,10 @@ export default class DecorationUI {
                         ${disabled ? 'disabled' : ''}
                     >
                         ${locked
-                    ? '🔒 Locked'
+                    ? '🔒 Kilitli'
                     : this.build.pending
-                        ? 'Waiting...'
-                        : 'Buy'
+                        ? 'Bekleniyor...'
+                        : 'Satın Al'
                 }
                     </button>
                 </div>

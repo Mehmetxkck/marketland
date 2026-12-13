@@ -93,7 +93,7 @@ function refreshIcons() {
         'build-button',
         'build',
         0,
-        'Build',
+        'İnşa Et',
         'menu-icons'
     );
 
@@ -101,21 +101,21 @@ function refreshIcons() {
         'rn-expand-button',
         'expand',
         1,
-        'Expand Market'
+        'Marketi Genişlet'
     );
 
     setIcon(
         'products-button',
         'delivery',
         2,
-        'Products'
+        'Siparişler'
     );
 
     setIcon(
         'shop-button',
         'shop',
         3,
-        'Shop',
+        'Koleksiyon',
         'menu-icons'
     );
 
@@ -123,35 +123,35 @@ function refreshIcons() {
         'quests-button',
         'quests',
         4,
-        'Quests'
+        'Başarıların'
     );
 
     setIcon(
         'rn-warehouse-button',
         'warehouse',
         5,
-        'Warehouse'
+        'Depo'
     );
 
     setIcon(
         'rn-discount-button',
         'discount',
         6,
-        'Promotions'
+        'Kampanyalar'
     );
 
     setIcon(
         'rn-money-button',
         'money',
         7,
-        'Cash'
+        'Banknot'
     );
 
     setIcon(
         'attractions-button',
         'attractions',
         8,
-        'Attractions',
+        'Eğlence',
         'menu-icons'
     );
 
@@ -179,8 +179,8 @@ function refreshIcons() {
             status.classList.contains('market-closed');
 
         status.title = closed
-            ? 'Open market'
-            : 'Close market';
+            ? 'Marketi aç'
+            : 'Marketi kapat';
 
         status.setAttribute(
             'aria-label',

@@ -1,3 +1,5 @@
+import { canStore, sendShelfToWarehouse } from '../systems/StockTransfers.js';
+import { productNameTR, productMessageTR } from './ProductTurkish.js';
 import { orderProgress } from '../systems/OrderMastery.js';
 import { getProduct } from '../data/ProductData.js';
 import {
@@ -103,7 +105,7 @@ function escapeHTML(value) {
 
 function formatNumber(value) {
     return Number(value || 0)
-        .toLocaleString('en-US');
+        .toLocaleString('tr-TR');
 }
 
 function formatDuration(seconds) {
@@ -121,20 +123,20 @@ function formatDuration(seconds) {
 
     if (days) {
         parts.push(
-            `${days} ${days === 1 ? 'day' : 'days'}`
+            `${days} gün`
         );
     }
 
     if (hours) {
-        parts.push(`${hours} hrs`);
+        parts.push(`${hours} sa`);
     }
 
     if (minutes) {
-        parts.push(`${minutes} ${minutes === 1 ? 'min' : 'mins'}`);
+        parts.push(`${minutes} dk`);
     }
 
     if (remaining || !parts.length) {
-        parts.push(`${remaining}s`);
+        parts.push(`${remaining} sn`);
     }
 
     return parts.join(' ');
@@ -157,7 +159,7 @@ function getProductImage(type) {
             <img
                 class="original-product-image"
                 src="${BASE_URL}assets/products/${encodeURIComponent(imageFile)}"
-                alt="${escapeHTML(product.name)}"
+                alt="${escapeHTML(productNameTR(product))}"
                 draggable="false"
             >
         `;
@@ -167,7 +169,7 @@ function getProductImage(type) {
         return `
             <img
                 src="${BASE_URL}assets/shelves/${encodeURIComponent(product.originalSprite)}.png"
-                alt="${escapeHTML(product.name)}"
+                alt="${escapeHTML(productNameTR(product))}"
                 draggable="false"
             >
         `;
@@ -217,57 +219,13 @@ function getRewards(quantity) {
     );
 }
 
-function getStockableItems(ui) {
-    const scene = ui.delivery.scene;
-
-    return scene.placement.items.filter(
-        item =>
-            ui.inventory.getFurnitureStorageKey(item) === ui.selectedType &&
-            item.stock < item.data.capacity
-    );
-}
-
-function stockAll(ui) {
-    const scene = ui.delivery.scene;
-
-    if (
-        scene.buildSystem?.active ||
-        scene.buildSystem?.pending
-    ) {
-        ui.showMessage(
-            'Finish building first.',
-            false
-        );
-
-        return;
-    }
-
-    let total = 0;
-
-    for (const item of getStockableItems(ui)) {
-        const quantity =
-            ui.inventory.restockFurniture(item);
-
-        if (quantity > 0) {
-            total += quantity;
-
-            ui.economy.addXP(1);
-        }
-    }
-
-    if (total > 0) {
-        ui.showMessage(
-            `${total} products stocked!`,
-            true
-        );
-    } else {
-        ui.showMessage(
-            'No products available or shelves are full.',
-            false
-        );
-    }
-
+function storeSelectedShelf(ui) {
+    const item = ui.selectedItem;
+    const count = sendShelfToWarehouse(ui.delivery.scene, item, ui.selectedType);
     ui.refresh();
+    ui.showMessage(count
+        ? count + ' ürün depoya gönderildi.' + (item.stock ? ' Rafta kalan: ' + item.stock : '')
+        : 'Raf boş, depo dolu veya reyon uygun değil.', count > 0);
 }
 
 function renderOriginalSelectedProduct() {
@@ -289,9 +247,7 @@ function renderOriginalSelectedProduct() {
     const capacity =
         this.inventory.getCapacity(this.selectedType);
 
-    const canStock =
-        stock > 0 &&
-        getStockableItems(this).length > 0;
+    const canStock = canStore(this.delivery.scene, this.selectedItem, this.selectedType);
 
     const selectedItem = this.selectedItem;
 
@@ -313,16 +269,21 @@ function renderOriginalSelectedProduct() {
     );
 
     const mastery = orderProgress(this.selectedType);
+
+    const left = Math.max(
+        0,
+        mastery.target - mastery.total
+    );
     const stars = count => Array.from({length: 3}, (_, i) =>
         `<span class="product-star ${i < count ? 'star-gold' : 'star-gray'}">★</span>`).join('');
     const html = `
-        <div class="original-product-stars" tabindex="0" aria-label="Product mastery">
+        <div class="original-product-stars" tabindex="0" aria-label="Ürün ustalığı">
             ${stars(mastery.stars)}
             <div class="order-mastery-tooltip" role="tooltip">
-                <div class="order-mastery-heading"><span>${mastery.stars === 3 ? 'Mastery complete!' : 'Order more to win a Star!'}</span><span>${formatNumber(mastery.total)}/${formatNumber(mastery.target)}</span></div>
-                <div class="order-mastery-row"><span>${stars(1)}</span><img src="${BASE_URL}assets/icons/coin.png" alt="">Decreases Cost 10%</div>
-                <div class="order-mastery-row"><span>${stars(2)}</span><span>📦</span>Increase Quantity 10%</div>
-                <div class="order-mastery-row"><span>${stars(3)}</span><img src="${BASE_URL}assets/icons/xp-star.png" alt="">Increases XP 10%</div>
+                <div class="order-mastery-heading"><span>${mastery.stars === 3 ? 'Ustalık tamamlandı!' : formatNumber(left) + ' ürün sonra yeni yıldız!'}</span><span>${formatNumber(mastery.total)}${mastery.stars < 3 ? ' / ' + formatNumber(mastery.target) : ''}</span></div>
+                <div class="order-mastery-row"><span>${stars(1)}</span><img src="${BASE_URL}assets/icons/coin.png" alt="">${product.productId === 'fresh_fruit' ? 'Meyve fiyatı sabit' : 'Maliyet %10 azalır'}</div>
+                <div class="order-mastery-row"><span>${stars(2)}</span><span>📦</span>Miktar %10 artar</div>
+                <div class="order-mastery-row"><span>${stars(3)}</span><img src="${BASE_URL}assets/icons/xp-star.png" alt="">XP %10 artar</div>
             </div>
         </div>
 
@@ -339,7 +300,7 @@ function renderOriginalSelectedProduct() {
                 <div class="original-product-description">
 
                     <h2>
-                        ${escapeHTML(product.name)}
+                        ${escapeHTML(productNameTR(product))}
                     </h2>
 
                     <div class="original-unit-price">
@@ -347,7 +308,7 @@ function renderOriginalSelectedProduct() {
                         <img class="supplier-coin-icon" src="${BASE_URL}assets/icons/coin.png" alt="">
 
                         <div>
-                            Unit Price:
+                            Birim Fiyat:
 
                             <strong>
                                 ${formatNumber(
@@ -361,7 +322,7 @@ function renderOriginalSelectedProduct() {
                     ${validItem
             ? `
                                 <small class="selected-shelf-stock">
-                                    Shelf:
+                                    Raf:
                                     ${selectedItem.stock}
                                     /
                                     ${selectedItem.data.capacity}
@@ -385,25 +346,25 @@ function renderOriginalSelectedProduct() {
                     >
                         <span><img src="${BASE_URL}assets/supplier-actions/stock-all.png" alt=""></span>
 
-                        <strong>Stock All</strong>
+                        <strong>Depoya Gönder</strong>
                     </button>
 
                     <button
                         id="original-instant-serve"
                         class="stock-action-button instant-serve-button"
                         ${canInstantServe ? '' : 'disabled'}
-                        title="Instantly refill this display"
+                        title="Bu reyonu hemen doldur"
                     >
                         <span><img src="${BASE_URL}assets/supplier-actions/instant-serve.png" alt=""></span>
 
-                        <strong>Instant Serve</strong>
+                        <strong>Hemen Doldur</strong>
                     </button>
 
                 </div>
 
                 <div class="original-stock-capacity"
                      style="--stock-progress: ${Math.max(0, Math.min(100, totalStock / Math.max(1, capacity) * 100))}%"
-                     title="Total warehouse stock">
+                     title="Depo stoku">
 
                     <span>📦</span>
 
@@ -416,7 +377,7 @@ function renderOriginalSelectedProduct() {
                 </div>
 
                 <small class="original-selected-stock">
-                    Selected product:
+                    Seçili ürün:
                     ${formatNumber(stock)}
                 </small>
 
@@ -506,7 +467,7 @@ function renderOriginalSuppliers() {
 
                                 <img class="supplier-coin-icon" src="${BASE_URL}assets/icons/coin.png" alt="">
 
-                                Cost
+                                Maliyet
 
                             </span>
 
@@ -524,7 +485,7 @@ function renderOriginalSuppliers() {
                                     📦
                                 </span>
 
-                                Quantity
+                                Miktar
 
                             </span>
 
@@ -540,7 +501,7 @@ function renderOriginalSuppliers() {
 
                                 <img class="classic-xp-icon" src="${BASE_URL}assets/icons/xp-star.png" alt="">
 
-                                Rewards
+                                Ödül
 
                             </span>
 
@@ -558,12 +519,12 @@ function renderOriginalSuppliers() {
                         data-supplier="${escapeHTML(offer.id)}"
 
                         title="${escapeHTML(
-                validation.message
+                productMessageTR(validation.message)
             )}"
 
                         ${validation.success ? '' : 'disabled'}
                     >
-                        Order
+                        Sipariş Ver
                     </button>
 
                 </article>
@@ -588,7 +549,7 @@ function preparePanel(ui) {
 
     heading.id = 'classic-order-heading';
 
-    heading.textContent = 'Order More!';
+    heading.textContent = 'Sipariş Ver!';
 
     panel.querySelector(
         '#supplier-grid'
@@ -601,7 +562,7 @@ function preparePanel(ui) {
         'classic-product-catalog-toggle';
 
     productToggle.textContent =
-        'Products ▾';
+        'Ürünler ▾';
 
     productToggle.type = 'button';
 
@@ -624,8 +585,8 @@ function preparePanel(ui) {
 
             productToggle.textContent =
                 collapsed
-                    ? 'Products ▾'
-                    : 'Products ▴';
+                    ? 'Ürünler ▾'
+                    : 'Ürünler ▴';
         }
     );
 
@@ -635,7 +596,7 @@ function preparePanel(ui) {
     if (deliveryTitle) {
 
         deliveryTitle.textContent =
-            '🚚 Deliveries';
+            '🚚 Teslimatlar';
 
         deliveryTitle.classList.add(
             'classic-delivery-heading'
@@ -719,7 +680,7 @@ export function installOriginalSupplierUI() {
                 '#original-stock-all'
             )
         ) {
-            stockAll(this);
+            storeSelectedShelf(this);
 
             return;
         }

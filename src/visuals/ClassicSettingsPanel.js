@@ -216,7 +216,7 @@ export function installClassicSettings(game, config) {
 
         if (qualityButton) {
             qualityButton.title =
-                `Graphics quality: ${quality}`;
+                `Grafik kalitesi · ${({high:'Yüksek',medium:'Orta',low:'Düşük'})[quality] ?? quality}`;
         }
     }
 
@@ -261,32 +261,32 @@ export function installClassicSettings(game, config) {
         panel.append(
             createButton(
                 'zoom-in',
-                'Zoom In',
+                'Yakınlaştır',
                 () => zoom(0.1)
             ),
             createButton(
                 'zoom-out',
-                'Zoom Out',
+                'Uzaklaştır',
                 () => zoom(-0.1)
             ),
             createButton(
                 'music',
-                'Music',
+                'Müzik',
                 toggleMusic
             ),
             createButton(
                 'sound',
-                'Sound',
+                'Ses',
                 toggleSound
             ),
             createButton(
                 'camera',
-                'Take Screenshot',
+                'Ekran görüntüsü al',
                 takeScreenshot
             ),
             createButton(
                 'quality',
-                'Graphics Quality',
+                'Grafik kalitesi',
                 changeQuality
             )
         );

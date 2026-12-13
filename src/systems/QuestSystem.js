@@ -132,13 +132,21 @@ export default class QuestSystem {
             return false;
         }
 
+        if(id==='kiosk994'){
+            const s=this.scene;
+            if(daily||s.economy.level<10||s.ecommerceSystem.getMachineCount()||s.furnitureInventory.has('ecommerce'))return false;
+            if(!s.furnitureInventory.add('ecommerce'))return false;
+            claimed.add(id);this.refresh();
+            s.saveSystem.save(false);s.showMessage('E-Ticaret Kiosku envanterine eklendi!');
+            return true;
+        }
         claimed.add(id);
 
         this.economy.earn(quest.coins);
         this.economy.addXP(quest.xp);
 
         this.scene.showMessage(
-            `Quest completed! +${quest.coins} coins, +${quest.xp} XP`
+            `Görev tamamlandı! +${quest.coins} jeton, +${quest.xp} XP`
         );
 
         this.refresh();
@@ -163,14 +171,15 @@ export default class QuestSystem {
             if (
                 customers.totalProductsSold > before
             ) {
-                this.tryCollectionDrop();
+                this.tryCollectionDrop(args[0]);
             }
 
             return result;
         };
     }
 
-    tryCollectionDrop() {
+
+    tryCollectionDrop(customer) {
         if (
             Math.random() >=
             QuestConfig.collectionDropChance
@@ -178,28 +187,33 @@ export default class QuestSystem {
             return;
         }
 
-        const collections =
-            QuestConfig.collections;
+        const pool = QuestConfig.collections
+            .flatMap(k => k.items)
+            .filter(
+                i => this.getItemCount(i.id) < 20
+            );
 
-        const collection = collections[
-            Math.floor(
-                Math.random() * collections.length
-            )
-        ];
+        if (!pool.length) return;
 
-        const item = collection.items[
-            Math.floor(
-                Math.random() * collection.items.length
-            )
+        const item = pool[
+            Math.floor(Math.random() * pool.length)
         ];
 
         this.collectionItems[item.id] =
-            (this.collectionItems[item.id] ?? 0) + 1;
+            this.getItemCount(item.id) + 1;
+
+        const ok =
+            this.scene.saveSystem?.save(false);
 
         this.scene.showMessage(
-            `Collection item found: ${item.icon} ${item.name}!`
+            'Koleksiyon +1 · ' +
+            item.name +
+            (ok === false
+                ? ' (kayıt başarısız)'
+                : '')
         );
 
+        fly926(this.scene, customer, item);
         this.refresh();
     }
 
@@ -213,30 +227,43 @@ export default class QuestSystem {
         );
     }
 
+
     redeemCollection(id) {
-        const collection =
-            QuestConfig.collections.find(
-                item => item.id === id
-            );
+        const k = QuestConfig.collections.find(
+            t => t.id === id
+        );
 
-        if (!collection) return false;
-
-        if (!this.canRedeemCollection(collection)) {
+        if (!k || !this.canRedeemCollection(k)) {
             return false;
         }
 
-        for (const item of collection.items) {
-            this.collectionItems[item.id]--;
+        if (
+            k.card &&
+            !this.scene.deliveryCardSystem?.addCards(
+                k.card,
+                5
+            )
+        ) {
+            return false;
+        }
+
+        for (const i of k.items) {
+            this.collectionItems[i.id]--;
         }
 
         this.completedCollections[id] =
             (this.completedCollections[id] ?? 0) + 1;
 
-        this.economy.earn(collection.coins);
-        this.economy.addXP(collection.xp);
+        if (k.coins) {
+            this.economy.earn(k.coins);
+        }
+
+        if (k.xp) {
+            this.economy.addXP(k.xp);
+        }
 
         this.scene.showMessage(
-            `${collection.name} completed!`
+            k.name + ' tamamlandı!'
         );
 
         this.refresh();
@@ -279,21 +306,21 @@ export default class QuestSystem {
 
         this.panel.innerHTML = `
             <div class="quests-header">
-                <h2>📋 Quests & Collections</h2>
+                <h2>📋 Görevler ve Koleksiyonlar</h2>
                 <button id="close-quests">✕</button>
             </div>
 
             <div class="quest-tabs">
                 <button data-tab="quests">
-                    Quests
+                    Görevler
                 </button>
 
                 <button data-tab="daily">
-                    Daily
+                    Günlük
                 </button>
 
                 <button data-tab="collections">
-                    Collections
+                    Koleksiyonlar
                 </button>
             </div>
 
@@ -340,9 +367,11 @@ export default class QuestSystem {
                 }
 
                 if (button.dataset.collection) {
-                    this.redeemCollection(
-                        button.dataset.collection
-                    );
+                    if (
+        this.redeemCollection(button.dataset.collection)
+    ) {
+        this.scene.saveSystem.save(false);
+    }
                 }
             }
         );
@@ -455,10 +484,10 @@ export default class QuestSystem {
                     ${!completed || claimed ? 'disabled' : ''}
                 >
                     ${claimed
-                ? 'Claimed'
+                ? 'Alındı'
                 : completed
-                    ? 'Claim Reward'
-                    : 'In Progress'
+                    ? 'Ödülü Al'
+                    : 'Devam Ediyor'
             }
                 </button>
             </div>
@@ -478,7 +507,16 @@ export default class QuestSystem {
                         ? 'owned'
                         : 'missing'
                     }">
-                                    <span>${item.icon}</span>
+                                    <span>
+        ${item.png
+            ? `<img
+                src="${item.png}"
+                width="46"
+                height="46"
+                style="object-fit:contain"
+                alt="">`
+            : item.icon}
+    </span>
                                     <small>${item.name}</small>
                                     <strong>
                                         ×${this.getItemCount(item.id)}
@@ -489,12 +527,17 @@ export default class QuestSystem {
                     </div>
 
                     <div class="quest-rewards">
-                        <span>🪙 ${collection.coins}</span>
-                        <span>⭐ ${collection.xp} XP</span>
-                    </div>
+                        ${collection.card
+            ? (collection.card === 'product'
+                ? '5 Ürün Kartı'
+                : '5 Hızlı Teslimat Kartı')
+            : (collection.coins
+                ? collection.coins + ' Jeton · '
+                : '') + collection.xp + ' XP'}
+        </div>
 
                     <p>
-                        Completed:
+                        Tamamlanma sayısı:
                         ${this.completedCollections[collection.id] ?? 0}
                     </p>
 
@@ -505,7 +548,7 @@ export default class QuestSystem {
                     : 'disabled'
                 }
                     >
-                        Redeem Collection
+                        Koleksiyonu Teslim Et
                     </button>
                 </div>
             `
@@ -516,8 +559,8 @@ export default class QuestSystem {
         const count = this.getClaimableCount();
 
         this.button.textContent = count > 0
-            ? `📋 Quests (${count})`
-            : '📋 Quests';
+            ? `📋 Görevler (${count})`
+            : '📋 Görevler';
 
         if (
             this.panel.classList.contains('hidden')
@@ -536,7 +579,7 @@ export default class QuestSystem {
         let html = '';
 
         if (this.activeTab === 'quests') {
-            html = QuestConfig.quests.map(
+            html = QuestConfig.quests.filter(q=>q.id!=='kiosk994'||this.economy.level>=10).map(
                 quest => this.renderQuest(quest)
             ).join('');
         }
@@ -544,7 +587,7 @@ export default class QuestSystem {
         if (this.activeTab === 'daily') {
             html = `
                 <p class="quest-help">
-                    Daily quests reset at local midnight.
+                    Günlük görevler gece yarısında yenilenir.
                 </p>
 
                 ${QuestConfig.dailyQuests.map(
@@ -556,7 +599,7 @@ export default class QuestSystem {
         if (this.activeTab === 'collections') {
             html = `
                 <p class="quest-help">
-                    Serve customers to discover collection items.
+                    Koleksiyon parçaları bulmak için müşterilere hizmet ver.
                 </p>
 
                 ${this.renderCollections()}
@@ -578,4 +621,178 @@ export default class QuestSystem {
         this.checkDailyReset();
         this.refresh();
     }
+}
+
+function fly926(scene, customer, item) {
+    if (
+        typeof document === 'undefined' ||
+        !customer?.position
+    ) {
+        return;
+    }
+
+    if (
+        window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+        ).matches
+    ) {
+        return;
+    }
+
+    const button =
+        document.getElementById('shop-button');
+
+    const camera = scene.cameras?.main;
+
+    const canvas = scene.game?.canvas;
+
+    if (
+        !camera ||
+        !canvas ||
+        !button ||
+        !button.offsetWidth
+    ) {
+        return;
+    }
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+    const target =
+        button.getBoundingClientRect();
+
+    const x =
+        rect.left +
+        (
+            camera.x +
+            (
+                customer.position.x -
+                camera.worldView.x
+            ) * camera.zoom
+        ) *
+        rect.width /
+        scene.scale.width;
+
+    const y =
+        rect.top +
+        (
+            camera.y +
+            (
+                customer.position.y -
+                camera.worldView.y
+            ) * camera.zoom
+        ) *
+        rect.height /
+        scene.scale.height - 42;
+
+    const endX =
+        target.left + target.width / 2;
+
+    const endY =
+        target.top + target.height / 2;
+
+    const el = document.createElement(
+        item.png ? 'img' : 'span'
+    );
+
+    if (item.png) {
+        el.src = item.png;
+        el.alt = '';
+    } else {
+        el.textContent = item.icon;
+    }
+
+    el.style.cssText = `
+        position: fixed;
+
+        left: 0;
+        top: 0;
+
+        width: 46px;
+        height: 46px;
+
+        object-fit: contain;
+
+        display: grid;
+        place-items: center;
+
+        font-size: 34px;
+
+        z-index: 50000;
+
+        pointer-events: none;
+        user-select: none;
+
+        will-change: transform, opacity;
+
+        filter:
+            drop-shadow(
+                0 2px 3px
+                rgba(0,0,0,.35)
+            );
+    `;
+
+    const pos = (u, v, scale) =>
+        `translate(
+            ${u - 23}px,
+            ${v - 23}px
+        ) scale(${scale})`;
+
+    document.body.appendChild(el);
+
+    const anim = el.animate(
+        [
+            {
+                transform: pos(x, y, .4),
+                opacity: 0
+            },
+            {
+                transform: pos(x, y - 40, 1.1),
+                offset: .25,
+                opacity: 1
+            },
+            {
+                transform: pos(x, y - 40, 1),
+                offset: .45,
+                opacity: 1
+            },
+            {
+                transform: pos(
+                    x + (endX - x) * .45,
+                    y + (endY - y) * .3 - 55,
+                    .85
+                ),
+                offset: .7,
+                opacity: 1
+            },
+            {
+                transform: pos(endX, endY, .35),
+                opacity: 0
+            }
+        ],
+        {
+            duration: 1250,
+            easing: 'ease-in-out'
+        }
+    );
+
+    anim.onfinish = () => {
+        el.remove();
+
+        button.animate(
+            [
+                { scale: '1' },
+                { scale: '1.16' },
+                { scale: '1' }
+            ],
+            {
+                duration: 240,
+                easing: 'ease-out'
+            }
+        );
+    };
+
+    anim.oncancel = () => {
+        el.remove();
+    };
 }

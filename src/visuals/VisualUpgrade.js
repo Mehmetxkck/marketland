@@ -124,7 +124,7 @@ export function installVisualUpgrade() {
         );
 
         const ratio = Phaser.Math.Clamp(
-            this.stock / capacity,
+            this.stock > 0 ? 1 : 0,
             0,
             1
         );

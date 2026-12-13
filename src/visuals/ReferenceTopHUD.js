@@ -59,8 +59,8 @@ function initialize() {
 
     coinAdd.id = 'classic-coin-add';
     coinAdd.className = 'classic-hud-action';
-    coinAdd.title = 'Coins';
-    coinAdd.setAttribute('aria-label', 'Coins');
+    coinAdd.title = 'Jeton';
+    coinAdd.setAttribute('aria-label', 'Jeton');
 
     setIcon(coinAdd, 'coin-add.png');
 

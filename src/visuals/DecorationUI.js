@@ -1,3 +1,4 @@
+import { catalogTR } from '../visuals/CatalogTR.js';
 import { DecorationData } from '../data/DecorationData.js';
 import { FurnitureData } from '../data/FurnitureData.js';
 
@@ -60,17 +61,17 @@ export default class DecorationUI {
 
         this.panel.innerHTML = `
             <div class="decoration-header">
-                <h2>🪴 Decorations</h2>
+                <h2>🪴 Dekorasyon</h2>
 
                 <div id="luxury-summary">
-                    💎 Luxury:
+                    💎 Lüks:
                     <strong id="luxury-total">0</strong>
                 </div>
 
                 <div id="decoration-count"></div>
 
                 <button id="close-decorations"
-                    title="Close decorations">
+                    title="Dekorasyonu kapat">
                     ✕
                 </button>
             </div>
@@ -79,7 +80,7 @@ export default class DecorationUI {
                 <div id="decoration-categories"></div>
 
                 <button id="decoration-build-button">
-                    🔨 Build
+                    🔨 İnşa Et
                 </button>
             </div>
 
@@ -87,7 +88,7 @@ export default class DecorationUI {
                 <button
                     class="decoration-arrow"
                     id="decoration-previous"
-                    title="Previous items">
+                    title="Önceki eşyalar">
                     ‹
                 </button>
 
@@ -96,22 +97,22 @@ export default class DecorationUI {
                 <button
                     class="decoration-arrow"
                     id="decoration-next"
-                    title="Next items">
+                    title="Sonraki eşyalar">
                     ›
                 </button>
             </div>
 
             <div class="decoration-footer">
                 <div id="decoration-message">
-                    Choose a decoration.
+                    Bir dekorasyon seç.
                 </div>
 
                 <button id="decoration-rotate">
-                    ↻ Rotate
+                    ↻ Döndür
                 </button>
 
                 <button id="decoration-cancel">
-                    Cancel
+                    İptal
                 </button>
             </div>
         `;
@@ -308,7 +309,7 @@ export default class DecorationUI {
         this.syncDecorationMode();
 
         this.showMessage(
-            'Choose a decoration.'
+            'Bir dekorasyon seç.'
         );
 
         this.refresh();
@@ -391,7 +392,7 @@ export default class DecorationUI {
                 category.id;
 
             button.textContent =
-                `${category.icon} ${category.name}`;
+                `${category.icon} ${catalogTR(category.name)}`;
 
             button.classList.toggle(
                 'active',
@@ -426,7 +427,7 @@ export default class DecorationUI {
             decoration.requiredLevel
         ) {
             this.showMessage(
-                'Required level not reached.',
+                'Seviyen yetersiz.',
                 true
             );
 
@@ -439,7 +440,7 @@ export default class DecorationUI {
             )
         ) {
             this.showMessage(
-                'Not enough coins.',
+                'Jetonun yetersiz.',
                 true
             );
 
@@ -453,7 +454,7 @@ export default class DecorationUI {
 
             if (!this.build.active) {
                 this.showMessage(
-                    'Waiting for customers to leave. Select the item again when ready.'
+                    'Müşteriler çıkınca eşyayı tekrar seç.'
                 );
 
                 this.refresh();
@@ -467,7 +468,7 @@ export default class DecorationUI {
             this.placement.selectedType !== type
         ) {
             this.showMessage(
-                'This item cannot be selected.',
+                'Bu eşya seçilemiyor.',
                 true
             );
 
@@ -485,7 +486,7 @@ export default class DecorationUI {
             ?.classList.add('hidden');
 
         this.showMessage(
-            `Place ${decoration.name} on an empty tile.`
+            `Boş bir kare seç — ${catalogTR(decoration.name)}`
         );
 
         this.refresh();
@@ -504,7 +505,7 @@ export default class DecorationUI {
         }
 
         this.showMessage(
-            'Placement rotation updated.'
+            'Eşya döndürüldü.'
         );
     }
 
@@ -514,7 +515,7 @@ export default class DecorationUI {
         this.selectedType = null;
 
         this.showMessage(
-            'Choose another decoration.'
+            'Başka bir dekorasyon seç.'
         );
 
         this.refresh();
@@ -572,7 +573,7 @@ export default class DecorationUI {
             document.createElement('h3');
 
         name.textContent =
-            decoration.name;
+            catalogTR(decoration.name);
 
         const luxury =
             document.createElement('div');
@@ -599,7 +600,7 @@ export default class DecorationUI {
             'decoration-level';
 
         level.textContent =
-            `Level ${decoration.requiredLevel}`;
+            `Seviye ${decoration.requiredLevel}`;
 
         const button =
             document.createElement('button');
@@ -613,15 +614,15 @@ export default class DecorationUI {
             this.build.pending;
 
         if (locked) {
-            button.textContent = '🔒 Locked';
+            button.textContent = '🔒 Kilitli';
         } else if (!affordable) {
-            button.textContent = 'Need coins';
+            button.textContent = 'Jeton yetersiz';
         } else if (this.build.pending) {
-            button.textContent = 'Waiting...';
+            button.textContent = 'Bekleniyor...';
         } else if (this.selectedType === type) {
-            button.textContent = 'Placing...';
+            button.textContent = 'Yerleştiriliyor...';
         } else {
-            button.textContent = 'Buy';
+            button.textContent = 'Satın Al';
         }
 
         card.append(
@@ -684,7 +685,7 @@ export default class DecorationUI {
                 'decoration-empty';
 
             empty.textContent =
-                'No items in this category.';
+                'Bu kategoride eşya yok.';
 
             this.grid.appendChild(empty);
         }
@@ -704,7 +705,7 @@ export default class DecorationUI {
         this.panel.querySelector(
             '#decoration-count'
         ).textContent =
-            `Placed: ${this.luxury.getDecorationCount()}`;
+            `Yerleştirilen: ${this.luxury.getDecorationCount()}`;
 
         const signature =
             this.getSignature();
@@ -754,7 +755,7 @@ export default class DecorationUI {
             this.selectedType = null;
 
             this.showMessage(
-                'Choose another decoration.'
+                'Başka bir dekorasyon seç.'
             );
         }
 

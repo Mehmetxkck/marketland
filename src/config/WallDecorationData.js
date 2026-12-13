@@ -1,4 +1,9 @@
+// ML10.4
+
+// ML998
+import {walls998} from '../config/Catalog998.js';
 export const WallDecorationData = Object.freeze({
+    ...walls998,
     painting: {
         name: 'Classic Painting',
         price: 350,
@@ -35,3 +40,7 @@ export const WallDecorationData = Object.freeze({
         requiredLevel: 5
     }
 });
+
+
+
+export const saleWalls104=Object.keys(WallDecorationData).filter(id=>!['clock','wallLamp'].includes(id));

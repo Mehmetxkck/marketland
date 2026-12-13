@@ -63,8 +63,8 @@ test('Right wall polygon has correct coordinates', () => {
         [
             { x: 0, y: 0 },
             { x: 64, y: 32 },
-            { x: 64, y: -68 },
-            { x: 0, y: -100 }
+            { x: 64, y: 32 - GameConfig.wallHeight },
+            { x: 0, y: -GameConfig.wallHeight }
         ]
     );
 });
@@ -75,8 +75,8 @@ test('Left wall polygon has correct coordinates', () => {
         [
             { x: 0, y: 0 },
             { x: -64, y: 32 },
-            { x: -64, y: -68 },
-            { x: 0, y: -100 }
+            { x: -64, y: 32 - GameConfig.wallHeight },
+            { x: 0, y: -GameConfig.wallHeight }
         ]
     );
 });

@@ -1,3 +1,7 @@
+// ML10.6
+
+// ML10.2
+import {frames102} from '../config/Surfaces102.js';
 import MarketWalls from '../world/MarketWalls.js';
 import MarketEntrance from './MarketEntrance.js';
 
@@ -28,7 +32,9 @@ const Models = {
 
 function drawWindowModel(x, y, direction) {
     const scene = this.scene;
-    const texture = WallTextures.window;
+    const row=wallLayout.windows.find(v=>v.side===direction&&v.position===(direction==='right'?x:y));
+    const spec=frames102[row?.model102];
+    const texture=spec?.art?'ml102-'+spec.art:WallTextures.window;
 
     if (!scene.textures.exists(texture)) {
         return false;
@@ -56,11 +62,11 @@ function drawWindowModel(x, y, direction) {
         ? toIso(x + 1.8, y)
         : toIso(x, y + 1.8);
 
-    const width = Math.abs(end.x - start.x);
+    const width=spec?.art?(spec.wide?61:spec.round?48:38):Math.abs(end.x-start.x);
 
     const scale = width / Models.window.width;
 
-    const height = Models.window.height * scale;
+    const height=spec?.art?(spec.wide?58:spec.round?61:112):Models.window.height*scale;
 
     const left = Math.min(start.x, end.x);
 
@@ -73,6 +79,10 @@ function drawWindowModel(x, y, direction) {
         texture
     );
 
+    if(spec?.art){
+        const center=direction==='right'?toIso(x+1,0):toIso(0,y+1);
+        sprite.setPosition(center.x-width/2,center.y-GameConfig.wallHeight/2-height/2);
+    }
     sprite.setOrigin(0, 0);
 
     sprite.setDisplaySize(width, height);
@@ -93,8 +103,13 @@ function drawDoorModel(entrance) {
     const door = wallLayout.door;
 
     const opened = entrance.progress > 0.5;
+    if(scene.walls && Boolean(scene.walls.open106)!==opened){
+      scene.walls.open106=opened;
+      scene.walls.draw();
+    }
 
-    const texture = opened
+    const spec=frames102[door.model102];
+    const texture=spec?"ml102-"+(opened?spec.open:spec.art):opened
         ? WallTextures.doorOpen
         : WallTextures.doorClosed;
 
@@ -117,8 +132,8 @@ function drawDoorModel(entrance) {
         ? Models.openDoor
         : Models.closedDoor;
 
-    const modelWidth = model.width * scale;
-    const modelHeight = model.height * scale;
+    const modelWidth=spec?(opened&&!spec.slide?frameWidth*1.87:frameWidth):model.width*scale;
+    const modelHeight=spec?GameConfig.wallHeight+GameConfig.tileHeight:model.height*scale;
 
     const left = Math.min(start.x, end.x);
     const bottom = Math.max(start.y, end.y);

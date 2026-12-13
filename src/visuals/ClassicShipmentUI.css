@@ -590,3 +590,320 @@ button[data-action="last"]::after {
     text-shadow: 1px 2px #345361;
 }
 
+
+#classic-shipment-overlay{background:#101e2a24;font-family:Fredoka,'Arial Rounded MT Bold',Arial,sans-serif}
+#classic-shipment-overlay .cs-window{box-sizing:border-box;width:604px;height:516px;flex:none;max-width:none;max-height:none;padding:24px 24px 6px;border:4px solid white;border-radius:11px;background:#e5edff;box-shadow:1px 2px 4px #0004}
+#classic-shipment-overlay .cs-window h1{position:absolute;top:7px;left:0;width:100%;margin:0;font:bold 31px/36px Fredoka,Arial,sans-serif;letter-spacing:-1px;-webkit-text-stroke:4px #834700}
+#classic-shipment-overlay .cs-close,#classic-shipment-overlay .cs-close img{width:30px!important;min-width:30px!important;height:30px!important;right:-16px!important;top:-16px!important}
+#classic-shipment-overlay .cs-body{height:354px;padding:28px 18px 0 12px;border-radius:8px}
+#classic-shipment-overlay .cs-orders{grid-template-rows:repeat(4,71px);gap:6px;min-height:0}
+#classic-shipment-overlay .cs-order{padding:0 10px 0 100px;border-radius:7px;gap:10px;background:linear-gradient(#fcfbfa,#f1f2ec)}
+#classic-shipment-overlay .cs-order-time{width:99px;height:68px;background:linear-gradient(120deg,#088dcd,#40afd9)}
+#classic-shipment-overlay .ready .cs-order-time{background:#76c318}
+#classic-shipment-overlay .damaged .cs-order-time{background:#dc3728}
+#classic-shipment-overlay .cs-order-time:after{font-size:13px;top:15px;left:2px;width:59px;text-align:center}
+.tr-status{position:absolute;left:54px;bottom:11px;width:24px;height:24px;object-fit:contain}
+#classic-shipment-overlay .cs-product-image{width:62px;height:65px}
+#classic-shipment-overlay .cs-product-info{gap:2px}
+#classic-shipment-overlay .cs-product-info>*{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:1px 2px;font-size:14px;text-transform:none;line-height:16px}
+#classic-shipment-overlay .cs-product-info strong{font-size:18px;line-height:21px}
+#classic-shipment-overlay .cs-quantity{color:#ec3c21}
+#classic-shipment-overlay .cs-order-actions button{width:52px!important;height:52px!important;border-radius:5px}
+#classic-shipment-overlay .cs-card img{height:28px!important}
+#classic-shipment-overlay .cs-order-actions .tr-place{width:142px!important;max-width:142px!important;height:34px!important;background:linear-gradient(#abe35c,#55a523);color:white;font-size:19px;border:2px solid #54922e;text-shadow:0 2px #295716;-webkit-text-stroke:3px #305b1b;paint-order:stroke fill;margin-right:12px!important}
+#classic-shipment-overlay .cs-navigation{top:70px;right:-40px;width:26px;gap:6px}
+#classic-shipment-overlay .cs-navigation button{width:26px!important;height:29px!important;border-radius:3px!important}
+#classic-shipment-overlay .cs-navigation button:nth-child(2),#classic-shipment-overlay .cs-navigation button:nth-child(3){height:59px!important}
+#classic-shipment-overlay .cs-navigation button:nth-child(3){margin-top:22px!important}
+#classic-shipment-overlay .cs-toolbar{position:absolute;left:10px;right:14px;bottom:-14px;gap:5px}
+#classic-shipment-overlay .cs-toolbar button{width:44px!important;height:33px!important}
+#classic-shipment-overlay .cs-toolbar button img{object-fit:fill!important}
+#classic-shipment-overlay .cs-toolbar button.selected{background:#ffc820!important}
+#classic-shipment-overlay .cs-page{font-size:15px}
+.cs-page span{padding:4px 13px}
+#classic-shipment-overlay .cs-capacity{margin-top:19px;height:110px;border:8px solid #9fbcc9;border-radius:8px;padding:3px 9px;gap:11px;font-size:15px;line-height:15px;background:#f9f9f2}
+#classic-shipment-overlay .cs-capacity>img{width:80px;height:75px}
+#classic-shipment-overlay .cs-capacity>div{width:113px}
+#classic-shipment-overlay .cs-capacity strong{font-size:26px;line-height:33px;margin-bottom:5px}
+.tr-shop{flex:1;display:grid;grid-template-columns:1fr 56px 1fr;gap:4px;text-align:center;font-size:13px;line-height:12px}
+.tr-shop b,.tr-shop em{font-size:17px;line-height:21px;color:#ffc228;font-style:normal;-webkit-text-stroke:3px #84470d;paint-order:stroke fill;text-shadow:0 1px #78451d}
+.tr-shop b{grid-column:1/-1}
+.tr-shop em{align-self:end}
+.tr-shop div{height:57px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+#classic-shipment-overlay .tr-shop button{position:relative;width:95px;height:26px;color:white;background:linear-gradient(#68c4dc,#007aa8);border-radius:4px;border:1px solid #236687;font-size:16px;text-shadow:0 1px 3px black;padding-left:10px!important}
+#classic-shipment-overlay .tr-shop button:disabled{opacity:1;filter:grayscale(1)}
+#classic-shipment-overlay .tr-shop img{position:absolute;width:34px;height:34px;left:-17px;top:-5px}
+#classic-shipment-overlay .cs-message:not(:empty){position:absolute;bottom:118px;left:50%;transform:translateX(-50%);background:#274958;color:white;border-radius:8px;padding:6px 12px;z-index:5;pointer-events:none}
+
+/* Siparis TR 7.2 */
+
+
+/* SHIPMENT VISUAL UPDATE 7.3 */
+
+#classic-shipment-overlay {
+    background: rgba(20, 31, 40, .20);
+    font-weight: 600;
+}
+
+/* Main title */
+
+#classic-shipment-overlay .cs-window h1 {
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: 0;
+    top: 6px;
+
+    color: #ffc329;
+
+    -webkit-text-stroke: 3px #824708;
+    paint-order: stroke fill;
+
+    text-shadow: 0 2px #754017;
+}
+
+/* Product names */
+
+#classic-shipment-overlay .cs-product-info strong {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: .2px;
+
+    -webkit-text-stroke: 2px #814910;
+    paint-order: stroke fill;
+
+    color: #ffc222;
+}
+
+/* Product categories */
+
+#classic-shipment-overlay .cs-product-info span {
+    font-size: 15px;
+    font-weight: 500;
+    color: #344d58;
+}
+
+/* Quantities */
+
+#classic-shipment-overlay .cs-quantity {
+    font-size: 15px;
+    font-weight: 600;
+    color: #eb3d24;
+}
+
+/* Delivery ribbons */
+
+#classic-shipment-overlay .cs-order-time:after {
+    font-size: 14px;
+    font-weight: 600;
+    top: 16px;
+    text-shadow: 1px 1px 2px #284958;
+}
+
+/* Ready arrow without button background */
+
+#classic-shipment-overlay .ready .tr-status {
+    width: 41px;
+    height: 41px;
+
+    left: 46px;
+    bottom: 3px;
+
+    object-fit: contain;
+
+    clip-path: polygon(
+        37% 15%,
+        63% 15%,
+        63% 51%,
+        74% 51%,
+        75% 57%,
+        50% 82%,
+        25% 57%,
+        26% 51%,
+        37% 51%
+    );
+}
+
+/* Delivery clock without button background */
+
+#classic-shipment-overlay .delivering .tr-status {
+    width: 37px;
+    height: 37px;
+
+    left: 48px;
+    bottom: 6px;
+
+    object-fit: contain;
+
+    clip-path: circle(30% at 50% 50%);
+}
+
+/* Delivery button */
+
+#classic-shipment-overlay .cs-order-actions .tr-place {
+    font-size: 21px;
+    font-weight: 600;
+
+    -webkit-text-stroke: 2px #315b20;
+    paint-order: stroke fill;
+
+    background: linear-gradient(
+        #a9df5c,
+        #75be35 52%,
+        #56a326
+    );
+
+    border: 2px solid #508b23;
+
+    box-shadow: inset 0 2px 2px #ffffff66 !important;
+}
+
+/* Products */
+
+#classic-shipment-overlay .cs-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Add shipment button */
+
+#classic-shipment-overlay .cs-toolbar .cs-order-more {
+    display: grid;
+    place-items: center;
+
+    line-height: 27px;
+    font-size: 33px;
+}
+
+/* Page indicator */
+
+#classic-shipment-overlay .cs-page {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+}
+
+#classic-shipment-overlay .cs-page span {
+    min-width: 66px;
+    text-align: center;
+    padding: 4px 8px;
+}
+
+/* Truck information */
+
+#classic-shipment-overlay .cs-capacity > div {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 15px;
+}
+
+#classic-shipment-overlay .cs-capacity strong {
+    font-size: 28px;
+    font-weight: 600;
+
+    -webkit-text-stroke: 2.5px #345361;
+    paint-order: stroke fill;
+
+    text-shadow: 0 1px #345361;
+}
+
+/* Truck purchase section */
+
+#classic-shipment-overlay .tr-shop {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 13px;
+}
+
+#classic-shipment-overlay .tr-shop b,
+#classic-shipment-overlay .tr-shop em {
+    font-size: 18px;
+    font-weight: 600;
+
+    -webkit-text-stroke: 2px #80450f;
+    paint-order: stroke fill;
+}
+
+#classic-shipment-overlay .tr-shop button {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* Disabled purchase button */
+
+#classic-shipment-overlay .tr-shop button:disabled {
+    opacity: 1;
+
+    background: linear-gradient(
+        #c9c9c9,
+        #939393
+    );
+
+    border-color: #777;
+}
+
+/* Shipment row appearance */
+
+#classic-shipment-overlay .cs-order {
+    border-radius: 7px;
+
+    background: linear-gradient(
+        #fcfbfa,
+        #f5f5f0
+    );
+
+    box-shadow: 1px 2px 2px #40576699;
+}
+
+
+/* Siparis 7.4 */
+#classic-shipment-overlay .cs-toolbar button.cs-order-more {
+    position:relative!important;
+    font-size:0!important;
+    line-height:0!important;
+    text-shadow:none!important;
+    color:transparent!important;
+}
+#classic-shipment-overlay .cs-toolbar button.cs-order-more::before {
+    content:"";
+    position:absolute;
+    left:50%;top:50%;
+    width:23px;height:23px;
+    transform:translate(-50%,-50%);
+    background:
+        linear-gradient(#ffdf40,#ffae08) center / 7px 100% no-repeat,
+        linear-gradient(#ffcf24,#ffbd11) center / 100% 7px no-repeat;
+    filter:drop-shadow(0 1px 0 #865012) drop-shadow(0 0 1px #945313);
+    pointer-events:none;
+}
+#classic-shipment-overlay .cs-order-actions button.cs-card {
+    display:flex!important;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:2px;
+}
+#classic-shipment-overlay .cs-order-actions button.cs-card img {
+    display:none!important;
+}
+#classic-shipment-overlay .cs-order-actions button.cs-card::before {
+    content:"";
+    display:block;
+    flex:0 0 25px;
+    width:37px;
+    height:25px;
+    border-radius:2px;
+    background:url('/assets/cards/shipment-red-74.jpeg') center / 50px 37.5px no-repeat;
+    pointer-events:none;
+}
+#classic-shipment-overlay .cs-order-actions button.cs-card[data-action="insurance"]::before {
+    width:32px;
+    border-radius:3px;
+    background:url('/assets/cards/shipment-orange-74.png') 53% 52% / 40px 40px no-repeat;
+}
+#classic-shipment-overlay .cs-order-actions .cs-card span {
+    font:600 15px/16px Fredoka,Arial,sans-serif;
+    color:white;
+    text-shadow:0 1px 1px #174459;
+}

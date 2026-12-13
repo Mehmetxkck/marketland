@@ -1,3 +1,5 @@
+// ML10.5
+
 import { GameConfig } from '../config/GameConfig.js';
 
 export default class EconomySystem {
@@ -117,6 +119,7 @@ export default class EconomySystem {
             this.xp -= this.requiredXP;
 
             this.level++;
+            this.cash+=1;
 
             this.requiredXP = Math.floor(
                 this.requiredXP * 1.4
@@ -182,3 +185,4 @@ export default class EconomySystem {
         }
     }
 }
+

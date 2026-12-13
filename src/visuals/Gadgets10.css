@@ -1,0 +1,30 @@
+/* ML10.1 */
+
+dialog.device10{width:min(350px,88vw);padding:18px 24px;border:5px solid white;border-radius:16px;background:#e5efff;color:#35596b;font:600 16px/1.3 Fredoka,sans-serif;text-align:center;box-shadow:0 8px 32px #142d4977}
+dialog.device10::backdrop{background:#10243a75}
+.device10 h2{margin:0 0 12px;color:#ffcf2d;text-shadow:0 2px #773e0b;-webkit-text-stroke:1px #824713;font-size:29px}
+.device10 img{height:108px;max-width:100%;object-fit:contain}
+.device10 footer{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.device10 button{border:2px solid #4d7724;border-radius:6px;background:linear-gradient(#a7e452,#55a320);padding:7px 18px;color:white;font:inherit;text-shadow:0 1px 2px #285010;cursor:pointer}
+.device10 .close10{background:#668ea4;border-color:#42637b}
+body #build-panel#build-panel.classic-build #cb-items#cb-items .cb-item:is([data-buy^="checkout"],[data-stored^="checkout"]) .cb-item-image img{width:78px!important;height:49px!important;object-fit:fill!important}
+body #build-panel#build-panel.classic-build #cb-items .cb-item.future10{display:grid!important;place-items:center!important;color:#415f70!important;font-size:20px!important;text-align:center;pointer-events:none}
+body #build-panel#build-panel.classic-build[data-tab=medal] #cb-items .cb-item-image img{height:79px!important;width:78px!important}
+
+dialog.device10[open] {
+    position:fixed!important;
+    inset:0!important;
+    margin:auto!important;
+    transform:none!important;
+    box-sizing:border-box!important;
+    height:fit-content!important;
+    width:min(380px,94vw)!important;
+    max-height:92vh!important;
+    max-height:92dvh!important;
+    overflow:auto!important;
+}
+dialog.device10[open] footer {position:static!important;display:flex!important;justify-content:center!important;height:auto!important;width:auto!important;flex-wrap:wrap}
+dialog.device10[open] footer button {width:auto!important;height:auto!important;min-width:98px!important;min-height:36px!important;margin:0!important}
+#attraction-item-icon img {width:86px;height:86px;object-fit:contain}
+#attraction-info-panel:not(.hidden){position:fixed;inset:0;margin:auto;transform:none;height:fit-content;width:min(340px,90vw);max-height:90vh;overflow:auto}
+

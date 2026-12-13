@@ -1,3 +1,9 @@
+// ML10.6
+
+// ML10.5
+
+/* ML10.1 */
+
 import { AttractionData } from '../data/AttractionData.js';
 
 import './attractions.css';
@@ -181,7 +187,7 @@ export default class AttractionUI {
                 );
             });
 
-        const items = Object.entries(AttractionData)
+        const items = Object.entries(AttractionData).filter(([,d])=>!d.hiddenReplacement)
             .filter(([, data]) =>
                 data.category === this.category
             );
@@ -197,7 +203,8 @@ export default class AttractionUI {
 
                     <p>🪙 ${data.price}</p>
 
-                    <p>💎 ${data.luxuryPoints}</p>
+                    <p>Lüks puanı · ${data.luxuryPoints}</p>
+                ${data.category==='coinop'?'<p>Her satışta +'+data.usePrice+' jeton ve +'+data.xp+' XP</p>':''}
 
                     <p>
                         ${data.category === 'attraction'
@@ -264,8 +271,16 @@ export default class AttractionUI {
 
         const data = item.data;
 
-        this.itemPanel.querySelector('#attraction-item-icon')
-            .textContent = data.icon;
+        const icon=this.itemPanel.querySelector('#attraction-item-icon');
+        if(data.machine10||data.fun105){
+            const key=data.views[item.rotation%4];
+            if(icon.dataset.model!==key){
+                const img=document.createElement('img');
+                img.src=import.meta.env.BASE_URL+'assets/models10/'+key+'.webp';
+                img.alt=data.name;
+                icon.replaceChildren(img);icon.dataset.model=key;
+            }
+        }else{delete icon.dataset.model;icon.textContent=data.icon;}
 
         this.itemPanel.querySelector('#attraction-item-name')
             .textContent = data.name;
@@ -279,17 +294,17 @@ export default class AttractionUI {
         if (data.category === 'attraction') {
             const seconds = item.getRemainingCharge();
 
-            status = `Charge: ${seconds}s`;
+            status = `Bütçe +%${Math.round(data.budgetBonus*100)} · Kalan şarj ${Math.floor(seconds/3600)} sa ${Math.floor(seconds%3600/60)} dk ${seconds%60} sn`;
 
-            service.textContent = '⚡ Charge';
+            service.textContent = 'Şarj et';
 
             service.disabled =
                 seconds > 0 || item.busy;
         } else {
-            status = `Stock: ${item.loads}/${data.maxLoads}`;
+            status = `Stok · ${item.loads}/${data.maxLoads}`;
 
             service.textContent =
-                `Reload — ${data.reloadCost} coins`;
+                `Doldur · ${data.reloadCost} jeton`;
 
             service.disabled =
                 item.loads > 0 ||
@@ -301,13 +316,14 @@ export default class AttractionUI {
             .innerHTML = `
                 <p>${status}</p>
 
-                <p>💎 ${data.luxuryPoints}</p>
+                <p>Lüks puanı · ${data.luxuryPoints}</p>
+                ${data.category==='coinop'?'<p>Her satışta +'+data.usePrice+' jeton ve +'+data.xp+' XP</p>':''}
 
-                <p>Uses: ${item.totalUses}</p>
+                <p>Kullanım · ${item.totalUses}</p>
 
-                <p>Revenue: ${item.totalRevenue}</p>
+                <p>Gelir · ${item.totalRevenue} jeton</p>
 
-                <p>${item.busy ? 'In use' : 'Available'}</p>
+                <p>${item.busy ? 'Kullanılıyor' : data.category==='coinop'&&!item.loads?'Boş':data.category==='attraction'&&!item.getRemainingCharge()?'Şarj gerekli':'Hazır'}</p>
             `;
     }
 }

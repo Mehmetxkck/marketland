@@ -1,0 +1,29 @@
+#shelf-hint99{position:fixed;pointer-events:none;z-index:1100;min-width:135px;max-width:220px;box-sizing:border-box;padding:7px 12px;border:2px solid white;border-radius:10px;color:white;background:linear-gradient(#527586f5,#29485bee);box-shadow:0 3px 6px #16344a55;text-align:center;font:600 14px/1.2 Fredoka,Arial,sans-serif;text-shadow:0 1px 2px #19344f}
+#shelf-hint99[hidden]{display:none!important}
+#shelf-hint99 b,#shelf-hint99 span,#shelf-hint99 small{display:block}
+#shelf-hint99 b{font-size:16px;color:#ffdb52}
+#shelf-hint99 i{display:block;overflow:hidden;border-radius:5px;height:7px;background:#172f44;margin:4px 0}
+#shelf-hint99 em{display:block;height:100%;border-radius:4px;transition:width .15s}
+#shelf-hint99 small{font-size:12px}
+
+button.ml-alert991,.ml-charge991{position:fixed;z-index:3;transform:translate(-50%,-100%);margin:0;box-sizing:border-box}
+button.ml-alert991{width:42px;height:42px;cursor:pointer;touch-action:manipulation;background:transparent center/contain no-repeat;border:0;padding:0;box-shadow:none}
+button.ml-alert991:hover{filter:brightness(1.1)}
+button.ml-alert991:focus-visible{outline:2px solid white;border-radius:9px}
+.ml-charge991{width:min(222px,100vw);height:28px;border-radius:9px;border:3px solid #fff;box-shadow:0 1px 3px #42312088,inset 0 1px 2px #753a19aa;background:linear-gradient(#ffcb5d,#ed8d19) left center/var(--fill) 100% no-repeat,#c27d3c;display:flex;align-items:center;justify-content:space-between;padding:0 7px;pointer-events:none;color:white;font:900 16px/1 Fredoka,Arial,sans-serif;paint-order:stroke fill;-webkit-text-stroke:3px #573722;text-shadow:0 2px 2px #37271c}
+.ml-charge991[hidden],button.ml-alert991[hidden]{display:none!important}
+
+/* 9.9.2 */
+body > button.ml-alert991,
+body > button.ml-alert991:is(:hover,:active,:focus,:focus-visible) {
+    transform:translate(-50%,-100%) !important;
+    transition:none !important;
+    animation:none !important;
+    box-shadow:none !important;
+}
+
+body > button.ml-alert991:is(:hover,:focus,:active),body > button.ml-alert991{
+    width:34px;height:34px;min-width:0;min-height:0;transition:none!important;
+    transform:translate3d(-50%,-100%,0)!important;animation:none!important;
+    box-shadow:none!important;will-change:left,top;
+}

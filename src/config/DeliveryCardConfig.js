@@ -1,3 +1,5 @@
+// ML10.5
+
 export const DeliveryCardConfig = {
     product: {
         name: 'Product Card',
@@ -5,7 +7,7 @@ export const DeliveryCardConfig = {
 
         startingAmount: 5,
 
-        rewardPerLevel: 2,
+        rewardPerLevel: 3,
 
         refillRatio: 1.0
     },
@@ -16,6 +18,7 @@ export const DeliveryCardConfig = {
 
         startingAmount: 3,
 
-        rewardPerLevel: 1
+        rewardPerLevel: 3
     }
 };
+

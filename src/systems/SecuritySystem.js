@@ -1,3 +1,5 @@
+// ML10.0
+import {isOn} from './Gadgets10.js';
 import { getProductStorageKey } from '../data/ProductIdentity.js';
 import { SecurityConfig } from '../config/SecurityConfig.js';
 
@@ -56,7 +58,7 @@ export default class SecuritySystem {
 
         return (
             Math.random() <
-            SecurityConfig.spawnChance
+            SecurityConfig.spawnChance*(this.scene.checkoutSystem?.marketOpen&&isOn(this.scene,'hotspot10')?2:1)
         );
     }
 
@@ -808,3 +810,4 @@ export default class SecuritySystem {
         this.refresh();
     }
 }
+

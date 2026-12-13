@@ -1,3 +1,4 @@
+import { catalogTR } from '../visuals/CatalogTR.js';
 import {
     isProduceDisplay
 } from '../data/ProduceDisplays.js';
@@ -66,7 +67,7 @@ function getIcon(data) {
         <img
             class="original-catalog-image"
             src="${url}"
-            alt="${data.name}"
+            alt="${catalogTR(data.name)}"
             draggable="false"
         >
     `;
@@ -76,22 +77,6 @@ function getRequiredLevel(data) {
     return Number(
         data.requiredLevel ?? data.level ?? 1
     );
-}
-
-function getStockStatus(ratio) {
-    if (ratio <= 0) {
-        return 'empty';
-    }
-
-    if (ratio <= 0.25) {
-        return 'low';
-    }
-
-    if (ratio < 1) {
-        return 'partial';
-    }
-
-    return 'full';
 }
 
 function installShopUI() {
@@ -127,7 +112,7 @@ function installShopUI() {
             produceHeading.className =
                 'produce-category-heading';
 
-            produceHeading.textContent = 'Produce';
+            produceHeading.textContent = 'Manav';
 
             grid.appendChild(produceHeading);
 
@@ -159,14 +144,14 @@ function installShopUI() {
                 card.innerHTML = `
                     <div class="catalog-level">
                         ${locked ? '🔒' : '⭐'}
-                        Level ${requiredLevel}
+                        Seviye ${requiredLevel}
                     </div>
 
                     <div class="item-icon">
                         ${getIcon(data)}
                     </div>
 
-                    <h3>${data.name}</h3>
+                    <h3>${catalogTR(data.name)}</h3>
 
                     <p>
                         🪙 ${data.price.toLocaleString()}
@@ -178,10 +163,10 @@ function installShopUI() {
                         : ''}
                     >
                         ${locked
-                        ? 'Locked'
+                        ? 'Kilitli'
                         : affordable
-                            ? 'Buy'
-                            : 'Not enough coins'}
+                            ? 'Satın Al'
+                            : 'Jeton yetersiz'}
                     </button>
                 `;
 
@@ -210,7 +195,7 @@ function installShopUI() {
                     heading.className =
                         'produce-category-heading other-display-heading';
 
-                    heading.textContent = 'Other Displays';
+                    heading.textContent = 'Diğer Reyonlar';
 
                     grid.appendChild(heading);
                 }
@@ -278,7 +263,7 @@ function installProductUI() {
                             ${getIcon(product)}
                         </span>
 
-                        <small>${product.name}</small>
+                        <small>${catalogTR(product.name)}</small>
 
                         <span class="catalog-tab-stock">
                             ${stock}
@@ -335,17 +320,7 @@ function installProductUI() {
             const capacity =
                 Math.max(1, item.data.capacity);
 
-            const ratio = Math.max(
-                0,
-                Math.min(1, item.stock / capacity)
-            );
-
-            const percentage =
-                Math.round(ratio * 100);
-
-            const status =
-                getStockStatus(ratio);
-
+            const status = item.stock > 0 ? 'full' : 'empty';
             if (!meter) {
                 meter =
                     document.createElement('div');
@@ -358,25 +333,8 @@ function installProductUI() {
 
             const html = `
                 <div class="catalog-stock-heading">
-                    <span>Shelf capacity</span>
-                    <strong>${percentage}%</strong>
-                </div>
-
-                <div class="catalog-stock-track">
-                    <div
-                        class="catalog-stock-fill ${status}"
-                        style="width:${percentage}%"
-                    ></div>
-                </div>
-
-                <div class="catalog-stock-status ${status}">
-                    ${status === 'empty'
-                    ? 'Out of stock'
-                    : status === 'low'
-                        ? 'Low stock'
-                        : status === 'partial'
-                            ? 'In stock'
-                            : 'Fully stocked'}
+                    <span>${status === 'empty' ? 'Boş' : 'Dolu'}</span>
+                    <strong>${item.stock} / ${capacity}</strong>
                 </div>
             `;
 

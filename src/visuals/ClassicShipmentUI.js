@@ -8,6 +8,18 @@ const ROOT = '/assets/classic-panels/';
 const ASSETS = ROOT + 'shipments/';
 
 const PAGE_SIZE = 4;
+const trNames = {
+    beauty:['Kozmetik','Güzellik'], snacks:['Atıştırmalık','Paketli Gıdalar'],
+    fruit:['Sebze','Manav'], books:['Kırtasiye','Kırtasiye'],
+    bakery:['Ekmek','Fırın'], fridge:['İçecek','Soğuk İçecekler'],
+    frozen:['Dondurulmuş Ürün','Dondurulmuş Gıdalar'],
+    musicMovies:['Müzik ve Film','Eğlence'], shelf:['Market Ürünleri','Paketli Gıdalar'],
+    vegetables:['Sebze','Manav'], fresh_fruit:['Meyve','Manav'],
+    nuts:['Kuruyemiş','Manav'], bread:['Ekmek','Fırın'],
+    cereal:['Gevrek','Paketli Gıdalar'], cheese:['Peynir','Süt Ürünleri'],
+    hand_care:['El Bakımı','Kişisel Bakım'], magazine:['Dergi','Kitap ve Dergi'],
+    frozen_food:['Dondurulmuş Gıda','Dondurulmuş Gıdalar']
+};
 
 const PRODUCT_IMAGES = {
     hand_care: 'hand-care.png',
@@ -75,11 +87,11 @@ export default class ClassicShipmentUI {
             <section class="cs-window">
                 <button class="cs-close"
                     data-action="close"
-                    title="Close">
+                    title="Kapat">
                     <img src="${ROOT}common/close.png">
                 </button>
 
-                <h1>Manage Your Shipments!</h1>
+                <h1>Siparişlerini Düzenle!</h1>
 
                 <div class="cs-body">
                     <div class="cs-orders"></div>
@@ -92,17 +104,17 @@ export default class ClassicShipmentUI {
                     </div>
 
                     <div class="cs-toolbar">
-                        ${this.filterButton('all', 'star', 'All shipments')}
-                        ${this.filterButton('ready', 'collect', 'Ready shipments')}
-                        ${this.filterButton('damaged', 'alert', 'Damaged shipments')}
-                        ${this.filterButton('delivering', 'clock', 'Delivering')}
+                        ${this.filterButton('all', 'star', 'Tümü')}
+                        ${this.filterButton('ready', 'collect', 'Gelenler')}
+                        ${this.filterButton('damaged', 'alert', 'Hasarlı siparişler')}
+                        ${this.filterButton('delivering', 'clock', 'Yolda')}
 
                         <button class="cs-order-more"
                             data-action="order-more"
-                            title="Order More!">+</button>
+                            title="Yeni sipariş">+</button>
 
                         <div class="cs-page">
-                            Page <span></span>
+                            Sayfa <span></span>
                         </div>
                     </div>
                 </div>
@@ -147,6 +159,11 @@ export default class ClassicShipmentUI {
     getProductVisual(order, product) {
         const id = getProductIdFromStorageKey(order.type);
 
+        const trShipmentImage = id === 'vegetables' ? 'vegetables.webp'
+            : id === 'bread' ? 'bread.webp' : null;
+        if (trShipmentImage) {
+            return `<img src="/assets/products/${trShipmentImage}" alt="${id === 'bread' ? 'Ekmek' : 'Sebze'}">`;
+        }
         const image = PRODUCT_IMAGES[id];
 
         if (image) {
@@ -165,7 +182,33 @@ export default class ClassicShipmentUI {
             `;
         }
 
-        return escapeHTML(product.icon || '📦');
+        const sprite = {snacks:'grocery',beauty:'beauty',musicMovies:'music-movies',
+            fridge:'bottle-display',frozen:'freezer'}[order.type] || product.originalSprite;
+        if (sprite && /^[a-z0-9-]+$/i.test(sprite))
+            return `<img src="/assets/shelves/${sprite}.png" alt="" onerror="this.onerror=null;this.src='${ASSETS}insurance-box.png'">`;
+        return `<img src="${ASSETS}insurance-box.png" alt="">`;
+    }
+
+    buyTruck(cash) {
+        const e = this.scene.economy;
+        const price = cash ? 10 : 300000;
+        if (!cash && e.level < 25) return this.message('Jetonla satın almak için 25. seviye gerekli.');
+        const label = cash ? '10 banknot' : '300.000 jeton';
+        if (!window.confirm(label + ' karşılığında bir kargo aracı alınsın mı?')) return;
+        const key = cash ? 'cash' : 'money';
+        const before = e[key];
+        if (!(cash ? e.spendCash(price) : e.spend(price))) {
+            return this.message(cash ? 'Yeterli banknot yok.' : 'Yeterli jeton yok.');
+        }
+        this.delivery.maxOrders++;
+        if (!this.scene.saveSystem.save(false)) {
+            this.delivery.maxOrders--;
+            e[key] = before;
+            e.updateUI();
+            return this.message('Kayıt başarısız. Ödeme geri alındı.');
+        }
+        this.delivery.notify();
+        this.message('Kargo aracı satın alındı.');
     }
 
     renderOrder(order) {
@@ -174,14 +217,16 @@ export default class ClassicShipmentUI {
             icon: '📦'
         };
 
+        const key = getProductIdFromStorageKey(order.type) || order.type;
+        const [name, category] = trNames[key] || [product.name, product.category || product.name];
         const ready = order.status === 'ready';
         const damaged = order.status === 'damaged';
         const delivering = order.status === 'delivering';
 
         const statusText = ready
-            ? 'Ready!'
+            ? 'Geldi!'
             : damaged
-                ? 'Damaged!'
+                ? 'Hasarlı!'
                 : formatTime(order.remaining);
 
         const quantity = ready
@@ -196,34 +241,36 @@ export default class ClassicShipmentUI {
                     ${statusText}
                 </div>
 
+                <img class="tr-status" alt="" src="${ASSETS}${ready?'collect':damaged?'alert':'clock'}.png">
                 <div class="cs-product-image">
                     ${this.getProductVisual(order, product)}
                 </div>
 
                 <div class="cs-product-info">
-                    <strong>${escapeHTML(product.name)}</strong>
+                    <strong>${escapeHTML(name)}</strong>
 
                     <span>
-                        ${escapeHTML(product.category || order.type)}
+                        ${escapeHTML(category)}
                     </span>
 
                     <b class="cs-quantity">
-                        ${quantity.toLocaleString('en-US')}/
-                        ${order.quantity.toLocaleString('en-US')}
+                        ${quantity.toLocaleString('tr-TR')}/
+                        ${order.quantity.toLocaleString('tr-TR')}
                     </b>
                 </div>
 
                 <div class="cs-order-actions">
-                    ${damaged ? `
+                    ${ready ? `<button class="tr-place" data-action="collect" data-id="${order.id}"
+                        title="Reyona yerleştir. Fazlası depoya gider.">Yerleştir</button>` : `${damaged ? `
                         <button data-action="reject"
                             data-id="${order.id}"
-                            title="Reject shipment">
+                            title="Siparişi reddet">
                             <img src="${ASSETS}cancel.png">
                         </button>
                     ` : `
                         <button data-action="cancel"
                             data-id="${order.id}"
-                            title="Cancel shipment"
+                            title="Siparişi iptal et"
                             ${delivering ? '' : 'disabled'}>
                             <img src="${ASSETS}cancel.png">
                         </button>
@@ -233,7 +280,7 @@ export default class ClassicShipmentUI {
                         <button class="cs-card"
                             data-action="quick"
                             data-id="${order.id}"
-                            title="Quick Delivery"
+                            title="Hızlı teslimat"
                             ${this.cards?.canUseQuickDeliveryCard(order)
                                 ? '' : 'disabled'}>
                             <img src="/assets/icons/quick-delivery-card.png">
@@ -241,18 +288,24 @@ export default class ClassicShipmentUI {
                         </button>
 
                         <button class="cs-card"
-                            title="Shipment insurance"
-                            disabled>
-                            <img src="${ASSETS}insurance-box.png">
-                            <span>🔒</span>
+                            title="Kargo sigortası"
+                            data-action="insurance"
+                            data-id="${order.id}">
+                            <img src="/assets/cards/product-card.png" alt="">
+                            <span>${order.insured
+                                ? '✓'
+                                : this.scene.economy.level < 15
+                                    ? '15'
+                                    : '?'}</span>
                         </button>
                     ` : `
                         <button class="cs-collect"
                             data-action="collect"
                             data-id="${order.id}"
-                            title="Collect shipment">
+                            title="Kurtar">
                             <img src="${ASSETS}collect.png">
                         </button>
+                    `}
                     `}
                 </div>
             </article>
@@ -260,6 +313,8 @@ export default class ClassicShipmentUI {
     }
 
     render() {
+        this.panel.querySelector('.cs-window').style.transform =
+            'scale(' + Math.min(1,(innerWidth-38)/604,(innerHeight-32)/516) + ')';
         const orders = this.getOrders();
         const pages = this.getPageCount();
 
@@ -278,7 +333,7 @@ export default class ClassicShipmentUI {
                 ? visible.map(order =>
                     this.renderOrder(order)
                 ).join('')
-                : '<div class="cs-empty">No shipments.</div>';
+                : '<div class="cs-empty">Henüz sipariş yok.</div>';
 
         this.panel.querySelector('.cs-page span')
             .textContent = `${this.page + 1} / ${pages}`;
@@ -287,18 +342,20 @@ export default class ClassicShipmentUI {
         const max = this.delivery.maxOrders;
 
         this.panel.querySelector('.cs-capacity').innerHTML = `
-            <img src="${ASSETS}fast-truck.png">
-
-            <div>
-                <strong>${used} / ${max}</strong>
-                <span>Trucks in use</span>
-            </div>
-
-            <p>
-                ${used >= max
-                    ? 'All trucks are currently in use!'
-                    : `${max - used} trucks available!`}
-            </p>
+            <img src="${ASSETS}fast-truck.png" alt="">
+            <div><strong>${used} / ${max}</strong>Kargo Aracı<br>Kullanımda</div>
+            <section class="tr-shop">
+                <b>Yeni Kargo Aracı Satın Al!</b>
+                <div>Jetonla satın<br>al! (25. seviye)
+                    <button data-action="truck-coin" ${this.scene.economy.level<25?'disabled':''}>
+                        <img src="/assets/icons/coin.png" alt="">300,000
+                    </button>
+                </div>
+                <em>veya</em>
+                <div>Banknotla al!
+                    <button data-action="truck-cash"><img src="/assets/icons/cash.png" alt="">10</button>
+                </div>
+            </section>
         `;
 
         this.panel.querySelectorAll('[data-filter]')
@@ -323,6 +380,10 @@ export default class ClassicShipmentUI {
     }
 
     message(text) {
+        clearTimeout(this.trTimer);
+        this.trTimer = setTimeout(() => {
+            this.panel.querySelector('.cs-message').textContent = '';
+        }, 2400);
         this.panel.querySelector('.cs-message')
             .textContent = text || '';
     }
@@ -335,22 +396,27 @@ export default class ClassicShipmentUI {
         }
 
         if (!window.confirm(
-            'Cancel this shipment? Coins will not be refunded.'
+            'Sipariş iptal edilsin mi? Jetonlar iade edilmeyecek.'
         )) return;
 
         const inventory = this.delivery.inventory;
 
         if (inventory.getReservedStock(order.type) <
             order.quantity) {
-            this.message('Invalid stock reservation.');
+            this.message('Depo rezervasyonu geçersiz.');
             return;
         }
 
-        inventory.release(order.quantity, order.type);
+        if (!inventory.release(order.quantity, order.type)) {
+            this.message('Depo rezervasyonu geçersiz.');
+            return;
+        }
+
         this.delivery.removeOrder(order);
+        this.scene.saveSystem?.save(false);
         this.delivery.notify();
 
-        this.message('Shipment cancelled.');
+        this.message('Sipariş iptal edildi.');
     }
 
     bind() {
@@ -395,6 +461,14 @@ export default class ClassicShipmentUI {
                     this.page = this.getPageCount() - 1;
                     break;
 
+                case 'insurance':
+                    this.deliveryDetail.open(id);
+                    return;
+
+                case 'truck-coin':
+                case 'truck-cash':
+                    this.buyTruck(button.dataset.action === 'truck-cash');
+                    break;
                 case 'quick':
                     this.cards?.useQuickDeliveryCard(id);
                     break;
@@ -412,9 +486,13 @@ export default class ClassicShipmentUI {
                 case 'collect':
                     if (!order) break;
 
-                    const result = order.status === 'damaged'
-                        ? this.delivery.collectDamagedOrder(id)
-                        : this.delivery.collectOrder(id);
+                    if (order.status === 'damaged') {
+                        this.deliveryDetail.open(id);
+                        return;
+                    }
+
+                    const result =
+                        this.delivery.placeDelivery(id);
 
                     this.message(result.message);
                     break;
@@ -502,3 +580,5 @@ export function installClassicShipmentUI(game) {
 }
 
 
+
+/* Siparis TR 7.2 */

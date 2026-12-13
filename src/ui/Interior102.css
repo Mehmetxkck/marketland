@@ -1,0 +1,6 @@
+body #build-panel#build-panel.classic-build .cb-footer,body #build-panel#build-panel #edit-walls,body #build-panel#build-panel #edit-wall-decorations,body #build-panel#build-panel #move-furniture,body #build-panel#build-panel #sell-furniture,body #build-panel#build-panel #store-furniture{display:none!important}
+#drag102{position:fixed;pointer-events:none;z-index:2147483644;width:80px;height:90px;object-fit:contain;opacity:.86;filter:drop-shadow(1px 4px 4px #2337)}
+#drag102[hidden]{display:none!important}
+#build-panel#build-panel.over102{outline:4px solid #a2ed44!important}
+#build-panel [data-frame102],#build-panel [data-buy-wall-decoration]{touch-action:none;cursor:grab}
+body #build-panel#build-panel.classic-build #cb-items .stored97 .cb-item[data-frame102] .cb-price{top:4px!important;bottom:auto!important}

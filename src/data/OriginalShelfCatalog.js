@@ -1,9 +1,15 @@
+// ML10.6
+
+// ML10.4
+
+// ML999
+
 import { FurnitureData } from './FurnitureData.js';
 import { ProductData } from './ProductData.js';
 
 export const OriginalShelfCatalog = [
     ['fruit', 'Produce', 'produce', '🍎', 1],
-    ['books', 'Books', 'books', '📚', 2],
+    ['books', 'Kırtasiye', 'books', '📚', 2],
     ['shelf', 'Grocery', 'grocery', '🛒', 1],
     ['frozen', 'Freezer', 'freezer', '🧊', 3],
     ['household', 'Household Essentials', 'household-essentials', '🧻', 4],
@@ -46,6 +52,11 @@ export const OriginalShelfCatalog = [
     ["board-game", "Board Game", "board-game", "🎲", 6],
     ["care-cart", "Personal Care", "care-cart", "💄", 7],
     ["swimwear", "Swimwear", "swimwear", "👙", 8]
+,
+    ['sut106','Süt ve Yumurta','sut106','',4],
+    ['et106','Et ve Tavuk','et106','',5],
+    ['kitap106','Kitap','kitap106','',2],
+    ['icecek106','İçecek','icecek106','',1]
 ].map(([id, name, sprite, icon, level]) => ({
     id,
     name,
@@ -106,7 +117,7 @@ export function registerOriginalShelfCatalog() {
             width: 2,
             height: 1,
             ...existingFurniture,
-            name: `${name} Display`,
+            name: id.endsWith("106")?name+" Reyonu":`${name} Display`,
             icon,
             level,
             requiredLevel: level,
@@ -131,6 +142,7 @@ export function registerOriginalShelfCatalog() {
         FurnitureData[newId].hiddenReplacement = true;
     }
 
+    for(const key of ['books','stationery'])Object.assign(FurnitureData[key],{width:1,height:2});
     const emptySprites = new Set(['bedding', 'board-game', 'care-cart', 'espresso', 'golf', 'jar-display', 'mixer', 'poster-record', 'swimwear', 'slippers', 'tv-monitor', 'hat-rack', 'hair-dryer']);
     for (const data of Object.values(FurnitureData)) {
         if (emptySprites.has(data.originalSprite)) data.startsEmpty = true;

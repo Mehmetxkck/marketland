@@ -1,3 +1,6 @@
+// ML10.6
+
+import { catalogTR } from '../visuals/CatalogTR.js';
 import { FurnitureData } from '../data/FurnitureData.js';
 
 export default class ShopUI {
@@ -15,14 +18,14 @@ export default class ShopUI {
 
         panel.innerHTML = `
             <div class="shop-header">
-                <h2>🛒 Market Shop</h2>
+                <h2>🛒 Mağaza</h2>
                 <button id="close-shop">✕</button>
             </div>
 
             <div class="shop-grid"></div>
 
             <div class="shop-help">
-                Click to place • R to rotate • ESC to cancel
+                Yerleştirmek için tıkla • R döndür • ESC iptal
             </div>
         `;
 
@@ -30,7 +33,7 @@ export default class ShopUI {
 
         const grid = panel.querySelector('.shop-grid');
 
-        Object.entries(FurnitureData).forEach(
+        Object.entries(FurnitureData).filter(([,d])=>!d.hiddenReplacement).filter(([key])=>key!=='ecommerce').forEach(
             ([type, data]) => {
                 const card = document.createElement('div');
 
@@ -38,9 +41,9 @@ export default class ShopUI {
 
                 card.innerHTML = `
                     <div class="item-icon">${data.icon}</div>
-                    <h3>${data.name}</h3>
+                    <h3>${catalogTR(data.name)}</h3>
                     <p>🪙 ${data.price}</p>
-                    <button>Buy</button>
+                    <button>Satın Al</button>
                 `;
 
                 card.querySelector('button')
@@ -63,4 +66,15 @@ export default class ShopUI {
                 panel.classList.add('hidden');
             });
     }
+}
+
+function trItem(name) {
+    return ({
+        'Product Shelf': 'Ürün Reyonu',
+        'Fruit Stand': 'Meyve Standı',
+        'Refrigerator': 'Buzdolabı',
+        'Checkout': 'Kasa',
+        'Bakery Shelf': 'Ekmek Reyonu',
+        'Plant': 'Bitki'
+    })[name] ?? name;
 }

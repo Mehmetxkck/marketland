@@ -1,3 +1,5 @@
+// ML10.5
+import {profile105,refresh105} from '../visuals/Panels105.js';
 import './shopper-cards.css';
 
 export default class ShopperCardUI {
@@ -52,40 +54,7 @@ export default class ShopperCardUI {
         this.panel.id = 'customer-info-panel';
         this.panel.className = 'hidden';
 
-        this.panel.innerHTML = `
-            <div class="customer-info-header">
-                <h3>Customer</h3>
-
-                <button id="close-customer-info">
-                    ✕
-                </button>
-            </div>
-
-            <div id="customer-portrait"></div>
-
-            <h3 id="customer-info-name"></h3>
-
-            <div id="customer-vip-status"></div>
-
-            <div id="customer-budget"></div>
-
-            <div class="customer-budget-track">
-                <div id="customer-budget-fill"></div>
-            </div>
-
-            <div id="customer-basket"></div>
-
-            <div id="customer-mood"></div>
-
-            <div id="customer-comment"></div>
-
-            <div id="customer-card-status"></div>
-
-            <button id="use-shopper-card">
-                🎫 Use Shopper Card
-            </button>
-        `;
-
+        this.panel.innerHTML=profile105();
         document.body.appendChild(this.panel);
 
         this.panel.querySelector(
@@ -104,7 +73,7 @@ export default class ShopperCardUI {
     }
 
     openCustomer(customer) {
-        this.customer = customer;
+        this.profileKey=null;this.customer = customer;
 
         this.system.selectedCustomer = customer;
 
@@ -151,114 +120,7 @@ export default class ShopperCardUI {
         return 'I am looking for products.';
     }
 
-    refreshCustomer() {
-        const customer = this.customer;
-
-        if (!customer || !customer.active) {
-            return;
-        }
-
-        const spent = customer.getBasketTotal();
-
-        const remaining =
-            customer.getRemainingBudget();
-
-        const progress = customer.budget > 0
-            ? spent / customer.budget * 100
-            : 0;
-
-        this.panel.querySelector(
-            '#customer-portrait'
-        ).textContent = customer.type.icon;
-
-        this.panel.querySelector(
-            '#customer-info-name'
-        ).textContent = customer.type.name;
-
-        this.panel.querySelector(
-            '#customer-vip-status'
-        ).textContent = customer.isVIP
-                ? '★ VIP Customer ★'
-                : '';
-
-        this.panel.querySelector(
-            '#customer-budget'
-        ).innerHTML = `
-            <p>
-                Budget:
-                🪙 ${customer.budget.toLocaleString()}
-            </p>
-
-            <p>
-                Remaining:
-                ${remaining.toLocaleString()}
-            </p>
-        `;
-
-        this.panel.querySelector(
-            '#customer-budget-fill'
-        ).style.width =
-            `${Math.min(100, progress)}%`;
-
-        this.panel.querySelector(
-            '#customer-basket'
-        ).innerHTML = `
-            <strong>Shopping Basket</strong>
-
-            <p>
-                Products:
-                ${customer.basket.length}
-                /
-                ${customer.maxPurchases}
-            </p>
-
-            <p>
-                Total: 🪙 ${spent.toLocaleString()}
-            </p>
-
-            <div class="basket-products">
-                ${customer.basket.map(
-            item => `
-                            <span>
-                                ${item.product.icon}
-                            </span>
-                        `
-        ).join('')
-            }
-            </div>
-        `;
-
-        this.panel.querySelector(
-            '#customer-mood'
-        ).textContent =
-            customer.happiness >= 70
-                ? '😊 Happy'
-                : '😠 Unhappy';
-
-        this.panel.querySelector(
-            '#customer-comment'
-        ).textContent =
-            this.getCustomerComment(customer);
-
-        this.panel.querySelector(
-            '#customer-card-status'
-        ).textContent =
-            customer.shopperCardUsed
-                ? '✓ Shopper Card used'
-                : '';
-
-        const button = this.panel.querySelector(
-            '#use-shopper-card'
-        );
-
-        button.disabled =
-            !this.system.canUseCard(customer);
-
-        button.textContent =
-            customer.shopperCardUsed
-                ? '✓ Card Used'
-                : '🎫 Use Shopper Card';
-    }
+    refreshCustomer() {refresh105(this);}
 
     refresh() {
         this.toolbar.querySelector(
@@ -283,3 +145,4 @@ export default class ShopperCardUI {
         this.refreshCustomer();
     }
 }
+

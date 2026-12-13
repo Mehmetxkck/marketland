@@ -1,8 +1,11 @@
+// ML10.5
+
 import { ProductData } from '../data/ProductData.js';
 
 import './satisfaction.css';
 
 export const ComplaintData = {
+    budget:{name:'Bütçem yetmedi',icon:'☹',penalty:20},
     empty: {
         name: 'Empty shelves',
         icon: '📦',
@@ -131,11 +134,16 @@ export default class SatisfactionSystem {
         );
 
         customer.lastComplaint = complaint.name;
+        const reasons={dirty:'Zemin çok kirli.',queue:'Kuyruk çok uzun.',checkoutPath:'Kasaya ulaşamıyorum.',empty:'Reyon boş.',budget:'Bütçem yetmedi.',shelfPath:'Reyona ulaşamıyorum.'};
+        if(reasons[reason]){
+            customer.reason105=reasons[reason];
+            
+        }
 
         this.customers.showFloatingText(
             customer.position.x,
             customer.position.y - 95,
-            `${complaint.icon} ${complaint.name}`,
+            reasons[reason]?(customer.happiness<60?'😠 ':'☹ ')+reasons[reason]:`${complaint.icon} ${complaint.name}`,
             '#ff7777'
         );
 
@@ -589,3 +597,4 @@ export default class SatisfactionSystem {
         this.refresh();
     }
 }
+

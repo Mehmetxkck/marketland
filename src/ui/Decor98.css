@@ -1,0 +1,11 @@
+#expand98{width:min(345px,84vw);padding:14px 18px;text-align:center;color:#345669;background:#dfeaff;border:5px solid white;border-radius:14px;font:600 17px Fredoka,Arial,sans-serif;box-shadow:0 7px 20px #182c4155}
+#expand98::backdrop{background:#12223177}
+#expand98 h2{color:#ffce27;-webkit-text-stroke:3px #814200;paint-order:stroke fill;margin:0 0 9px;font-size:28px}
+#expand98 strong{display:flex;align-items:center;justify-content:center;gap:10px;background:#fcfbf6;border-radius:8px;padding:10px;margin:9px 0;font-size:24px;box-shadow:0 2px #73909c}
+#expand98 img{width:36px;height:36px}
+#expand98 form{display:flex;gap:10px;justify-content:center}
+#expand98 button{min-width:0;width:44%;height:36px;border-radius:6px;border-width:2px;box-shadow:0 2px #477725}
+#expand98 button[value=no]{background:linear-gradient(#b2c3cd,#637d8b);border-color:#506575;box-shadow:0 2px #506575;text-shadow:0 1px #51626e}
+#floor-placement-status,#wallpaper-placement-status{top:auto!important;bottom:14px!important;max-width:90vw;box-sizing:border-box}
+:is(#floor-placement-status,#wallpaper-placement-status) button{min-width:74px;height:34px;box-shadow:none}
+#build-panel#build-panel #cb-items .stock98{position:absolute;right:3px;top:4px;z-index:4;pointer-events:none;border-radius:6px;background:#41657e;color:white;padding:2px 5px;font:bold 13px Arial}

@@ -36,8 +36,8 @@ function initialize() {
 
         button.id = 'classic-coin-add';
         button.className = 'classic-hud-action';
-        button.title = 'Coins';
-        button.setAttribute('aria-label', 'Coins');
+        button.title = 'Jeton';
+        button.setAttribute('aria-label', 'Jeton');
 
         button.innerHTML = `
             <img src="${BASE}assets/hud-reference/coin-add.png" alt="">

@@ -56,7 +56,7 @@ export default class ProductDelivery {
         );
     }
 
-    placeOrder(productId, supplierId) {
+    placeOrder(productId, supplierId, stand = null) {
         const validation = this.canPlaceOrder(
             productId,
             supplierId
@@ -70,7 +70,8 @@ export default class ProductDelivery {
 
         return this.scene.delivery.placeOrder(
             key,
-            supplierId
+            supplierId,
+            stand
         );
     }
 

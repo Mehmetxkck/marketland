@@ -1,3 +1,7 @@
+// ML10.5
+
+/* ML10.1 */
+
 import Attraction from '../entities/Attraction.js';
 import Dirt from '../entities/Dirt.js';
 
@@ -162,7 +166,7 @@ export default class ExperienceSystem {
             const result = originalXP(...args);
 
             if (s.economy.level > before) {
-                this.levelSound();
+                s.deliveryCardSystem?.updateLevelRewards();this.levelSound();
             }
 
             return result;
@@ -206,7 +210,7 @@ export default class ExperienceSystem {
 
     serializeCleaning() {
         const cleaning = this.scene.cleaningSystem;
-        const robot = cleaning.robot;
+
 
         return {
             nextId: cleaning.nextId,
@@ -220,20 +224,6 @@ export default class ExperienceSystem {
                     type: item.type.id
                 })),
 
-            robot: robot ? {
-                x: robot.gridX,
-                y: robot.gridY,
-                battery: robot.battery,
-                enabled: robot.enabled,
-                charging: robot.charging,
-                cleaned: robot.cleaned,
-
-                remainingRecharge: Math.max(
-                    0,
-                    robot.rechargeUntil -
-                    this.scene.time.now
-                )
-            } : null
         };
     }
 
@@ -290,72 +280,7 @@ export default class ExperienceSystem {
             ...cleaning.dirt.map(item => item.id + 1)
         );
 
-        if (cleaning.robot) {
-            cleaning.robot.graphics.destroy();
-            cleaning.robot = null;
-        }
-
-        if (data.robot) {
-            const saved = data.robot;
-
-            let tile = {
-                x: saved.x,
-                y: saved.y
-            };
-
-            if (!this.isValidTile(tile.x, tile.y)) {
-                tile = cleaning.findRobotSpawnTile();
-            }
-
-            if (tile) {
-                const remaining = this.safeNumber(
-                    saved.remainingRecharge
-                );
-
-                const capacity =
-                    CleaningConfig.robot.batteryCapacity;
-
-                cleaning.robot = {
-                    gridX: tile.x,
-                    gridY: tile.y,
-
-                    position: toIso(
-                        tile.x + 0.5,
-                        tile.y + 0.5
-                    ),
-
-                    battery: Math.min(
-                        capacity,
-                        this.safeNumber(saved.battery)
-                    ),
-
-                    enabled: saved.enabled !== false,
-                    busy: false,
-
-                    charging:
-                        saved.charging === true &&
-                        remaining > 0,
-
-                    rechargeUntil:
-                        s.time.now + remaining,
-
-                    cleaned:
-                        this.safeNumber(saved.cleaned),
-
-                    graphics: s.add.graphics()
-                };
-
-                if (
-                    saved.charging &&
-                    remaining === 0
-                ) {
-                    cleaning.robot.battery = capacity;
-                }
-
-                cleaning.drawRobot();
-            }
-        }
-
+        // Old saves may contain a retired vacuum. Preserve dirt and counters only.
         cleaning.refresh();
     }
 
@@ -373,7 +298,7 @@ export default class ExperienceSystem {
                 totalUses: item.totalUses,
                 totalRevenue: item.totalRevenue,
 
-                remainingCharge: Math.max(
+                until105: Date.now()+Math.max(0,item.chargedUntil-s.time.now),remainingCharge: Math.max(
                     0,
                     item.chargedUntil - s.time.now
                 )
@@ -409,7 +334,7 @@ export default class ExperienceSystem {
 
             item.chargedUntil =
                 s.time.now +
-                this.safeNumber(saved.remainingCharge);
+                (Number.isFinite(saved.until105)?Math.max(0,saved.until105-Date.now()):this.safeNumber(saved.remainingCharge));
 
             item.busy = false;
 
@@ -589,3 +514,6 @@ export default class ExperienceSystem {
         refresh();
     }
 }
+
+
+

@@ -1,0 +1,14 @@
+#drag97,#spin97{position:fixed;z-index:2147483643;top:0;left:0}
+#drag97{pointer-events:none;width:74px;height:74px;opacity:.8;filter:drop-shadow(1px 3px 3px #2348);font-size:45px}
+#drag97 img,#spin97 img{width:100%!important;height:100%!important;object-fit:contain;pointer-events:none}
+#spin97{width:42px;height:42px;padding:0;background:none;border:0;cursor:pointer;filter:drop-shadow(0 2px 2px #2337)}
+#spin97:hover{filter:brightness(1.1)}
+#spin97[hidden],#drag97[hidden],.dragging97 #build-tip96,#build-panel#build-panel.spin-visible97 .cb-footer #rotate-furniture{display:none!important}
+#build-panel#build-panel #cb-inventory-tab.drop97{filter:brightness(1.25) drop-shadow(0 0 8px #7fff14)!important;outline:3px solid #79e82f;border-radius:10px}
+#build-panel #cb-items :is([data-stored],[data-buy]){touch-action:none;user-select:none;cursor:grab}
+body.dragging97,body.dragging97 *{cursor:grabbing!important;user-select:none!important}
+body #build-panel#build-panel.classic-build #cb-items .stored97{position:relative;min-width:0}
+body #build-panel#build-panel.classic-build #cb-items .stored97 [data-stored] .cb-price{top:3px!important;bottom:auto!important;left:auto!important;right:4px!important}
+body #build-panel#build-panel.classic-build #cb-items .stored97 .sale97{position:absolute!important;inset:auto 5% 2px!important;width:90%!important;height:24px!important;padding:0!important;display:block!important;background:linear-gradient(#9cdb46,#489420)!important;color:white!important;border:1px solid #38641e!important;border-radius:4px;font:bold 14px Arial!important;text-shadow:0 1px 2px #284b17;cursor:pointer;z-index:5}
+
+#spin97 { box-shadow: none; }

@@ -1,3 +1,10 @@
+// ML10.2
+import {installPrizes102} from '../systems/Rewards102.js';
+// ML10.0
+import {register10} from '../systems/Gadgets10.js';
+import {AttractionData as machines10} from './AttractionData.js';
+// ML998
+import {counters998} from '../config/Catalog998.js';
 export const FurnitureData = {
     shelf: {
         name: 'Product Shelf',
@@ -65,3 +72,10 @@ export const FurnitureData = {
         capacity: 0
     }
 };
+for (const [id,[name,price]] of Object.entries(counters998)) {
+    FurnitureData[id]={...FurnitureData.checkout,name,price,checkoutModel998:id};
+}
+
+register10(FurnitureData,machines10);
+
+installPrizes102(FurnitureData,machines10);

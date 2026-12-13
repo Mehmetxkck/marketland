@@ -1,3 +1,5 @@
+// ML10.6
+
 import { isInsideMap } from '../utils/Isometric.js';
 
 const QUEUE_DIRECTIONS = [
@@ -131,6 +133,12 @@ export default class PhysicalQueueSystem {
         );
     }
 
+    face106(checkout,customer){
+        const {dx,dy}=this.getDirection(checkout);
+        customer.direction=dx+dy>0?'back':'front';
+        customer.facing=dy-dx>0?1:-1;
+        customer.draw?.();
+    }
     async moveCustomer(checkout, customer, index) {
         if (!customer.active || customer.walking) {
             return false;
@@ -148,9 +156,9 @@ export default class PhysicalQueueSystem {
 
         if (queue.indexOf(customer) !== index) return false;
 
-        if (path.length <= 1) return true;
-
-        return customer.moveAlong(path);
+        const arrived=path.length<=1||await customer.moveAlong(path);
+        if(arrived&&customer.active)this.face106(checkout,customer);
+        return arrived;
     }
 
     release(checkout) {

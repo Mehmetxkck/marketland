@@ -8,6 +8,10 @@ export default class DeliveryPersistence {
 
         this.restore();
         this.install();
+
+        if (!this.save.loading && this.delivery.orders.length) {
+            this.delivery.update();
+        }
     }
 
     serialize() {

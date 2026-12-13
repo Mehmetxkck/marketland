@@ -1,3 +1,5 @@
+// ML10.0
+
 import Furniture from '../entities/Furniture.js';
 
 export function installShelfStockVisual() {
@@ -13,7 +15,7 @@ export function installShelfStockVisual() {
         const result = originalDraw.apply(this, args);
 
         // Hide numerical stock information.
-        this.stockLabel?.setVisible(false);
+        if(!this.data?.boost10)this.stockLabel?.setVisible(false);
 
         // Remove stock progress bar.
         if (this.stockMeterGraphics) {
@@ -24,3 +26,5 @@ export function installShelfStockVisual() {
         return result;
     };
 }
+
+

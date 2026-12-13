@@ -165,3 +165,98 @@ body:has(#build-panel:not(.hidden))
         background-size: contain !important;
     }
 }
+
+/* MARKETLAND TURKISH PACKAGE 9 */
+
+html body #top-bar
+> #market-status-button.rn-status-button.classic-hud-action {
+    box-sizing: border-box !important;
+
+    background: linear-gradient(
+        #9cdc43,
+        #498f17 55%,
+        #34790c
+    ) !important;
+
+    border: 2px solid #26580e !important;
+    border-radius: 6px !important;
+
+    box-shadow:
+        inset 0 2px 1px #ffffff88,
+        0 2px 1px #0005 !important;
+}
+
+html body #top-bar
+> #market-status-button.rn-status-button.classic-hud-action.market-closed {
+    background: linear-gradient(
+        #fa6552,
+        #ce1917 55%,
+        #9b1011
+    ) !important;
+
+    border-color: #78100d !important;
+}
+
+html body #top-bar
+> #market-status-button.rn-status-button.classic-hud-action::after {
+    content: 'Açık' !important;
+
+    position: absolute !important;
+    inset: 0 !important;
+
+    display: grid !important;
+    place-items: center !important;
+
+    color: white !important;
+    pointer-events: none !important;
+
+    font: 700 18px/1 Fredoka, Arial, sans-serif !important;
+
+    text-shadow:
+        0 1px 2px #40190a,
+        0 0 3px #40190a !important;
+}
+
+html body #top-bar
+> #market-status-button.rn-status-button.classic-hud-action.market-closed::after {
+    content: 'Kapalı' !important;
+}
+
+html body #original-quest-rail
+span.classic-quest-click-me {
+    display: grid !important;
+    place-items: center !important;
+
+    box-sizing: border-box !important;
+
+    width: 64px !important;
+    height: 24px !important;
+
+    padding-left: 9px !important;
+
+    clip-path: polygon(
+        0 50%,
+        18% 0,
+        100% 0,
+        100% 100%,
+        18% 100%
+    );
+
+    background: linear-gradient(
+        #ffc149,
+        #df6909
+    ) !important;
+
+    border: 2px solid #fff0bc !important;
+    border-radius: 5px !important;
+
+    color: white !important;
+
+    font: 700 14px/1 Fredoka, Arial, sans-serif !important;
+
+    text-shadow:
+        0 1px 2px #792e00,
+        0 0 2px #792e00 !important;
+
+    pointer-events: none !important;
+}

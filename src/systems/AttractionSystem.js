@@ -1,3 +1,9 @@
+// ML10.5
+import {enjoy105} from '../config/Play105.js';
+/* ML10.1 */
+import {sellOne,fillNow} from './Vending101.js';
+// ML10.0
+
 import { AttractionData } from '../data/AttractionData.js';
 import { FurnitureData } from '../data/FurnitureData.js';
 
@@ -21,7 +27,7 @@ export default class AttractionSystem {
         this.ui = new AttractionUI(this);
 
         this.setupPlacement();
-        this.setupCustomerIntegration();
+        
         this.setupInput();
 
         this.scene.time.addEvent({
@@ -86,24 +92,6 @@ export default class AttractionSystem {
             this.ui.refresh();
 
             return true;
-        };
-    }
-
-    setupCustomerIntegration() {
-        const originalRun =
-            this.customers.runCustomer.bind(this.customers);
-
-        this.customers.runCustomer = async customer => {
-            try {
-                await this.visitAttraction(customer);
-                await this.visitCoinOp(customer);
-            } catch (error) {
-                console.error('Attraction visit:', error);
-            }
-
-            if (customer.active) {
-                return originalRun(customer);
-            }
         };
     }
 
@@ -200,7 +188,7 @@ export default class AttractionSystem {
             }
 
             if (category === 'attraction') {
-                this.applyAttraction(customer, item);
+                if(this.applyAttraction(customer, item)===false)return false;
             } else {
                 if (
                     item.loads <= 0 ||
@@ -209,7 +197,7 @@ export default class AttractionSystem {
                     return false;
                 }
 
-                this.applyCoinOp(customer, item);
+                if(!this.applyCoinOp(customer,item))return false;
             }
 
             item.totalUses++;
@@ -232,41 +220,21 @@ export default class AttractionSystem {
     }
 
     applyAttraction(customer, item) {
-        const bonus = Math.max(
-            1,
-            Math.floor(
-                customer.budget * item.data.budgetBonus
-            )
-        );
-
-        customer.budget += bonus;
-
+        const bonus=enjoy105(this,customer,item);
+        if(!bonus)return false;
         this.customers.showFloatingText(
             customer.position.x,
             customer.position.y - 85,
-            `Budget +${bonus}`,
+            `Bütçe +${bonus}`,
             '#ffdf45'
         );
     }
 
-    applyCoinOp(customer, item) {
-        const price = item.data.usePrice;
-
-        item.loads--;
-
-        customer.budget -= price;
-
-        item.totalRevenue += price;
-        this.totalRevenue += price;
-
-        this.economy.earn(price);
-
-        this.customers.showFloatingText(
-            customer.position.x,
-            customer.position.y - 80,
-            `+${price} 🪙`,
-            '#65cf43'
-        );
+    applyCoinOp(customer,item) {
+        if(!sellOne(this,customer,item))return false;
+        this.customers.showFloatingText(customer.position.x,customer.position.y-80,
+            '+'+item.data.usePrice+' jeton · +'+item.data.xp+' XP','#65cf43');
+        return true;
     }
 
     charge(item) {
@@ -295,11 +263,12 @@ export default class AttractionSystem {
 
         item.totalRevenue += item.data.chargeReward;
         this.totalRevenue += item.data.chargeReward;
+        this.scene.saveSystem?.save(false);
 
         item.draw();
 
         this.scene.showMessage(
-            `⚡ Charged! +${item.data.chargeReward} coins`
+            `Şarj tamamlandı! +${item.data.chargeReward} jeton · +${item.data.xp} XP`
         );
 
         this.ui.refresh();
@@ -308,43 +277,7 @@ export default class AttractionSystem {
     }
 
     reload(item) {
-        if (
-            !item.active ||
-            item.busy ||
-            item.data.category !== 'coinop'
-        ) {
-            return false;
-        }
-
-        if (item.loads > 0) {
-            this.scene.showMessage(
-                'Machine is not empty yet.'
-            );
-
-            return false;
-        }
-
-        if (!this.economy.spend(item.data.reloadCost)) {
-            this.scene.showMessage(
-                'Not enough coins!'
-            );
-
-            return false;
-        }
-
-        item.loads = item.data.maxLoads;
-
-        this.economy.addXP(item.data.xp);
-
-        item.draw();
-
-        this.scene.showMessage(
-            'Machine reloaded!'
-        );
-
-        this.ui.refresh();
-
-        return true;
+        return fillNow(this,item);
     }
 
     setupInput() {
@@ -410,7 +343,8 @@ export default class AttractionSystem {
                 grid.y < item.gridY + item.height
             );
 
-            if (item) {
+            if(item?.data.category==='attraction'&&!item.getRemainingCharge()){this.charge(item);return;}
+            if (item && !item.data.machine10) {
                 this.ui.openItem(item);
             }
         });
@@ -428,3 +362,8 @@ export default class AttractionSystem {
         this.ui.refresh();
     }
 }
+
+
+
+
+

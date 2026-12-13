@@ -1,3 +1,6 @@
+// ML10.5
+import {points105} from '../config/Play105.js';
+import {WallpaperState} from './WallpaperSystem.js';
 import {
     getWallDecorationLuxury
 } from './WallDecorationSystem.js';
@@ -35,14 +38,14 @@ export default class LuxurySystem {
                     AttractionData[item.type];
 
                 return total +
-                    (data?.luxuryPoints ?? 0);
+                    points105(data,item);
             },
             0
         );
     }
 
     calculateWallPoints() {
-        return getWallDecorationLuxury();
+        return getWallDecorationLuxury()+[...WallpaperState.left,...WallpaperState.right].reduce((n,k)=>n+(k&&k!=='classic'?12:0),0);
     }
 
     calculatePoints() {
@@ -268,3 +271,5 @@ export default class LuxurySystem {
         )?.remove();
     }
 }
+
+

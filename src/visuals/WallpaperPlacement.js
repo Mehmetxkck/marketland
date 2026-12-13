@@ -1,3 +1,8 @@
+// ML10.3
+
+// ML999
+
+import { catalogTR } from '../visuals/CatalogTR.js';
 import {
     WallpaperCatalog,
     getWallpaperStock,
@@ -71,7 +76,7 @@ export default class WallpaperPlacement {
         });
     }
 
-    start(id) {
+    start(id,source='inventory') {
         this.scene.floorTilePlacement?.stop(false);
         this.scene.wallDecorationPlacement?.stop(false);
         if (!this.scene.buildSystem.active) {
@@ -82,7 +87,7 @@ export default class WallpaperPlacement {
             return false;
         }
 
-        if (getWallpaperStock(id) < 1) {
+        if (source==='coins'?!this.scene.economy.canAfford(WallpaperCatalog[id].price):getWallpaperStock(id)<1) {
             return false;
         }
 
@@ -90,7 +95,7 @@ export default class WallpaperPlacement {
         this.scene.buildSystem.clearSelection();
         this.scene.placement.cancel?.();
 
-        this.selected = id;
+        this.source981=source; this.selected = id;
         this.active = true;
 
         this.scene.wallpaperUI?.close();
@@ -115,14 +120,16 @@ export default class WallpaperPlacement {
         const stock = getWallpaperStock(this.selected);
 
         this.status.hidden = false;
+        const rect=this.scene.buildUI?.panel?.getBoundingClientRect?.();
+        if(rect?.height)this.status.style.setProperty('bottom',Math.max(12,window.innerHeight-rect.top+36)+'px','important');
 
         this.status.innerHTML = `
-            <strong>${item.name}</strong>
-            <span>Remaining: ${stock}</span>
+            <strong>${catalogTR(item.name)}</strong>
+            <span>${this.source981==='coins'?item.price+' jeton / bölüm':'Kalan '+stock}</span>
             <span>
-                ${message || 'Click a wall section'}
+                ${message || 'Bir duvar bölümüne tıkla'}
             </span>
-            <button>Cancel</button>
+            <button>İptal</button>
         `;
 
         this.status.querySelector('button').onclick = () => {
@@ -131,7 +138,7 @@ export default class WallpaperPlacement {
             const ui = this.scene.buildUI;
 
             if (ui && this.scene.buildSystem.active) {
-                ui.mode = 'inventory';
+
                 ui.category = 'wallpapers';
                 ui.panel.classList.remove('hidden');
                 ui.refresh();
@@ -161,7 +168,7 @@ export default class WallpaperPlacement {
         const valid = canApplyWallpaper(
             target.side,
             target.section,
-            this.selected
+            this.selected,this.source981,this.scene.economy
         );
 
         const points = getWallSectionPolygon(
@@ -191,11 +198,11 @@ export default class WallpaperPlacement {
         const success = applyWallpaper(
             target.side,
             target.section,
-            this.selected
+            this.selected,this.source981,this.scene.economy
         );
 
         if (!success) {
-            this.updateStatus('Cannot apply here.');
+            this.updateStatus('Buraya uygulanamaz.');
             return;
         }
 
@@ -205,13 +212,13 @@ export default class WallpaperPlacement {
 
         this.preview.clear();
 
-        if (getWallpaperStock(this.selected) === 0) {
+        if (this.source981==='coins'?!this.scene.economy.canAfford(WallpaperCatalog[this.selected].price):getWallpaperStock(this.selected)===0) {
             this.stop();
 
             const ui = this.scene.buildUI;
 
             if (ui) {
-                ui.mode = 'inventory';
+
                 ui.category = 'wallpapers';
                 ui.page = 0;
                 ui.panel.classList.remove('hidden');
@@ -221,7 +228,11 @@ export default class WallpaperPlacement {
             return;
         }
 
-        this.updateStatus('Wallpaper applied!');
+        this.updateStatus('Duvar kâğıdı uygulandı!');
         this.drawPreview(pointer);
     }
 }
+
+
+
+

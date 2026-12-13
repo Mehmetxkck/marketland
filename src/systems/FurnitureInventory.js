@@ -18,6 +18,7 @@ export default class FurnitureInventory {
         }
 
         const total = this.getQuantity(type) + quantity;
+        if(type==='ecommerce'&&total>1)return false;
 
         if (!Number.isSafeInteger(total)) {
             return false;

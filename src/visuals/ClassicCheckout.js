@@ -1,3 +1,11 @@
+// ML10.5
+import {pose105} from '../visuals/Motion105.js';
+// ML10.0
+
+// ML999
+
+// ML998
+import {counters998,counterPath998} from '../config/Catalog998.js';
 import { FurnitureData } from '../data/FurnitureData.js';
 import { checkoutMissing } from '../systems/CheckoutGeometry.js';
 import Furniture from '../entities/Furniture.js';
@@ -36,11 +44,15 @@ function cashierURL(art, facing) {
     return `${BASE}assets/customers/four-directions/${art}-${facing}.png`;
 }
 
+const texture998=(item,r)=>item.checkoutModel998 ? item.checkoutModel998+'-'+r : key(r);
 export function preloadClassicCheckout(scene) {
+    for(const id of Object.keys(counters998)){
+        for(let r=0;r<4;r++)scene.load.image(id+'-'+r,BASE+counterPath998(id,r));
+    }
     for (let i = 0; i < 4; i++) {
         scene.load.image(
             key(i),
-            `${BASE}assets/checkouts/checkout-${i}.png`
+            `${BASE}assets/models10/checkout-${i}.webp`
         );
     }
 
@@ -183,7 +195,7 @@ export function installClassicCheckout() {
         if (
             this.type !== 'checkout' ||
             !this.scene.textures.exists(
-                key(direction(this))
+                texture998(this,direction(this))
             )
         ) {
             return draw.apply(this, args);
@@ -206,7 +218,7 @@ export function installClassicCheckout() {
                 this.scene.add.image(
                     p.x,
                     p.y,
-                    key(direction(this))
+                    texture998(this,direction(this))
                 ).setOrigin(.5, 1);
         }
 
@@ -214,17 +226,10 @@ export function installClassicCheckout() {
 
         const r = direction(this);
 
-        const anchorX = [0, 0, 16, 0][r];
-        const anchorY = [32, 16, 32, 32][r];
-        const artWidth = [96, 128, 96, 128][r];
-
         sprite
-            .setTexture(key(r))
-            .setScale(artWidth / sprite.width)
-            .setPosition(
-                p.x + anchorX,
-                p.y + anchorY
-            )
+            .setTexture(texture998(this,r))
+            .setDisplaySize([96,128,96,128][r],[92,78,92,78][r])
+            .setPosition(p.x+[-16,0,16,0][r],p.y+[32,16,32,32][r])
             .setDepth(depth);
 
         this.scene.checkoutSystem
@@ -257,10 +262,7 @@ export function installClassicCheckout() {
 
         const facing = DIRECTIONS[r];
 
-        const texture = cashierKey(
-            gender,
-            facing
-        );
+        const texture = pose105(this.scene,cashierKey(gender,facing),this.trading105?'pay':'',facing.endsWith('left')?-1:1);
 
         if (!this.scene.textures.exists(texture)) {
             this.classicCashierSprite?.setVisible(false);
@@ -357,3 +359,11 @@ export function installClassicCheckout() {
         return cashierDestroy.apply(this, args);
     };
 }
+
+
+
+
+
+
+
+

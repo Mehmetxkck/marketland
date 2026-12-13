@@ -43,10 +43,7 @@ export default class ShelfSprites {
     getStockState(stock, capacity) {
         if (!capacity || stock <= 0) return 0;
 
-        return Math.min(
-            4,
-            Math.ceil(stock / capacity * 4)
-        );
+        return 4;
     }
 
     getKey(type, rotation, stockState) {

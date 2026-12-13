@@ -1,0 +1,5 @@
+#classic-achievements .ca-arrows button:enabled{background:linear-gradient(#ffdc49,#ffb805);border-color:#ae7907;text-shadow:0 1px 2px #965806;cursor:pointer}
+#classic-achievements .ca-arrows button:disabled{opacity:.54;cursor:default}
+#classic-achievements .ca-total997{display:block;margin-top:7px;color:#47738b}
+#classic-achievements .ca-progress span{text-shadow:0 1px 2px #304f63}
+#classic-achievements .ca-claim{min-width:0;min-height:0;font:700 15px Fredoka,Arial,sans-serif;box-shadow:none}

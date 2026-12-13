@@ -1,6 +1,5 @@
 import {
     ProductCatalog,
-    getProductById,
     getProductsByCategory
 } from '../data/ProductCatalog.js';
 
@@ -26,8 +25,9 @@ export default class ProductInventory {
     }
 
     getCapacity(productId) {
-        return getProductById(productId)
-            ?.warehouseCapacity ?? 0;
+        return this.getStorageKey(productId)
+            ? this.inventory.getTotalCapacity()
+            : 0;
     }
 
     getReservedStock(productId) {

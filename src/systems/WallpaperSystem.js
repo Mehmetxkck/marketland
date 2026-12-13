@@ -1,6 +1,11 @@
+// ML10.2
+import {papers102} from '../config/Surfaces102.js';
+// ML999
+
 import { GameConfig } from '../config/GameConfig.js';
 
 export const WallpaperCatalog = Object.freeze({
+    ...papers102,
     classic: {
         name: 'Classic Blue',
         color: 0x8ba7b5,
@@ -139,7 +144,7 @@ export function purchaseWallpaper(
     return true;
 }
 
-export function canApplyWallpaper(side, section, id) {
+export function canApplyWallpaper(side, section, id, source='inventory', eco=null) {
     if (!['left', 'right'].includes(side)) {
         return false;
     }
@@ -158,11 +163,11 @@ export function canApplyWallpaper(side, section, id) {
         return false;
     }
 
-    return getWallpaperStock(id) > 0;
+    return source==='coins' ? !!eco?.canAfford(WallpaperCatalog[id].price) : source==='inventory'&&getWallpaperStock(id)>0;
 }
 
-export function applyWallpaper(side, section, id) {
-    if (!canApplyWallpaper(side, section, id)) {
+export function applyWallpaper(side, section, id, source='inventory', eco=null) {
+    if (!canApplyWallpaper(side, section, id,source,eco)) {
         return false;
     }
 
@@ -176,8 +181,9 @@ export function applyWallpaper(side, section, id) {
         return false;
     }
 
-    WallpaperState.inventory[id] =
-        getWallpaperStock(id) - 1;
+    if(source==='coins'){
+        if(!eco.spend(WallpaperCatalog[id].price))return false;
+    }else WallpaperState.inventory[id]=getWallpaperStock(id)-1;
 
     WallpaperState.inventory[old] =
         getWallpaperStock(old) + 1;
@@ -254,3 +260,7 @@ export function restoreWallpapers(data) {
 }
 
 resetWallpapers();
+
+
+
+

@@ -1,12 +1,12 @@
 export const ECommerceConfig = {
     machine: {
-        name: 'E-Commerce Machine',
+        name: 'E-Ticaret Kiosku',
         icon: '💻',
 
-        price: 2500,
-        requiredLevel: 3,
+        price: 0,
+        requiredLevel: 10,
 
-        width: 2,
+        width: 1,
         height: 1,
 
         visualHeight: 90,

@@ -1,3 +1,8 @@
+// ML10.5
+import {registerFun105} from '../config/Play105.js';
+import {AttractionData as funData105} from './AttractionData.js';
+// ML10.3
+import {register103} from '../config/Decor103.js';
 import { FurnitureData } from './FurnitureData.js';
 import { ProductData } from './ProductData.js';
 import { DecorationData } from './DecorationData.js';
@@ -69,6 +74,8 @@ const decorations = [
 ];
 
 export function registerExpandedCatalog() {
+    register103(FurnitureData,DecorationData);
+    registerFun105(FurnitureData,funData105,DecorationData);
     for (const [
         id, name, icon, sellPrice,
         restockPrice, xp, deliveryTime
@@ -127,3 +134,6 @@ export function registerExpandedCatalog() {
         };
     }
 }
+
+
+

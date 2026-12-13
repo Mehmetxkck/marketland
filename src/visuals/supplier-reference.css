@@ -839,3 +839,239 @@ html body #product-panel .original-stock-capacity strong {
     paint-order: stroke fill !important;
 }
 
+
+
+/* SUPPLIER VISUAL UPDATE 8.2 */
+
+@media (min-width: 651px) {
+
+/* Fruit and product image */
+
+html body #product-panel
+.original-product-picture {
+    width: 112px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
+html body #product-panel
+.original-product-image {
+    width: 110px !important;
+    height: 110px !important;
+    object-fit: contain !important;
+    filter: none !important;
+}
+
+/* Product name */
+
+html body #product-panel
+.original-product-description h2 {
+    font-size: 29px !important;
+    font-weight: 600 !important;
+    letter-spacing: .2px !important;
+    line-height: 1.1 !important;
+    margin-bottom: 13px !important;
+    color: #ffc328 !important;
+    -webkit-text-stroke: 2.5px #814600 !important;
+    paint-order: stroke fill !important;
+}
+
+/* Unit price */
+
+html body #product-panel
+.original-unit-price {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+}
+
+/* Mastery stars */
+
+html body #product-panel
+.original-product-stars > .product-star {
+    width: 46px !important;
+    height: 43px !important;
+    background-size: contain !important;
+}
+
+html body #product-panel
+.original-product-stars {
+    top: -27px !important;
+    gap: 3px !important;
+    height: 43px !important;
+}
+
+/* Order More title */
+
+html body #product-panel
+#classic-order-heading {
+    font-size: 33px !important;
+    font-weight: 600 !important;
+    letter-spacing: .1px !important;
+    color: #ffc225 !important;
+    -webkit-text-stroke: 3px #84470b !important;
+    paint-order: stroke fill !important;
+}
+
+/* Supplier cards */
+
+html body #product-panel
+.classic-supplier-card {
+    background: linear-gradient(
+        180deg,
+        #fcfbf8,
+        #f8f7f3
+    ) !important;
+
+    border-radius: 10px !important;
+
+    box-shadow:
+        1px 2px 1px #526c76aa !important;
+}
+
+/* Character portraits */
+
+html body #product-panel
+.classic-character-picture {
+    height: 122px !important;
+    overflow: hidden !important;
+}
+
+html body #product-panel
+.classic-character-picture img {
+    height: 198px !important;
+    width: auto !important;
+    max-width: none !important;
+
+    position: absolute !important;
+
+    top: -2px !important;
+    left: 50% !important;
+
+    transform: translateX(-50%) !important;
+
+    object-fit: contain !important;
+    object-position: center top !important;
+}
+
+/* Supplier names */
+
+html body #product-panel
+.classic-character-name {
+    font-size: 23px !important;
+    font-weight: 600 !important;
+
+    letter-spacing: .1px !important;
+
+    color: #ffc328 !important;
+
+    -webkit-text-stroke: 2.5px #804309 !important;
+    paint-order: stroke fill !important;
+
+    text-shadow: 0 1px #82450a !important;
+
+    position: relative !important;
+    z-index: 4 !important;
+}
+
+/* Delivery time */
+
+html body #product-panel
+.classic-delivery-time strong {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    color: #31576b !important;
+}
+
+html body #product-panel
+.classic-clock {
+    width: 39px !important;
+    height: 39px !important;
+    object-fit: contain !important;
+}
+
+/* Supplier information */
+
+html body #product-panel
+.classic-stat-label {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+
+    letter-spacing: .1px !important;
+
+    color: #31576b !important;
+    background: #a4c0cd !important;
+
+    border-radius: 7px !important;
+}
+
+html body #product-panel
+.classic-stat-row > strong {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+
+    color: #31576b !important;
+}
+
+/* Order buttons */
+
+html body #product-panel
+.classic-order-button {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+
+    color: white !important;
+
+    -webkit-text-stroke: 2px #326116 !important;
+    paint-order: stroke fill !important;
+
+    text-shadow: 0 1px #315e1d !important;
+
+    border-radius: 5px !important;
+}
+
+/* Warehouse capacity */
+
+html body #product-panel
+.original-stock-capacity strong {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+
+    -webkit-text-stroke: 2.5px #276817 !important;
+    paint-order: stroke fill !important;
+}
+
+}
+
+
+/* Supplier ribbons 8.3 */
+#product-panel #supplier-grid > article.classic-supplier-card:nth-of-type(1) {
+    --ml83-image: url('/assets/suppliers/ribbon-83-quick.png');
+    --ml83-scale: 100%;
+}
+#product-panel #supplier-grid > article.classic-supplier-card:nth-of-type(2) {
+    --ml83-image: url('/assets/suppliers/ribbon-83-preferable.png');
+    --ml83-scale: 103%;
+}
+#product-panel #supplier-grid > article.classic-supplier-card:nth-of-type(3) {
+    --ml83-image: url('/assets/suppliers/ribbon-83-mass.png');
+    --ml83-scale: 151%;
+}
+#product-panel #supplier-grid > article.classic-supplier-card:nth-of-type(-n+3) > .classic-supplier-ribbon {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 82px !important;
+    height: 82px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent var(--ml83-image) left top / var(--ml83-scale) auto no-repeat !important;
+    clip-path: polygon(0 40%,40% 0,100% 0,100% 2%,2% 100%,0 100%) !important;
+    image-rendering: auto !important;
+    pointer-events: none;
+    z-index: 5 !important;
+}
+#product-panel #supplier-grid > article.classic-supplier-card:nth-of-type(-n+3) > .classic-supplier-ribbon > .classic-ribbon-text {
+    opacity: 0 !important;
+}
+/* End supplier ribbons 8.3 */

@@ -1,3 +1,9 @@
+// ML10.6
+
+// ML10.3
+import {paperKey103} from './Paper103.js';
+// ML10.2
+
 import {
     getWallpaper,
     syncWallSections
@@ -315,29 +321,56 @@ export default class MarketWalls {
         const left = toIso(0, mapHeight);
 
         syncWallSections();
+        for(const sprite of this.paper102||[])sprite.destroy();
+        this.paper102=[];
+        const paper=(side,section)=>{
+            const art=getWallpaper(side,section).art;
+            if(!art)return;
+            const p=side==='right'?toIso(section*2+1,0):toIso(0,section*2+1);
+            const width=GameConfig.tileWidth;
+            this.paper102.push(this.scene.add.image(p.x,p.y-GameConfig.wallHeight/2,paperKey103(this.scene,art))
+                .setDisplaySize(width+1.6,GameConfig.wallHeight+GameConfig.tileHeight+0.8)
+                .setFlipX(side==='left').setDepth(this.graphics.depth+.02));
+        };
 
         for (let x = 0; x < mapWidth; x += 2) {
             const endX = Math.min(x + 2, mapWidth);
             const section = Math.floor(x / 2);
-
+            const door=wallLayout.door;
+            if(this.open106 && door.side==='right' && x<door.position+door.width && x+2>door.position){
+                const at=t=>toIso(t,0);
+                const color=getWallpaper('right',section).color;
+                if(x<door.position)this.drawWall(at(x),at(door.position),color,1);
+                if(x+2>door.position+door.width)this.drawWall(at(door.position+door.width),at(x+2),color,1);
+                continue;
+            }
             this.drawWall(
                 toIso(x, 0),
                 toIso(endX, 0),
                 getWallpaper('right', section).color,
                 1
             );
+            paper('right',section);
         }
 
         for (let y = 0; y < mapHeight; y += 2) {
             const endY = Math.min(y + 2, mapHeight);
             const section = Math.floor(y / 2);
-
+            const door=wallLayout.door;
+            if(this.open106 && door.side==='left' && y<door.position+door.width && y+2>door.position){
+                const at=t=>toIso(0,t);
+                const color=getWallpaper('left',section).color;
+                if(y<door.position)this.drawWall(at(y),at(door.position),color,1);
+                if(y+2>door.position+door.width)this.drawWall(at(door.position+door.width),at(y+2),color,1);
+                continue;
+            }
             this.drawWall(
                 toIso(0, y),
                 toIso(0, endY),
                 getWallpaper('left', section).color,
                 1
             );
+            paper('left',section);
         }
 
         for (const window of wallLayout.windows) {
@@ -359,6 +392,7 @@ export default class MarketWalls {
     }
 
     destroy() {
+        for(const sprite of this.paper102||[])sprite.destroy();
         this.graphics.destroy();
     }
 }

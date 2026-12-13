@@ -38,11 +38,11 @@ OriginalHUD.prototype.createQuestRail = function (...args) {
             portrait.appendChild(image);
         }
 
-        const label = document.createElement('img');
+        const label = document.createElement('span');
 
-        label.src = ASSETS + 'click-me.png';
+        
         label.className = 'classic-quest-click-me';
-        label.alt = 'Click me!';
+        label.textContent = 'Tıkla!';
         label.draggable = false;
 
         button.appendChild(label);
@@ -57,8 +57,8 @@ OriginalHUD.prototype.createQuestRail = function (...args) {
 
         button.title =
             direction === 'up'
-                ? 'Previous quests'
-                : 'Next quests';
+                ? 'Önceki görevler'
+                : 'Sonraki görevler';
 
         const image = document.createElement('img');
 

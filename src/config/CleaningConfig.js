@@ -49,7 +49,7 @@ export const CleaningConfig = {
 
         batteryCapacity: 20,
 
-        rechargeCost: 100,
+        rechargeCost: 0,
 
         rechargeDuration: 30000,
 

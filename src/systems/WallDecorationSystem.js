@@ -1,3 +1,5 @@
+// ML999
+
 import { recordDecorationSpending } from './DecorationSpending.js';
 import {
     WallDecorationData
@@ -68,7 +70,7 @@ export function purchaseDecoration(
         return false;
     }
 
-    if (!economy.spend(data.price)) {
+    if (!(data.currency==='cash'?economy.spendCash(data.price):economy.spend(data.price))) {
         return false;
     }
 
@@ -80,7 +82,7 @@ export function purchaseDecoration(
         width: data.width
     });
 
-    recordDecorationSpending(
+    if(data.currency!=='cash')recordDecorationSpending(
         economy,
         data.price
     );
@@ -120,7 +122,8 @@ export function sellDecoration(economy, id) {
 
     wallLayout.decorations.splice(index, 1);
 
-    economy.earn(Math.floor(data.price / 2));
+    if(data.currency==='cash')economy.earnCash(Math.floor(data.price/2));
+    else economy.earn(Math.floor(data.price/2));
 
     return true;
 }
@@ -132,3 +135,19 @@ export function getWallDecorationLuxury() {
         0
     );
 }
+
+export function storeWall999(inventory,item){
+    const index=wallLayout.decorations.indexOf(item);
+    if(index<0 || !inventory?.add(item.type))return false;
+    wallLayout.decorations.splice(index,1);
+    return true;
+}
+
+export function placeWall999(inventory,type,side,position){
+    if(!canPlaceDecoration(type,side,position))return false;
+    const id=1+Math.max(0,...wallLayout.decorations.map(x=>x.id));
+    if(!Number.isSafeInteger(id)||!inventory?.remove(type))return false;
+    wallLayout.decorations.push({id,type,side,position,width:WallDecorationData[type].width});
+    return true;
+}
+

@@ -1,3 +1,5 @@
+import {pixel994} from '../visuals/ShelfHints99.js';
+import {open993} from '../visuals/Online993.js';
 import Phaser from 'phaser';
 
 import { GameConfig } from '../config/GameConfig.js';
@@ -143,7 +145,7 @@ export default class MarketScene extends Phaser.Scene {
                     this.decorationUI.refresh();
                 }
 
-                this.buildUI.refresh();
+                if(!this.buildUI.panel.querySelector('.show95'))this.buildUI.refresh();
             }
         });
     }
@@ -314,6 +316,7 @@ export default class MarketScene extends Phaser.Scene {
             'pointermove',
             pointer => {
                 if (!pointer.isDown) return;
+                if(this.floorTilePlacement?.active || this.wallpaperPlacement?.active)return;
 
                 if (
                     this.placement.selectedType
@@ -432,6 +435,15 @@ export default class MarketScene extends Phaser.Scene {
                 this.deliveryCardSystem
                     .ui.closePanel();
 
+                const point993=this.cameras.main.getWorldPoint(pointer.x,pointer.y);
+                if(!this.classicWarehouseUI?.pickKey&&!this.orderMarker99?.(point993)){
+                    const front=this.placement.items.filter(f=>{
+                        const spr=f.kiosk993||f.originalShelfSprite;
+                        if(!spr?.visible||!spr.getBounds().contains(point993.x,point993.y))return false;
+                        return pixel994(spr,point993);
+                    }).sort((a,b)=>(b.kiosk993||b.originalShelfSprite).depth-(a.kiosk993||a.originalShelfSprite).depth)[0];
+                    if(front?.kiosk993){open993(this.ecommerceSystem,front);return}
+                }
                 const clickedCustomer =
                     this.shopperCardSystem
                         .findCustomerAt(pointer);
@@ -460,17 +472,14 @@ export default class MarketScene extends Phaser.Scene {
                     world.y
                 );
 
-                const clickedShelf = this.placement.items
+                const clickedShelf = this.orderMarker99?.(world) || this.placement.items
                     .filter(furniture => {
                         const sprite = furniture.originalShelfSprite;
 
                         return (
                             ProductData[furniture.type] &&
                             sprite?.visible &&
-                            sprite.getBounds().contains(
-                                world.x,
-                                world.y
-                            )
+                            pixel994(sprite,world)
                         );
                     })
                     .sort((a, b) =>
@@ -493,6 +502,9 @@ export default class MarketScene extends Phaser.Scene {
                     );
 
                 if (!item) return;
+
+                if (this.classicWarehouseUI?.selectWarehouseStand(item)) return;
+                if(item.kiosk993){open993(this.ecommerceSystem,item);return}
 
                 if (item.type === 'checkout') {
                     this.attractionSystem.ui.close();

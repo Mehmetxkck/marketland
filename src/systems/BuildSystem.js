@@ -1,3 +1,11 @@
+// ML10.2
+
+// ML10.0
+
+// ML999
+
+// ML998
+
 import { drawCheckoutOutline } from './CheckoutGeometry.js';
 import BuildRules from './BuildRules.js';
 import { FurnitureData } from '../data/FurnitureData.js';
@@ -66,7 +74,7 @@ export default class BuildSystem {
             this.pending = true;
 
             this.scene.showMessage(
-                'Waiting for customers to leave...'
+                'Müşterilerin çıkması bekleniyor...'
             );
 
             this.notify();
@@ -81,7 +89,7 @@ export default class BuildSystem {
         this.active = true;
 
         this.scene.showMessage(
-            'Build mode activated!'
+            'İnşa modu açıldı!'
         );
 
         this.notify();
@@ -97,7 +105,7 @@ export default class BuildSystem {
         this.highlight.clear();
 
         this.scene.showMessage(
-            'Market is open!'
+            'Market açıldı!'
         );
 
         this.notify();
@@ -147,6 +155,7 @@ export default class BuildSystem {
                 this.moveSelected(grid.x, grid.y);
                 return;
             }
+
 
             this.selectAt(grid.x, grid.y);
         });
@@ -308,7 +317,7 @@ export default class BuildSystem {
         this.moving = true;
 
         this.scene.showMessage(
-            'Click a new location.'
+            'Yeni bir konuma tıkla.'
         );
 
         this.notify();
@@ -321,7 +330,7 @@ export default class BuildSystem {
 
         if (!this.canFit(item, x, y, item.rotation)) {
             this.scene.showMessage(
-                'Cannot place here!'
+                'Buraya yerleştiremezsin!'
             );
 
             return;
@@ -338,7 +347,7 @@ export default class BuildSystem {
         this.notify();
 
         this.scene.showMessage(
-            'Furniture moved!'
+            'Eşya taşındı!'
         );
     }
 
@@ -358,7 +367,7 @@ export default class BuildSystem {
             )
         ) {
             this.scene.showMessage(
-                'Not enough space to rotate!'
+                'Döndürmek için yeterli alan yok!'
             );
 
             return;
@@ -385,25 +394,29 @@ export default class BuildSystem {
         const storage = this.scene.furnitureInventory;
         if (!this.active || this.moving || !item || !storage) return false;
         if (!Object.hasOwn(FurnitureData, item.type) || !new BuildRules(this.scene).canSell(item) || this.scene.checkoutSystem?.cashiers.get(item)?.busy) {
-            this.scene.showMessage('This item cannot be stored right now.');
-            return false;
-        }
-        // Stateful attractions cannot be reset by storing and replacing them.
-        if (item.data.category === 'attraction' || item.data.category === 'coinop' || item.data.maxLoads != null) {
-            this.scene.showMessage('Attractions cannot be stored yet.');
+            this.scene.showMessage('Bu eşya şu an envantere kaldırılamıyor.');
             return false;
         }
         const stock = item.stock || 0;
         const inventory = this.scene.inventory;
         const key = inventory.getFurnitureStorageKey(item);
         if (stock > 0 && inventory.getAvailableSpace(key) < stock) {
-            this.scene.showMessage('Not enough warehouse space!');
+            this.scene.showMessage('Depoda yeterli alan yok!');
             return false;
         }
-        if (!storage.add(item.type)) return false;
+        if (!storage.add(item.checkoutModel998 ?? item.type)) return false;
         if (stock > 0 && !inventory.addStock(key, stock)) {
-            storage.remove(item.type);
+            storage.remove(item.checkoutModel998 ?? item.type);
             return false;
+        }
+        if(['coinop','attraction'].includes(item.data.category)){
+            const bag=this.scene.packed102??={};
+            (bag[item.type]??=[]).push({loads:item.loads,uses:item.totalUses,revenue:item.totalRevenue,
+                charge:Math.max(0,(item.chargedUntil||0)-this.scene.time.now)});
+        }
+        if(item.power10){
+            const saved=this.scene.stored10??={};
+            (saved[item.type]??=[]).push({...item.power10});
         }
         this.placement.items = this.placement.items.filter(furniture => furniture !== item);
         item.destroy();
@@ -411,74 +424,19 @@ export default class BuildSystem {
         this.scene.luxurySystem?.update();
         this.scene.productUI?.refresh();
         this.scene.saveSystem?.save(false);
-        this.scene.showMessage('Furniture stored in Inventory!');
+        this.scene.showMessage('Eşya envantere kaldırıldı!');
         return true;
     }
 
     getSellPrice() {
         if (!this.selected) return 0;
-
+        if(this.selected.data.boost10)return this.selected.data.price;
         return Math.floor(
             this.selected.data.price * 0.5
         );
     }
 
-    sellSelected() {
-        if (!this.active || !this.selected) return;
-
-        const item = this.selected;
-        const refund = this.getSellPrice();
-
-        if (
-            !window.confirm(
-                `Sell ${item.data.name} for ${refund} coins?`
-            )
-        ) {
-            return;
-        }
-
-        // Return remaining products to the warehouse.
-        if (ProductData[item.type] && item.stock > 0) {
-            const inventory = this.scene.inventory;
-
-            const quantity = Math.min(
-                item.stock,
-                inventory.getAvailableSpace(inventory.getFurnitureStorageKey(item))
-            );
-
-            if (quantity < item.stock) {
-                this.scene.showMessage(
-                    'Not enough warehouse space to sell!'
-                );
-
-                return;
-            }
-
-            if (!inventory.addStock(
-                inventory.getFurnitureStorageKey(item),
-                quantity
-            )) {
-                return;
-            }
-        }
-
-        this.placement.items =
-            this.placement.items.filter(
-                furniture => furniture !== item
-            );
-
-        item.destroy();
-
-        this.economy.earn(refund);
-
-        this.clearSelection();
-
-        this.scene.productUI.refresh();
-
-        this.scene.showMessage(
-            `Furniture sold! +${refund} coins`
-        );
-    }
+    sellSelected() { return false; }
 
     getExpansionCost() {
         return Math.floor(
@@ -507,7 +465,7 @@ export default class BuildSystem {
             newHeight > this.maxMapSize
         ) {
             this.scene.showMessage(
-                'Maximum market size reached!'
+                'Market en büyük boyutuna ulaştı!'
             );
 
             return;
@@ -517,7 +475,7 @@ export default class BuildSystem {
 
         if (!this.economy.spend(cost)) {
             this.scene.showMessage(
-                'Not enough coins!'
+                'Yeterli jeton yok!'
             );
 
             return;
@@ -541,7 +499,7 @@ export default class BuildSystem {
         this.notify();
 
         this.scene.showMessage(
-            `Market expanded to ${newWidth / 2} × ${newHeight / 2}!`
+            `Market genişletildi! ${newWidth / 2} × ${newHeight / 2}`
         );
     }
 
@@ -557,3 +515,11 @@ export default class BuildSystem {
         }
     }
 }
+
+
+
+
+
+
+
+

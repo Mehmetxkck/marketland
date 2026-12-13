@@ -1,0 +1,762 @@
+#classic-warehouse[hidden] {
+    display: none !important;
+}
+
+#classic-warehouse {
+    position: fixed;
+    inset: 0;
+    z-index: 30000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .32);
+    font-family: Arial, sans-serif;
+    color: #385565;
+    font-weight: 700;
+}
+
+#classic-warehouse * {
+    box-sizing: border-box;
+}
+
+.cw-window {
+    position: relative;
+    width: min(580px, 83vw);
+    padding: 25px 25px 22px;
+    background: #edf7ff;
+    border: 4px solid white;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px #0003;
+}
+
+#classic-warehouse h2 {
+    color: #ffc32d;
+    font-size: 29px;
+    font-weight: 1000;
+    text-align: center;
+    margin: 0;
+    text-shadow:
+        -1px -1px 0 #865014,
+        1px -1px 0 #865014,
+        -1px 1px 0 #865014,
+        1px 2px 0 #865014;
+}
+
+.cw-window > h2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+#classic-warehouse button {
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    border-radius: 4px;
+    color: white;
+    text-shadow: 0 1px 2px #0008;
+}
+
+#classic-warehouse button:disabled {
+    cursor: default;
+    filter: grayscale(1);
+    opacity: .6;
+}
+
+#classic-warehouse button:not(:disabled):hover {
+    filter: brightness(1.12);
+}
+
+.cw-close {
+    position: absolute;
+    right: -14px;
+    top: -15px;
+    z-index: 5;
+    width: 31px;
+    height: 31px;
+    border: 3px solid #7195aa;
+    border-radius: 50% !important;
+    background: #eaf8ff;
+    color: #7195aa !important;
+    font-size: 25px;
+    line-height: 20px;
+    padding: 0;
+    text-shadow: none !important;
+}
+
+.cw-content {
+    position: relative;
+    min-height: 345px;
+    height: min(345px, 55vh);
+    background: #a8c7d5;
+    border-radius: 8px;
+    padding: 22px 24px 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cw-grid {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 15px 7px;
+}
+
+.cw-product {
+    position: relative;
+    background: #f8f8f2;
+    border: 1px solid #aab6ba;
+    border-radius: 6px;
+    box-shadow: 1px 2px 1px #0002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 15px 6px 18px;
+    gap: 5px;
+}
+
+.cw-quantity {
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    font-size: 13px;
+}
+
+.cw-product-image {
+    width: 75px;
+    height: 58px;
+    object-fit: contain;
+}
+
+.cw-product-fallback {
+    font-size: 39px;
+    line-height: 58px;
+}
+
+.cw-product strong {
+    font-size: 13px;
+    text-align: center;
+}
+
+.cw-actions {
+    position: absolute;
+    bottom: -7px;
+    left: 6px;
+    right: 6px;
+    display: flex;
+    gap: 3px;
+}
+
+.cw-actions button {
+    flex: 1;
+    height: 24px;
+    font-size: 12px;
+}
+
+.cw-actions button:first-child,
+.cw-upgrade,
+.cw-dialog-actions button {
+    background: linear-gradient(
+        #9ce951,
+        #55b92a
+    );
+    border: 1px solid #498b27;
+}
+
+.cw-actions button:last-child {
+    background: linear-gradient(
+        #a18ad5,
+        #6d55a7
+    );
+    border: 1px solid #61538c;
+}
+
+.cw-empty {
+    background: #fff;
+    border: 1px solid #c4d0d4;
+    border-radius: 7px;
+    width: 78%;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 12px;
+    font-size: 15px;
+    box-shadow: 1px 2px 2px #0003;
+}
+
+.cw-navigation {
+    position: absolute;
+    top: 42%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 3;
+}
+
+.cw-left {
+    left: -44px;
+}
+
+.cw-right {
+    right: -44px;
+}
+
+.cw-navigation button {
+    background: linear-gradient(
+        #ffdc58,
+        #eaa51b
+    );
+    border: 2px solid #c39223;
+    width: 36px;
+    height: 58px;
+    font-size: 29px;
+}
+
+.cw-navigation button:last-child {
+    width: 29px;
+    height: 27px;
+    font-size: 23px;
+    line-height: 20px;
+}
+
+.cw-page {
+    position: absolute;
+    right: 12px;
+    bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+}
+
+.cw-page span {
+    background: #608da5;
+    color: white;
+    border: 2px solid #47758e;
+    border-radius: 4px;
+    padding: 4px 12px;
+}
+
+.cw-footer {
+    padding-top: 12px;
+    font-size: 13px;
+}
+
+.cw-capacity-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+}
+
+.cw-capacity {
+    position: relative;
+    flex: 1;
+    height: 24px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ccd5e5;
+}
+
+.cw-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: #79b82b;
+    border-radius: 5px;
+}
+
+.cw-capacity span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    text-shadow:
+        -1px -1px #735a43,
+        1px 1px #735a43,
+        1px -1px #735a43,
+        -1px 1px #735a43;
+}
+
+.cw-upgrade {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 7px;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.cw-upgrade img {
+    width: 29px;
+    height: 29px;
+    object-fit: contain;
+}
+
+.cw-dialog-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0005;
+    z-index: 10;
+}
+
+.cw-dialog {
+    width: min(420px, 80vw);
+    padding: 14px 20px 20px;
+    background: #edf7ff;
+    border: 4px solid white;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px #0003;
+}
+
+.cw-dialog-message {
+    margin: 12px 0;
+    padding: 25px 18px;
+    background: #a8c7d5;
+    border-radius: 6px;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.cw-dialog-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cw-dialog-actions button {
+    min-width: 100px;
+    padding: 8px 12px;
+}
+
+/* Original Warehouse visual corrections */
+
+html body #classic-warehouse .cw-close {
+    width: 31px !important;
+    min-width: 31px !important;
+    max-width: 31px !important;
+    height: 31px !important;
+    min-height: 31px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 3px solid #7195aa !important;
+    background: #edf8ff !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    right: -14px;
+    top: -14px;
+}
+
+html body #classic-warehouse .cw-navigation {
+    width: 36px !important;
+    top: 42%;
+    gap: 4px;
+}
+
+html body #classic-warehouse .cw-left {
+    left: -44px !important;
+}
+
+html body #classic-warehouse .cw-right {
+    right: -44px !important;
+}
+
+html body #classic-warehouse .cw-navigation button {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 58px !important;
+    padding: 0 !important;
+    flex: none !important;
+    box-shadow: 0 2px 1px #0003 !important;
+}
+
+html body #classic-warehouse .cw-navigation button:last-child {
+    width: 29px !important;
+    min-width: 29px !important;
+    max-width: 29px !important;
+    height: 27px !important;
+}
+
+html body #classic-warehouse .cw-navigation button:disabled {
+    background: linear-gradient(
+        #eeeeee,
+        #bcbcbc
+    ) !important;
+    border-color: #969696 !important;
+    opacity: 1 !important;
+}
+
+html body #classic-warehouse .cw-actions button {
+    min-width: 0 !important;
+    width: auto !important;
+    padding: 0 4px !important;
+}
+
+html body #classic-warehouse .cw-upgrade {
+    min-width: 0 !important;
+    width: auto !important;
+}
+
+
+/* Original Marketland typography and flat buttons */
+
+html body #classic-warehouse,
+html body #classic-warehouse * {
+    text-shadow: none !important;
+    box-shadow: none !important;
+}
+
+/* Window title */
+
+html body #classic-warehouse h2 {
+    color: #ffc52b !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 3px #80501b;
+    paint-order: stroke fill;
+    letter-spacing: -0.5px;
+}
+
+/* Remove button bottom shadows */
+
+html body #classic-warehouse button,
+html body #classic-warehouse button:hover,
+html body #classic-warehouse button:active,
+html body #classic-warehouse button:disabled {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transform: none !important;
+    font-weight: 900 !important;
+    border-bottom-width: 1px !important;
+    -webkit-text-stroke: 1.8px #426b25;
+    paint-order: stroke fill;
+}
+
+/* Green buttons */
+
+html body #classic-warehouse .cw-actions button:first-child,
+html body #classic-warehouse .cw-upgrade,
+html body #classic-warehouse .cw-dialog-actions button {
+    background: linear-gradient(
+        to bottom,
+        #91d64c,
+        #65b82d
+    ) !important;
+    border: 1px solid #57952e !important;
+    -webkit-text-stroke: 1.8px #426b25;
+}
+
+/* Purple Sell All buttons */
+
+html body #classic-warehouse .cw-actions button:last-child {
+    background: linear-gradient(
+        to bottom,
+        #9a87ce,
+        #7762b0
+    ) !important;
+    border: 1px solid #66528e !important;
+    -webkit-text-stroke: 1.8px #514177;
+}
+
+/* Navigation buttons */
+
+html body #classic-warehouse .cw-navigation button {
+    -webkit-text-stroke: 2px #ad801f;
+    paint-order: stroke fill;
+    border-bottom-width: 2px !important;
+}
+
+html body #classic-warehouse .cw-navigation button:disabled {
+    -webkit-text-stroke: 2px #969696;
+}
+
+/* Close button */
+
+html body #classic-warehouse .cw-close {
+    -webkit-text-stroke: 0 !important;
+    border: 3px solid #7195aa !important;
+}
+
+/* Product names and quantities */
+
+html body #classic-warehouse .cw-product strong,
+html body #classic-warehouse .cw-quantity {
+    color: #385565 !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 0.65px #385565;
+    paint-order: stroke fill;
+}
+
+/* Empty stock message */
+
+html body #classic-warehouse .cw-empty,
+html body #classic-warehouse .cw-dialog-message {
+    font-weight: 900 !important;
+    -webkit-text-stroke: 0.65px #385565;
+    paint-order: stroke fill;
+}
+
+/* Stockroom Capacity label */
+
+html body #classic-warehouse .cw-footer > strong {
+    font-weight: 900 !important;
+    -webkit-text-stroke: 0.65px #385565;
+    paint-order: stroke fill;
+}
+
+/* Capacity counter */
+
+html body #classic-warehouse .cw-capacity span {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 2.8px #85613b;
+    paint-order: stroke fill;
+    text-shadow: none !important;
+}
+
+/* Page label */
+
+html body #classic-warehouse .cw-page {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 2px #527486;
+    paint-order: stroke fill;
+}
+
+/* Page number */
+
+html body #classic-warehouse .cw-page span {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 1.5px #426779;
+    paint-order: stroke fill;
+}
+
+/* Flat product cards */
+
+html body #classic-warehouse .cw-product,
+html body #classic-warehouse .cw-empty {
+    box-shadow: none !important;
+}
+
+
+/* Original Marketland pagination and typography */
+
+/* Reserve separate space for pagination */
+
+html body #classic-warehouse .cw-content {
+    padding-bottom: 52px !important;
+}
+
+html body #classic-warehouse .cw-grid {
+    row-gap: 15px !important;
+}
+
+/* Page indicator */
+
+html body #classic-warehouse .cw-page {
+    right: 12px !important;
+    bottom: 7px !important;
+    height: 28px !important;
+    gap: 5px !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 3px #527486 !important;
+    paint-order: stroke fill !important;
+}
+
+html body #classic-warehouse .cw-page span {
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 2.5px #426779 !important;
+    paint-order: stroke fill !important;
+}
+
+/* Main title */
+
+html body #classic-warehouse h2 {
+    font-size: 29px !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 4.5px #80501b !important;
+    paint-order: stroke fill !important;
+    letter-spacing: 0 !important;
+}
+
+/* Green buttons */
+
+html body #classic-warehouse .cw-actions button:first-child,
+html body #classic-warehouse .cw-upgrade,
+html body #classic-warehouse .cw-dialog-actions button {
+    font-weight: 900 !important;
+    -webkit-text-stroke: 3px #426b25 !important;
+    paint-order: stroke fill !important;
+}
+
+/* Purple buttons */
+
+html body #classic-warehouse .cw-actions button:last-child {
+    font-weight: 900 !important;
+    -webkit-text-stroke: 3px #514177 !important;
+    paint-order: stroke fill !important;
+}
+
+/* Product names and quantities */
+
+html body #classic-warehouse .cw-product strong,
+html body #classic-warehouse .cw-quantity {
+    font-weight: 900 !important;
+    -webkit-text-stroke: 1px #385565 !important;
+    paint-order: stroke fill !important;
+}
+
+/* Stockroom Capacity label */
+
+html body #classic-warehouse .cw-footer > strong {
+    font-weight: 900 !important;
+    -webkit-text-stroke: 1px #385565 !important;
+    paint-order: stroke fill !important;
+}
+
+/* Capacity numbers */
+
+html body #classic-warehouse .cw-capacity span {
+    font-size: 17px !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 4px #85613b !important;
+    paint-order: stroke fill !important;
+}
+
+/* Dialog and empty stock text */
+
+html body #classic-warehouse .cw-empty,
+html body #classic-warehouse .cw-dialog-message {
+    font-weight: 900 !important;
+    -webkit-text-stroke: 1px #385565 !important;
+    paint-order: stroke fill !important;
+}
+
+/* Navigation arrows */
+
+html body #classic-warehouse .cw-navigation button {
+    -webkit-text-stroke: 3px #ad801f !important;
+    paint-order: stroke fill !important;
+}
+
+html body #classic-warehouse .cw-navigation button:disabled {
+    -webkit-text-stroke: 3px #969696 !important;
+}
+
+/* No shadows */
+
+html body #classic-warehouse,
+html body #classic-warehouse * {
+    text-shadow: none !important;
+    box-shadow: none !important;
+}
+
+
+/* Original pagination alignment */
+
+html body #classic-warehouse .cw-page {
+    right: 12px !important;
+    bottom: -12px !important;
+    height: 24px !important;
+    gap: 4px !important;
+    z-index: 5 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+html body #classic-warehouse .cw-page span {
+    width: 52px !important;
+    min-width: 52px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    border: 2px solid #47758e !important;
+    border-radius: 3px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    background: #608da5 !important;
+    box-shadow: none !important;
+}
+
+html body #classic-warehouse .cw-content {
+    padding-bottom: 38px !important;
+    overflow: visible !important;
+}
+
+html body #classic-warehouse .cw-footer {
+    padding-top: 17px !important;
+}
+
+
+/* Original Product Card positioning */
+
+html body #classic-warehouse .cw-upgrade {
+    position: relative !important;
+    padding-left: 18px !important;
+    padding-right: 8px !important;
+    margin-left: 15px !important;
+    overflow: visible !important;
+}
+
+html body #classic-warehouse .cw-upgrade img {
+    position: absolute !important;
+    left: -17px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 34px !important;
+    height: 34px !important;
+    object-fit: contain !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+}
+
+
+/* Serve text outline */
+
+html body #classic-warehouse .cw-actions button:first-child {
+    -webkit-text-stroke: 6px #426b25 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+}
+
+/* Sell All text outline */
+
+html body #classic-warehouse .cw-actions button:last-child {
+    -webkit-text-stroke: 6px #514177 !important;
+    paint-order: stroke fill !important;
+    text-shadow: none !important;
+}
+
+
+html body #classic-warehouse .cw-actions button:first-child {
+    -webkit-text-stroke: 5px #426b25 !important;
+}
+
+html body #classic-warehouse .cw-actions button:last-child {
+    -webkit-text-stroke: 5px #514177 !important;
+}
+

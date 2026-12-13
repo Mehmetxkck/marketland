@@ -140,7 +140,7 @@ export default class ShopperCardSystem {
 
         if (this.amount <= 0) {
             this.scene.showMessage(
-                'No Shopper Cards available!'
+                'Müşteri Kartın kalmadı!'
             );
 
             return;
@@ -151,7 +151,7 @@ export default class ShopperCardSystem {
             this.scene.buildSystem?.pending
         ) {
             this.scene.showMessage(
-                'Finish building first.'
+                'Önce inşa modundan çık.'
             );
 
             return;
@@ -173,7 +173,7 @@ export default class ShopperCardSystem {
             'crosshair';
 
         this.scene.showMessage(
-            'Select a customer to use a Shopper Card.'
+            'Müşteri Kartını kullanmak için bir müşteri seç.'
         );
 
         this.ui.refresh();
@@ -205,7 +205,7 @@ export default class ShopperCardSystem {
     useCard(customer) {
         if (!this.canUseCard(customer)) {
             this.scene.showMessage(
-                'Cannot use a card on this customer.'
+                'Bu müşteri için kart kullanılamaz.'
             );
 
             return false;
@@ -363,7 +363,7 @@ export default class ShopperCardSystem {
             this.addCards(reward);
 
             this.scene.showMessage(
-                `🎫 +${reward} Shopper Cards!`
+                `🎫 +${reward} Müşteri Kartı!`
             );
         }
 

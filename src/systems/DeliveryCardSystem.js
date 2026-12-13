@@ -147,7 +147,7 @@ export default class DeliveryCardSystem {
     useProductCard(item) {
         if (!this.canUseProductCard(item)) {
             this.scene.showMessage(
-                'Product Card cannot be used here.'
+                'Ürün Kartı burada kullanılamaz.'
             );
 
             return false;
@@ -186,7 +186,7 @@ export default class DeliveryCardSystem {
         );
 
         this.scene.showMessage(
-            `Product Card used! ${quantity} products added.`
+            `Ürün Kartı kullanıldı! ${quantity} ürün eklendi.`
         );
 
         this.cancelSelection();
@@ -228,7 +228,7 @@ export default class DeliveryCardSystem {
             !this.canUseQuickDeliveryCard(order)
         ) {
             this.scene.showMessage(
-                'Quick Delivery Card cannot be used.'
+                'Hızlı Teslimat Kartı kullanılamaz.'
             );
 
             return false;
@@ -258,11 +258,12 @@ export default class DeliveryCardSystem {
 
         this.statistics.secondsSaved +=
             savedSeconds;
+        this.scene.saveSystem?.save(false);
 
         this.delivery.notify();
 
         this.scene.showMessage(
-            'Quick Delivery Card used!'
+            'Hızlı Teslimat Kartı kullanıldı!'
         );
 
         this.ui.refresh();
@@ -310,7 +311,7 @@ export default class DeliveryCardSystem {
 
         if (this.isBuildMode()) {
             this.scene.showMessage(
-                'Finish building first.'
+                'Önce inşa modundan çık.'
             );
 
             return;
@@ -318,7 +319,7 @@ export default class DeliveryCardSystem {
 
         if (this.getAmount('product') <= 0) {
             this.scene.showMessage(
-                'No Product Cards available.'
+                'Ürün Kartın kalmadı.'
             );
 
             return;
@@ -336,7 +337,7 @@ export default class DeliveryCardSystem {
             'crosshair';
 
         this.scene.showMessage(
-            'Select a product shelf.'
+            'Bir ürün reyonu seç.'
         );
 
         this.ui.refresh();
@@ -345,7 +346,7 @@ export default class DeliveryCardSystem {
     openQuickDeliveryPanel() {
         if (this.isBuildMode()) {
             this.scene.showMessage(
-                'Finish building first.'
+                'Önce inşa modundan çık.'
             );
 
             return;
@@ -444,7 +445,7 @@ export default class DeliveryCardSystem {
 
                 if (!item) {
                     this.scene.showMessage(
-                        'Select a product shelf.'
+                        'Bir ürün reyonu seç.'
                     );
 
                     return;
@@ -452,7 +453,7 @@ export default class DeliveryCardSystem {
 
                 if (!ProductData[item.type]) {
                     this.scene.showMessage(
-                        'This item does not hold products.'
+                        'Bu eşyaya ürün yerleştirilemez.'
                     );
 
                     return;
@@ -462,7 +463,7 @@ export default class DeliveryCardSystem {
                     item.stock >= item.data.capacity
                 ) {
                     this.scene.showMessage(
-                        'This shelf is already full.'
+                        'Bu reyon zaten dolu.'
                     );
 
                     return;
@@ -548,7 +549,7 @@ export default class DeliveryCardSystem {
         );
 
         this.scene.showMessage(
-            `Level rewards: +${productReward} Product Cards, +${quickReward} Quick Delivery Cards!`
+            `Seviye ödülleri · +${productReward} Ürün Kartı, +${quickReward} Hızlı Teslimat Kartı!`
         );
     }
 

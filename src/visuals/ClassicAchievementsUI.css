@@ -310,3 +310,641 @@
 
 
 .ca-claim { background: #79ae35; color: white; border: 1px solid #487b1c; border-radius: 5px; font-weight: bold; cursor: pointer; padding: 4px 12px; }
+
+
+/* MARKETLAND 9.2.2 */
+
+#classic-achievements {
+    font-family: Fredoka, Arial, sans-serif;
+}
+
+#classic-achievements .ca-window {
+    width: min(820px, 94vw);
+    background: #e4edff;
+    border: 6px solid white;
+    border-radius: 14px;
+}
+
+#classic-achievements .ca-window h1,
+#classic-achievements .ca-window h2 {
+    font-family: Fredoka, Arial, sans-serif;
+    color: #ffcb23;
+    font-weight: 700;
+    -webkit-text-stroke: 3px #854100;
+    paint-order: stroke fill;
+}
+
+#classic-achievements .ca-ok {
+    color: #94bd2e;
+    font: 900 65px/1 Arial;
+    margin-right: 10px;
+}
+
+#classic-achievements .ca-achievement {
+    background: #f7f6f1;
+    min-height: 84px;
+}
+
+#classic-achievements .ca-list,
+#classic-achievements .ca-summary {
+    background: #a1bdcb;
+}
+
+#classic-achievements .ca-progress[hidden] {
+    display: none !important;
+}
+
+#classic-achievements .ca-arrows button {
+    background: linear-gradient(
+        #ffdb43,
+        #f6b300
+    );
+
+    border: 2px solid #ad7700;
+
+    width: 35px;
+    height: 65px;
+
+    font-weight: 900;
+    font-size: 30px;
+
+    cursor: pointer;
+
+    color: white;
+
+    text-shadow: 0 2px 2px #765500;
+}
+
+#classic-achievements .ca-arrows button:disabled {
+    background: linear-gradient(#ddd, #aaa);
+    border-color: #888;
+    cursor: default;
+}
+
+#classic-achievements .ca-arrows button:first-child,
+#classic-achievements .ca-arrows button:last-child {
+    height: 37px;
+}
+
+#classic-achievements .ca-claim {
+    background: linear-gradient(#a6db4c, #49941b);
+    padding: 5px 15px;
+    font-family: Fredoka, Arial, sans-serif;
+    border: 2px solid #487619;
+}
+
+/* COLLECTION WINDOW */
+
+#mlAlbum {
+    position: fixed;
+    inset: 0;
+
+    margin: auto;
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+
+    width: min(820px, 88vw, 125dvh);
+
+    max-width: none;
+    max-height: none;
+
+    overflow: visible;
+
+    color: #345465;
+
+    font-family: Fredoka, Arial, sans-serif;
+    font-weight: 600;
+
+    container-type: inline-size;
+}
+
+#mlAlbum::backdrop {
+    background: rgba(0, 0, 0, .38);
+}
+
+#mlAlbum * {
+    box-sizing: border-box;
+}
+
+#mlAlbum main {
+    position: relative;
+
+    border: .75cqw solid white;
+    border-radius: 1.6cqw;
+
+    background: #e4edff;
+
+    padding: 5cqw 4cqw 4cqw;
+
+    box-shadow: 0 1cqw 2cqw #0004;
+}
+
+#mlAlbum main::before {
+    content: "";
+
+    position: absolute;
+    inset: 4cqw;
+
+    border-radius: 1.3cqw;
+    background: #a1bdcb;
+
+    pointer-events: none;
+}
+
+#mlAlbum h2 {
+    position: absolute;
+
+    top: .3cqw;
+    left: 0;
+    right: 0;
+
+    margin: 0;
+
+    text-align: center;
+
+    color: #ffca23;
+
+    font-family: Fredoka, Arial, sans-serif;
+    font-size: 4.9cqw;
+    font-weight: 700;
+
+    paint-order: stroke fill;
+    -webkit-text-stroke: .65cqw #844000;
+
+    text-shadow: 0 .35cqw #804000;
+
+    z-index: 2;
+}
+
+#mlAlbum button {
+    cursor: pointer;
+    font-family: Fredoka, Arial, sans-serif;
+    font-weight: 600;
+    min-width: 0;
+    min-height: 0;
+    box-shadow: none;
+}
+
+#mlAlbum button[data-go="x"] {
+    position: absolute;
+
+    top: -2.6cqw;
+    right: -2.6cqw;
+
+    width: 5.5cqw;
+    height: 5.5cqw;
+
+    background: none;
+
+    padding: 0;
+    border: 0;
+
+    z-index: 5;
+}
+
+#mlAlbum button[data-go="x"] img {
+    width: 100%;
+    height: 100%;
+}
+
+#mlAlbum section {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: 1fr 20cqw;
+    align-items: center;
+
+    gap: 2cqw;
+
+    min-height: 24cqw;
+
+    padding: 2cqw 2.8cqw 1cqw;
+}
+
+#mlAlbum .ml-set {
+    min-width: 0;
+}
+
+#mlAlbum .ml-set b {
+    display: block;
+
+    margin-bottom: .7cqw;
+
+    color: #ffca23;
+
+    font-size: 2.8cqw;
+    font-weight: 700;
+
+    paint-order: stroke fill;
+    -webkit-text-stroke: .45cqw #874100;
+
+    text-shadow: 0 .2cqw #764000;
+}
+
+#mlAlbum nav {
+    display: flex;
+    gap: .8cqw;
+}
+
+#mlAlbum nav button {
+    flex: 1;
+
+    padding: 0;
+    border: 0;
+
+    background: transparent;
+
+    color: white;
+
+    font-size: 1.52cqw;
+
+    text-shadow: 0 .15cqw .15cqw #456779;
+}
+
+#mlAlbum nav button span {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    aspect-ratio: 1;
+
+    margin-bottom: .45cqw;
+
+    background: #faf9f4;
+
+    border-radius: 1.1cqw;
+
+    box-shadow: .15cqw .25cqw #536c79;
+
+    font-size: 6.7cqw;
+}
+
+#mlAlbum nav button span small {
+    position: absolute;
+
+    top: .6cqw;
+    right: .65cqw;
+
+    color: #345363;
+
+    font-size: 1.65cqw;
+    font-weight: 700;
+
+    text-shadow: none;
+}
+
+#mlAlbum nav button span small.ml-missing {
+    color: #e52c1e;
+}
+
+#mlAlbum nav button span i {
+    position: absolute;
+
+    bottom: -.3cqw;
+    right: .4cqw;
+
+    color: #69be37;
+
+    font: 900 4.5cqw/1 Arial;
+
+    paint-order: stroke fill;
+    -webkit-text-stroke: .35cqw #36761e;
+}
+
+#mlAlbum aside {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: .7cqw;
+
+    text-align: center;
+
+    font-size: 1.65cqw;
+}
+
+#mlAlbum aside img {
+    display: block;
+
+    margin: 0 auto .6cqw;
+
+    width: 6.1cqw;
+    height: 6.1cqw;
+
+    object-fit: contain;
+}
+
+#mlAlbum aside button,
+#mlAlbum footer button {
+    background: linear-gradient(
+        #a6df56,
+        #4c991e
+    );
+
+    border: .23cqw solid #46751b;
+    border-radius: .65cqw;
+
+    color: white;
+
+    height: 3.9cqw;
+
+    font-size: 1.9cqw;
+
+    text-shadow: 0 .2cqw .2cqw #345129;
+
+    padding: 0 1cqw;
+}
+
+#mlAlbum aside button {
+    grid-column: 1 / -1;
+    margin-top: 1cqw;
+}
+
+#mlAlbum aside button:disabled {
+    background: linear-gradient(#dadada, #999);
+    border-color: #888;
+    cursor: default;
+}
+
+#mlAlbum .arrow {
+    position: absolute;
+
+    width: 5.7cqw;
+
+    padding: 0;
+
+    display: grid;
+    place-items: center;
+
+    background: linear-gradient(
+        #ffdb31,
+        #ffb600
+    );
+
+    border: .35cqw solid #af7800;
+    border-radius: .9cqw;
+
+    color: white;
+
+    font: 900 5cqw/.8 Arial;
+
+    text-shadow: 0 .2cqw .2cqw #825900;
+
+    z-index: 4;
+}
+
+#mlAlbum .arrow:disabled {
+    background: linear-gradient(#ddd, #aaa);
+    border-color: #888;
+    cursor: default;
+}
+
+#mlAlbum footer {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 1.5cqw;
+
+    padding: 1cqw 2cqw;
+
+    color: white;
+
+    font-size: 1.7cqw;
+
+    text-shadow: 0 .2cqw .2cqw #345263;
+}
+
+#mlAlbum footer strong {
+    white-space: nowrap;
+
+    background: linear-gradient(
+        #83a9c1,
+        #426c83
+    );
+
+    padding: .7cqw 1.2cqw;
+
+    border-radius: .6cqw;
+}
+
+#mlAlbum button:not(:disabled):hover {
+    filter: brightness(1.12);
+}
+
+
+/* MARKETLAND COLLECTION 925 */
+
+#mlAlbum {
+    width: min(820px, 88vw, 125dvh) !important;
+}
+
+#mlAlbum main {
+    position: relative !important;
+
+    display: grid !important;
+
+    grid-template-columns: 1fr !important;
+
+    grid-template-rows:
+        24cqw
+        24cqw
+        5cqw !important;
+
+    align-content: start !important;
+
+    height: 65cqw !important;
+    min-height: 65cqw !important;
+    max-height: 65cqw !important;
+
+    padding: 6cqw 4cqw 4cqw !important;
+
+    overflow: visible !important;
+}
+
+#mlAlbum main::before {
+    position: absolute !important;
+
+    top: 4cqw !important;
+    bottom: 4cqw !important;
+    left: 4cqw !important;
+    right: 4cqw !important;
+
+    background: #a1bdcb !important;
+
+    border-radius: 1.3cqw !important;
+}
+
+#mlAlbum main > section {
+    grid-column: 1 !important;
+
+    height: 24cqw !important;
+    min-height: 24cqw !important;
+
+    margin: 0 !important;
+
+    align-self: start !important;
+
+    padding: 1.5cqw 2.8cqw 1cqw !important;
+}
+
+#mlAlbum main > section:nth-of-type(1) {
+    grid-row: 1 !important;
+}
+
+#mlAlbum main > section:nth-of-type(2) {
+    grid-row: 2 !important;
+}
+
+#mlAlbum footer {
+    position: relative !important;
+
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+
+    inset: auto !important;
+
+    height: 5cqw !important;
+
+    display: flex !important;
+
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    padding: 0 2cqw !important;
+
+    margin: 0 !important;
+}
+
+#mlAlbum footer span {
+    flex: 1 !important;
+
+    text-align: left !important;
+
+    color: white !important;
+
+    font-size: 1.85cqw !important;
+
+    font-weight: 600 !important;
+
+    text-shadow:
+        0 .15cqw .25cqw #345566 !important;
+}
+
+#mlAlbum footer strong {
+    white-space: nowrap !important;
+
+    font-size: 1.85cqw !important;
+
+    padding: .8cqw 1.4cqw !important;
+
+    border: .2cqw solid #49687a !important;
+
+    border-radius: .6cqw !important;
+
+    background: linear-gradient(
+        #82a9bf,
+        #456b80
+    ) !important;
+}
+
+#mlAlbum button[data-go="shop"] {
+    display: none !important;
+}
+
+#mlAlbum .arrow {
+    position: absolute !important;
+
+    display: flex !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 5.6cqw !important;
+
+    min-width: 0 !important;
+    min-height: 0 !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    font-family: Arial, sans-serif !important;
+    font-weight: 900 !important;
+
+    border-radius: .8cqw !important;
+
+    line-height: 1 !important;
+
+    transform: none !important;
+
+    z-index: 10 !important;
+}
+
+#mlAlbum main > button.arrow:nth-of-type(2),
+#mlAlbum main > button.arrow:nth-of-type(4) {
+    top: 23cqw !important;
+    height: 11cqw !important;
+    font-size: 6cqw !important;
+}
+
+#mlAlbum main > button.arrow:nth-of-type(3),
+#mlAlbum main > button.arrow:nth-of-type(5) {
+    top: 35.3cqw !important;
+    height: 5.5cqw !important;
+    font-size: 4.5cqw !important;
+}
+
+#mlAlbum .arrow:not(:disabled) {
+    background: linear-gradient(
+        #ffdf36,
+        #f5ad00
+    ) !important;
+
+    border: .3cqw solid #a86b00 !important;
+
+    opacity: 1 !important;
+}
+
+#mlAlbum .arrow:disabled {
+    background: linear-gradient(
+        #e2e2e2,
+        #a6a6a6
+    ) !important;
+
+    border-color: #888 !important;
+
+    opacity: .85 !important;
+}
+
+#mlAlbum nav button span small {
+    font-size: 1.55cqw !important;
+    font-weight: 700 !important;
+}
+
+#mlAlbum nav button span {
+    overflow: hidden !important;
+}
+
+#mlAlbum aside button:not(:disabled) {
+    background: linear-gradient(
+        #ffd83c,
+        #ee9200
+    ) !important;
+
+    border-color: #a45a00 !important;
+    color: white !important;
+}
+
+#mlAlbum .ml-set b {
+    font-size: 2.9cqw !important;
+}
+
+#mlAlbum nav button {
+    overflow-wrap: anywhere !important;
+}

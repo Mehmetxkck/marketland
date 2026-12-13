@@ -108,13 +108,13 @@ const ICONS = {
 };
 
 const TOOLTIPS = {
-    'shop-button': 'Buy shelves and checkout counters',
-    'products-button': 'Manage stock and supplier orders',
-    'decorate-button': 'Decorate your market and earn luxury points',
-    'build-button': 'Move furniture and expand your market',
-    'quests-button': 'Complete quests and collect rewards',
-    'advertising-button': 'Attract more customers with advertising',
-    'save-game-button': 'Save and manage your market progress'
+    'shop-button': 'Koleksiyon',
+    'products-button': 'Stokları ve siparişleri yönet',
+    'decorate-button': 'Marketini dekore et ve lüks puanı kazan',
+    'build-button': 'Eşyaları taşı ve marketini genişlet',
+    'quests-button': 'Başarıların',
+    'advertising-button': 'Reklam vererek daha fazla müşteri çek',
+    'save-game-button': 'Oyunu kaydet ve kayıtları yönet'
 };
 
 function createSVG(id) {

@@ -1,3 +1,5 @@
+// ML10.2
+import {frames102} from '../config/Surfaces102.js';
 import { WallDecorationData } from '../config/WallDecorationData.js';
 import { GameConfig } from '../config/GameConfig.js';
 
@@ -252,7 +254,9 @@ export function restoreWallLayout(data) {
         return false;
     }
 
+    delete wallLayout.door.model102;
     Object.assign(wallLayout.door, {
+        ...(frames102[data.door.model102]?.kind==='doors'?{model102:data.door.model102}:{}),
         side: data.door.side,
         position: data.door.position,
         width: 2
@@ -267,6 +271,7 @@ export function restoreWallLayout(data) {
     }));
 
     wallLayout.windows = data.windows.map(item => ({
+        ...(frames102[item.model102]?.kind==='windows'?{model102:item.model102}:{}),
         id: item.id,
         side: item.side,
         position: item.position,
@@ -275,3 +280,5 @@ export function restoreWallLayout(data) {
 
     return true;
 }
+
+

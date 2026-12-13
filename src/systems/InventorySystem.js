@@ -13,19 +13,14 @@ import {
 
 export default class InventorySystem {
     constructor() {
-        this.capacity = 500;
+        this.capacity = 10000;
         this.stock = {};
 
         for (const type of this.getStorageKeys()) {
             this.stock[type] = 0;
         }
 
-        Object.assign(this.stock, {
-            shelf: 30,
-            fruit: 20,
-            fridge: 20,
-            bakery: 20
-        });
+
 
         this.reserved = 0;
         this.reservedByType = Object.create(null);
@@ -68,15 +63,11 @@ export default class InventorySystem {
     }
 
     getCapacity(type = null) {
-        return this.getIndependentProduct(type)
-            ?.warehouseCapacity ?? this.capacity;
+        return this.capacity;
     }
 
     getTotalCapacity() {
-        return this.capacity +
-            Object.values(ProductCatalog)
-                .reduce((total, product) =>
-                    total + product.warehouseCapacity, 0);
+        return this.capacity;
     }
 
     getTotalStock() {
@@ -86,43 +77,19 @@ export default class InventorySystem {
     }
 
     getSharedStock() {
-        return Object.entries(this.stock)
-            .filter(([type]) =>
-                !this.hasIndependentCapacity(type))
-            .reduce((total, [, quantity]) =>
-                total + quantity, 0);
+        return this.getTotalStock();
     }
 
     getSharedReserved() {
-        const independent = Object.entries(
-            this.reservedByType
-        )
-            .filter(([type]) =>
-                this.hasIndependentCapacity(type))
-            .reduce((total, [, quantity]) =>
-                total + quantity, 0);
-
-        return Math.max(
-            0,
-            this.reserved - independent
-        );
+        return this.reserved;
     }
 
     getAvailableSpace(type = null) {
-        if (this.hasIndependentCapacity(type)) {
-            return Math.max(
-                0,
-                this.getCapacity(type) -
-                this.getStock(type) -
-                this.getReservedStock(type)
-            );
-        }
-
         return Math.max(
             0,
             this.capacity -
-            this.getSharedStock() -
-            this.getSharedReserved()
+            this.getTotalStock() -
+            this.reserved
         );
     }
 
@@ -143,22 +110,10 @@ export default class InventorySystem {
     }
 
     getUsagePercentage(type = null) {
-        if (this.hasIndependentCapacity(type)) {
-            return Math.min(
-                100,
-                (
-                    this.getStock(type) +
-                    this.getReservedStock(type)
-                ) / this.getCapacity(type) * 100
-            );
-        }
-
         return Math.min(
             100,
-            (
-                this.getSharedStock() +
-                this.getSharedReserved()
-            ) / this.capacity * 100
+            (this.getTotalStock() + this.reserved)
+            / this.capacity * 100
         );
     }
 
@@ -344,31 +299,13 @@ export default class InventorySystem {
 
     getStatistics() {
         return {
-            capacity: this.getTotalCapacity(),
+            capacity: this.capacity,
             totalStock: this.getTotalStock(),
             reserved: this.reserved,
-
-            availableSpace:
-                this.getAvailableSpace() +
-                Object.values(ProductCatalog)
-                    .reduce((total, product) =>
-                        total + this.getAvailableSpace(
-                            getProductStorageKey(product.id)
-                        ), 0),
-
-            usagePercentage: Math.min(
-                100,
-                (
-                    this.getTotalStock() +
-                    this.reserved
-                ) / this.getTotalCapacity() * 100
-            ),
-
+            availableSpace: this.getAvailableSpace(),
+            usagePercentage: this.getUsagePercentage(),
             products: { ...this.stock },
-
-            reservedByType: {
-                ...this.reservedByType
-            }
+            reservedByType: { ...this.reservedByType }
         };
     }
 

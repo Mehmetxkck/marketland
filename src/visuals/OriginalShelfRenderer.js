@@ -1,3 +1,11 @@
+// ML10.6
+
+// ML10.4
+
+// ML10.2
+
+// ML999
+
 import {
     getProduceSprite
 } from '../data/ProduceDisplays.js';
@@ -53,7 +61,7 @@ export function preloadOriginalShelves(scene) {
     }
 
     for (const category of OriginalShelfCatalog) {
-        if (EmptyShelfSprites.has(category.sprite) || ["stationery", "seafood", "bottle-display", "strawberry", "espresso", "golf", "jar-display", "mixer", "bedding", "poster-record", "board-game", "care-cart", "swimwear"].includes(category.sprite)) {
+        if (EmptyShelfSprites.has(category.sprite) || ["sut106","et106","kitap106","icecek106","stationery", "seafood", "bottle-display", "strawberry", "espresso", "golf", "jar-display", "mixer", "bedding", "poster-record", "board-game", "care-cart", "swimwear"].includes(category.sprite)) {
             for (let r=0;r<4;r++) {
                 const name = `${category.sprite}-${r}`;
                 scene.load.image(textureKey(name), textureURL(name));
@@ -78,7 +86,8 @@ function drawOriginalShelf(item) {
     }
 
     const produce = getProduceSprite(item.type, item.stock);
-    const rotation = ((item.rotation % 4) + 4) % 4;
+    const stationery104=['books','stationery'].includes(item.type);
+    const rotation = ((item.rotation % 4) + 4 + Number(stationery104)) % 4;
     const variant = `${data.originalSprite}-${rotation}`;
     const directional = item.scene.textures.exists(textureKey(variant));
     const emptyVariant = `${data.originalSprite}-empty-${rotation}`;
@@ -138,6 +147,13 @@ function drawOriginalShelf(item) {
         sprite.setScale(scale, scale);
     }
 
+    if(['kitchenAppliances','espresso','beauty','care-cart'].includes(item.type))sprite.setScale(sprite.scaleX*.7,sprite.scaleY*.7);
+    if(stationery104){
+        const ref=textureKey('bottle-display-'+rotation);
+        const image=item.scene.textures.exists(ref)?item.scene.textures.get(ref).getSourceImage():sprite;
+        const width=targetWidth*0.7;
+        sprite.setDisplaySize(width,width*image.height/Math.max(1,image.width));
+    }
     sprite.setPosition(
         position.x,
         position.y + (
@@ -170,13 +186,7 @@ function drawOriginalShelf(item) {
         item.stock ?? 0
     );
 
-    const ratio = stock / capacity;
-
-    const stockColor = ratio === 0
-        ? '#ff5555'
-        : ratio <= 0.25
-            ? '#ffcc44'
-            : '#ffffff';
+    const stockColor = stock > 0 ? '#ffffff' : '#ff5555';
 
     item.stockLabel
         .setVisible(true)

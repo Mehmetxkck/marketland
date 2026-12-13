@@ -1,3 +1,4 @@
+import { catalogTR } from '../visuals/CatalogTR.js';
 import {
     WallpaperCatalog,
     getWallpaperStock,
@@ -105,7 +106,7 @@ export default class WallpaperUI {
                         data-side="${side}"
                         data-wall-section="${index}"
                         style="background:${color}"
-                        title="${item.name}"
+                        title="${catalogTR(item.name)}"
                     >
                         ${index + 1}
                     </button>
@@ -121,7 +122,7 @@ export default class WallpaperUI {
 
         this.panel.innerHTML = `
             <div class="wp-title">
-                Wallpapers
+                                Duvar Kâğıtları
                 <button data-wall-action="close">✕</button>
             </div>
 
@@ -137,20 +138,20 @@ export default class WallpaperUI {
                             .padStart(6, '0')}">
                         </span>
 
-                        <strong>${item.name}</strong>
+                        <strong>${catalogTR(item.name)}</strong>
 
-                        <small>${item.price} coins / unit</small>
+                        <small>${item.price} jeton / adet</small>
 
                         <small>
-                            Inventory: ${getWallpaperStock(id)}
+                            Envanter: ${getWallpaperStock(id)}
                         </small>
                     </button>
                 `).join('')}
             </div>
 
             <div class="wp-inventory-info">
-                <strong>${selected.name}</strong>
-                <div>Available in inventory: ${stock}</div>
+                <strong>${catalogTR(selected.name)}</strong>
+                <div>Envanterde: ${stock}</div>
             </div>
 
             <div class="wp-quantity">
@@ -165,7 +166,7 @@ export default class WallpaperUI {
                 ${!this.scene.economy.canAfford(cost)
                     ? 'disabled' : ''}
             >
-                Buy ${this.quantity} — ${cost} coins
+                ${this.quantity} adet al — ${cost} jeton
             </button>
 
             <button
@@ -173,12 +174,12 @@ export default class WallpaperUI {
                 data-wall-action="place"
                 ${stock < 1 ? 'disabled' : ''}
             >
-                Place (${stock} available)
+                Yerleştir (${stock} adet)
             </button>
 
             <div class="wp-message">
                 ${this.message ||
-                    'Buy wallpapers or place items from inventory.'}
+                    'Duvar kâğıdı satın al veya envanterden seç.'}
             </div>
         `;
     }
@@ -196,7 +197,7 @@ export default class WallpaperUI {
         );
 
         if (!success) {
-            this.message = 'Purchase failed.';
+            this.message = 'Satın alma başarısız.';
             this.render();
             return;
         }
@@ -216,13 +217,13 @@ export default class WallpaperUI {
         }
 
         if (getWallpaperId(side, section) === this.selected) {
-            this.message = 'This wallpaper is already installed.';
+            this.message = 'Bu duvar kâğıdı zaten uygulanmış.';
             this.render();
             return;
         }
 
         if (getWallpaperStock(this.selected) < 1) {
-            this.message = 'No wallpaper available in inventory.';
+            this.message = 'Envanterde bu duvar kâğıdı yok.';
             this.render();
             return;
         }
@@ -234,7 +235,7 @@ export default class WallpaperUI {
         );
 
         if (!success) {
-            this.message = 'Invalid wall section.';
+            this.message = 'Geçersiz duvar bölümü.';
             this.render();
             return;
         }
@@ -244,7 +245,7 @@ export default class WallpaperUI {
         this.scene.saveSystem?.save(false);
 
         this.message =
-            'Wallpaper applied. Old wallpaper returned to inventory.';
+            'Duvar kâğıdı uygulandı. Eskisi envantere döndü.';
 
         this.render();
     }

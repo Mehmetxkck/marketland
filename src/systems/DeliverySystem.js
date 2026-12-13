@@ -1,3 +1,5 @@
+import { receiveForShelves } from './StockTransfers.js';
+import { WarehouseConfig } from '../config/WarehouseConfig.js';
 import { recordOrder } from './OrderMastery.js';
 import {
     initializeDeliveryClock,
@@ -105,13 +107,13 @@ export default class DeliverySystem {
 
         if (!offer) {
             return this.failure(
-                'Invalid supplier.'
+                'Geçersiz tedarikçi.'
             );
         }
 
         if (this.getAvailableSlots() === 0) {
             return this.failure(
-                'All delivery slots are occupied.'
+                'Tüm kargo araçları kullanımda.'
             );
         }
 
@@ -119,7 +121,7 @@ export default class DeliverySystem {
             !this.economy.canAfford(offer.cost)
         ) {
             return this.failure(
-                'Not enough coins.'
+                'Yeterli jeton yok.'
             );
         }
 
@@ -128,17 +130,17 @@ export default class DeliverySystem {
             this.inventory.getAvailableSpace(type)
         ) {
             return this.failure(
-                'Not enough stockroom space.'
+                'Depoda yeterli yer yok.'
             );
         }
 
         return this.success(
-            'Order available.',
+            'Sipariş verilebilir.',
             { offer }
         );
     }
 
-    placeOrder(type, supplierId) {
+    placeOrder(type, supplierId, stand = null) {
         const validation = this.canPlaceOrder(
             type,
             supplierId
@@ -149,12 +151,23 @@ export default class DeliverySystem {
         }
 
         const offer = validation.offer;
+        if (stand && (!this.scene.placement.items.includes(stand) ||
+            this.inventory.getFurnitureStorageKey(stand) !== type)) {
+            return this.failure('Seçili stand artık bu ürüne uygun değil.');
+        }
+        if (stand && !stand.deliveryStandId) {
+            stand.deliveryStandId = Array.from(
+                crypto.getRandomValues(new Uint8Array(16)),
+                x => x.toString(16).padStart(2, '0')
+            ).join('');
+        }
+        const targetStandId = stand?.deliveryStandId ?? null;
 
         if (
             !this.inventory.reserve(offer.quantity, type)
         ) {
             return this.failure(
-                'Not enough stockroom space.'
+                'Depoda yeterli yer yok.'
             );
         }
 
@@ -166,12 +179,13 @@ export default class DeliverySystem {
             this.inventory.release(offer.quantity, type);
 
             return this.failure(
-                'Payment failed.'
+                'Ödeme başarısız.'
             );
         }
 
         const order = {
             id: this.nextId++,
+            targetStandId,
 
             type,
 
@@ -203,56 +217,18 @@ export default class DeliverySystem {
 
         this.statistics.totalOrders++;
         recordOrder(type, order.quantity);
+        this.scene.saveSystem?.save(false);
 
         this.notify();
 
         return this.success(
-            'Order placed successfully!',
+            'Sipariş verildi!',
             { order }
         );
     }
 
     calculateDamage(order) {
-        const config = DeliveryConfig.damage;
-
-        if (!config.enabled) {
-            return 0;
-        }
-
-        if (
-            this.economy.level <
-            config.minimumLevel
-        ) {
-            return 0;
-        }
-
-        const chance =
-            this.getDamageChance(
-                order.supplierId
-            );
-
-        if (Math.random() >= chance) {
-            return 0;
-        }
-
-        const ratio =
-            config.minDamageRatio +
-            Math.random() *
-            (
-                config.maxDamageRatio -
-                config.minDamageRatio
-            );
-
-        return Math.min(
-            order.quantity,
-
-            Math.max(
-                1,
-                Math.floor(
-                    order.quantity * ratio
-                )
-            )
-        );
+        return 0;
     }
 
     completeDelivery(order) {
@@ -264,52 +240,26 @@ export default class DeliverySystem {
             return false;
         }
 
-        finishDeliveryClock(order);
+        const now = Date.now();
 
-        const damagedQuantity =
-            this.calculateDamage(order);
+        order.readyAt = Number.isFinite(order.readyAt)
+            ? Math.min(order.readyAt, now)
+            : now;
 
-        order.damagedQuantity =
-            damagedQuantity;
+        order.remaining = 0;
+        order.status = 'ready';
 
-        order.usableQuantity =
-            order.quantity - damagedQuantity;
+        order.damagedQuantity = 0;
+        order.usableQuantity = order.quantity;
+        order.refundAmount = 0;
 
-        if (damagedQuantity > 0) {
-            order.status = 'damaged';
+        order.spoilAt =
+            order.readyAt +
+            WarehouseConfig.spoilage.durationMs;
 
-            order.refundAmount = Math.min(
-                order.cost,
-
-                Math.floor(
-                    order.cost *
-                    damagedQuantity /
-                    order.quantity *
-                    DeliveryConfig.damage.refundRatio
-                )
-            );
-
-            this.statistics.damagedOrders++;
-
-            this.statistics.damagedProducts +=
-                damagedQuantity;
-
+        if (!this.checkSpoilage(order, now)) {
             this.showNotification(
-                `⚠️ Damaged delivery! ` +
-                `${damagedQuantity} products damaged.`
-            );
-
-        } else {
-            order.status = 'ready';
-
-            order.refundAmount = 0;
-
-            const productName =
-                getProduct(order.type)?.name ??
-                order.type;
-
-            this.showNotification(
-                `🚚 ${productName} delivery is ready!`
+                'Siparişin hazır!'
             );
         }
 
@@ -318,37 +268,226 @@ export default class DeliverySystem {
         return true;
     }
 
+    checkSpoilage(order, now = Date.now()) {
+        if (
+            !WarehouseConfig.spoilage.enabled ||
+            order.status !== 'ready' ||
+            order.insured === true
+        ) {
+            return false;
+        }
+
+        if (!Number.isFinite(order.spoilAt)) {
+            order.spoilAt =
+                (Number.isFinite(order.readyAt)
+                    ? order.readyAt
+                    : now) +
+                WarehouseConfig.spoilage.durationMs;
+        }
+
+        if (now < order.spoilAt) {
+            return false;
+        }
+
+        order.status = 'damaged';
+        order.damagedQuantity = order.quantity;
+        order.usableQuantity = 0;
+        order.refundAmount = 0;
+        order.spoiled = true;
+        order.damagedAt = order.spoilAt;
+
+        this.statistics.damagedOrders++;
+        this.statistics.damagedProducts +=
+            order.quantity;
+
+        this.showNotification(
+            'Ürünlerin bozuldu!'
+        );
+
+        return true;
+    }
+
+    renewalInfo(order) {
+        const free = this.economy.level <=
+            WarehouseConfig.spoilage.freeRenewalMaxLevel;
+
+        const paid =
+            Number.isFinite(order?.cost) &&
+            order.cost > 0
+                ? order.cost
+                : 0;
+
+        const fee = free
+            ? 0
+            : 5 + Math.floor(paid / 1000);
+
+        const n = this.scene.deliveryCardSystem
+            ?.getAmount('product');
+
+        const balance =
+            Number.isSafeInteger(n) && n > 0
+                ? n
+                : 0;
+
+        return {
+            free,
+            fee,
+            balance,
+            allowed: balance >= fee
+        };
+    }
+
+    insuranceQuote(o) {
+        if (
+            !o ||
+            o.insured ||
+            this.economy.level < 15 ||
+            o.status !== 'delivering' ||
+            !(getRemainingSeconds(o) > 0) ||
+            !Number.isSafeInteger(o.cost) ||
+            o.cost <= 0
+        ) {
+            return null;
+        }
+
+        return Math.ceil(o.cost / 10);
+    }
+
+    insureOrder(id, price) {
+        const o = this.findOrder(id);
+
+        const fee =
+            this.insuranceQuote(o);
+
+        if (
+            fee === null ||
+            fee !== price
+        ) {
+            return this.failure(
+                'Bu sipariş sigortalanamıyor.'
+            );
+        }
+
+        if (!this.economy.spend(fee)) {
+            return this.failure(
+                'Yeterli jeton yok.'
+            );
+        }
+
+        o.insured = true;
+
+        o.insuranceCost = fee;
+
+        this.scene.saveSystem?.save(false);
+
+        this.notify();
+
+        return this.success(
+            'Sipariş sigortalandı!'
+        );
+    }
+
+    renewOrder(id) {
+        const order = this.findOrder(id);
+
+        if (!order || order.status !== 'damaged') {
+            return this.failure(
+                'Bozulmuş teslimat bulunamadı.'
+            );
+        }
+
+        if (
+            !Number.isSafeInteger(order.quantity) ||
+            order.quantity <= 0 ||
+            this.inventory.getReservedStock(order.type)
+                < order.quantity
+        ) {
+            return this.failure(
+                'Depo rezervasyonu geçersiz.'
+            );
+        }
+
+        const {
+            free,
+            fee,
+            balance,
+            allowed
+        } = this.renewalInfo(order);
+
+        const cards =
+            this.scene.deliveryCardSystem;
+
+        if (!allowed) {
+            return this.failure(
+                'Yenilemek için ' +
+                (fee - balance) +
+                ' Ürün Kartı daha gerekiyor.'
+            );
+        }
+
+        if (!free) {
+            cards.amounts.product -= fee;
+
+            cards.statistics.productCardsUsed += fee;
+        }
+
+        order.status = 'ready';
+        order.damagedQuantity = 0;
+        order.usableQuantity = order.quantity;
+        order.refundAmount = 0;
+        order.spoiled = false;
+        order.damagedAt = null;
+
+        order.readyAt = Date.now();
+
+        order.spoilAt =
+            order.readyAt +
+            WarehouseConfig.spoilage.durationMs;
+
+        this.notify();
+        this.scene.saveSystem?.save(false);
+
+        if (!free) {
+            cards.ui?.refresh?.();
+        }
+
+        return this.success(
+            'Ürünlerin yenilendi!'
+        );
+    }
+
     update() {
         let changed = false;
+        const now = Date.now();
 
         for (const order of this.orders) {
-            if (
-                order.status !== 'delivering'
-            ) {
+            if (order.status === 'ready') {
+                if (this.checkSpoilage(order, now)) {
+                    changed = true;
+                }
+
+                continue;
+            }
+
+            if (order.status !== 'delivering') {
                 continue;
             }
 
             if (!Number.isFinite(order.readyAt)) {
-                restoreDeliveryClock(
-                    order,
-                    Date.now()
-                );
+                restoreDeliveryClock(order, now);
             }
 
             const remaining =
-                getRemainingSeconds(order);
+                getRemainingSeconds(order, now);
 
-            if (remaining === order.remaining &&
-                remaining > 0) {
-                continue;
+            if (remaining !== order.remaining) {
+                order.remaining = remaining;
+                changed = true;
             }
 
-            order.remaining = remaining;
-
-            changed = true;
-
-            if (order.remaining === 0) {
+            if (remaining === 0) {
                 this.completeDelivery(order);
+                changed = true;
             }
         }
 
@@ -398,7 +537,11 @@ export default class DeliverySystem {
         }
     }
 
-    collectOrder(id) {
+    placeDelivery(id) {
+        return this.collectOrder(id, true);
+    }
+
+    collectOrder(id, toShelves = false) {
         const order = this.findOrder(id);
 
         if (
@@ -406,23 +549,27 @@ export default class DeliverySystem {
             order.status !== 'ready'
         ) {
             return this.failure(
-                'Delivery is not ready.'
+                'Sipariş henüz hazır değil.'
             );
         }
 
-        const received =
-            this.inventory.receive(
-                order.type,
-                order.quantity
-            );
+        if (this.checkSpoilage(order)) {
+            this.notify();
 
-        if (!received) {
             return this.failure(
-                'Unable to collect delivery.'
+                'Ürünlerin bozuldu!'
             );
         }
 
+        const transfer = toShelves ? receiveForShelves(this, order) : null;
+        const received = toShelves ? transfer !== null
+            : this.inventory.receive(order.type, order.quantity);
+        if (!received) return this.failure('Teslimat alınamadı. İnşaatı ve depo rezervasyonunu kontrol et.');
         this.removeOrder(order);
+        if (transfer) {
+            this.inventory.notify();
+            for (const [item] of transfer.plan) item.draw();
+        }
 
         this.statistics.completedOrders++;
 
@@ -434,19 +581,30 @@ export default class DeliverySystem {
             order
         );
 
+        if (transfer) {
+            const {placed, stored} = transfer;
+            const msg = !placed ? 'Hedef stant dolu veya uygun değil. ' + stored + ' ürün depoya alındı.'
+                : placed + ' ürün reyona yerleştirildi.' + (stored ? ' Depoya giden: ' + stored : '');
+            this.notify();
+            this.scene.saveSystem?.save(false);
+            this.showNotification(msg);
+            return this.success(msg, {placed, stored});
+        }
+
         const productName =
             getProduct(order.type)?.name ??
             order.type;
 
         this.showNotification(
             `📦 ${order.quantity} ` +
-            `${productName} collected!`
+            `${productName} teslim alındı!`
         );
 
         this.notify();
+        this.scene.saveSystem?.save(false);
 
         return this.success(
-            'Products added to stockroom.'
+            'Ürünler depoya eklendi.'
         );
     }
 
@@ -458,7 +616,7 @@ export default class DeliverySystem {
             order.status !== 'damaged'
         ) {
             return this.failure(
-                'Damaged delivery not found.'
+                'Bozulmuş teslimat bulunamadı.'
             );
         }
 
@@ -477,7 +635,7 @@ export default class DeliverySystem {
             order.quantity > this.inventory.getReservedStock(order.type)
         ) {
             return this.failure(
-                'Invalid delivery data.'
+                'Teslimat bilgileri geçersiz.'
             );
         }
 
@@ -490,7 +648,7 @@ export default class DeliverySystem {
 
             if (!received) {
                 return this.failure(
-                    'Unable to collect usable products.'
+                    'Sağlam ürünler teslim alınamadı.'
                 );
             }
         }
@@ -523,11 +681,12 @@ export default class DeliverySystem {
         );
 
         this.notify();
+        this.scene.saveSystem?.save(false);
 
         return this.success(
-            `${usable} usable products collected. ` +
-            `${damaged} damaged products discarded. ` +
-            `${order.refundAmount} coins refunded.`
+            `${usable} sağlam ürün teslim alındı. ` +
+            `${damaged} bozuk ürün atıldı. ` +
+            `${order.refundAmount} jeton iade edildi.`
         );
     }
 
@@ -539,7 +698,7 @@ export default class DeliverySystem {
             order.status !== 'damaged'
         ) {
             return this.failure(
-                'Damaged delivery not found.'
+                'Bozulmuş teslimat bulunamadı.'
             );
         }
 
@@ -547,7 +706,7 @@ export default class DeliverySystem {
             order.quantity > this.inventory.getReservedStock(order.type)
         ) {
             return this.failure(
-                'Invalid stockroom reservation.'
+                'Depo rezervasyonu geçersiz.'
             );
         }
 
@@ -555,22 +714,28 @@ export default class DeliverySystem {
 
         this.inventory.release(order.quantity, order.type);
 
-        this.economy.earn(order.cost);
+        const refund = order.spoiled ? 0 : order.cost;
+
+        if (refund > 0) {
+            this.economy.earn(refund);
+        }
 
         this.statistics.rejectedOrders++;
 
-        this.statistics.refundedCoins +=
-            order.cost;
+        this.statistics.refundedCoins += refund;
 
         this.showNotification(
-            `↩️ Delivery rejected. ` +
-            `${order.cost} coins refunded.`
+            `↩️ Teslimat reddedildi. ` +
+            `${refund} jeton iade edildi.`
         );
 
         this.notify();
+        this.scene.saveSystem?.save(false);
 
         return this.success(
-            'Delivery rejected. Full refund received.'
+            order.spoiled
+                ? 'Bozuk ürünler atıldı.'
+                : 'Teslimat reddedildi. Ücretin tamamı iade edildi.'
         );
     }
 

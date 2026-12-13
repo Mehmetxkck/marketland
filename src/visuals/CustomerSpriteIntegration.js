@@ -1,3 +1,5 @@
+// ML10.5
+import {pose105} from '../visuals/Motion105.js';
 import Customer from '../entities/Customer.js';
 
 const CUSTOMER_TYPES = [
@@ -124,8 +126,7 @@ function getCustomerSprite(customer) {
     const type = customer.type?.id ?? 'daily';
     const direction = getDirection(customer);
 
-    const key = getTextureKey(type, direction);
-
+    const key = pose105(customer.scene,getTextureKey(type,direction),customer.walking?'walk':customer.trading105?'pay':'',customer.facing);
     if (!customer.scene.textures.exists(key)) {
         return null;
     }
@@ -429,7 +430,7 @@ function installAnimationTimer(scene) {
 
                     if (
                         customer.walking ||
-                        customer.isVIP ||
+                        customer.trading105 || customer.isVIP ||
                         pickingUp
                     ) {
                         customer.draw();
@@ -506,3 +507,5 @@ export function installCustomerSpriteIntegration() {
         return originalDestroy.apply(this, args);
     };
 }
+
+

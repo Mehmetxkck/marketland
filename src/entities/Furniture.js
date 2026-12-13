@@ -1,3 +1,10 @@
+// ML10.3
+import {draw103} from '../config/Decor103.js';
+// ML10.0
+import {newState} from '../systems/Gadgets10.js';
+import {draw10} from '../visuals/Gadgets10.js';
+// ML998
+
 import Phaser from 'phaser';
 import { FurnitureData } from '../data/FurnitureData.js';
 import { toIso } from '../utils/Isometric.js';
@@ -5,12 +12,14 @@ import { toIso } from '../utils/Isometric.js';
 export default class Furniture {
     constructor(scene, type, x, y, rotation = 0) {
         this.scene = scene;
-        this.type = type;
+        this.checkoutModel998 = FurnitureData[type]?.checkoutModel998;
+        this.type = this.checkoutModel998 ? 'checkout' : type;
         this.gridX = x;
         this.gridY = y;
         this.rotation = rotation;
 
         this.data = FurnitureData[type];
+        if(this.data.boost10)this.power10=newState(type);
 
         this.width = rotation % 2 === 0
             ? this.data.width
@@ -108,6 +117,8 @@ export default class Furniture {
     }
 
     draw() {
+        if(this.data.decor103)return draw103(this,toIso(this.gridX+this.width/2,this.gridY+this.height/2));
+        if(this.data.boost10)return draw10(this);
         this.graphics.clear();
 
         const x = this.gridX;
@@ -331,7 +342,13 @@ export default class Furniture {
     }
 
     destroy() {
+        this.art10?.destroy();
         this.graphics.destroy();
         this.stockLabel.destroy();
     }
 }
+
+
+
+
+

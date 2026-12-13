@@ -1,3 +1,7 @@
+// ML10.5
+
+// ML10.0
+
 export const CustomerData = [
     {
         id: 'daily',
@@ -128,21 +132,22 @@ export function getUnlockedCustomers(luxuryPoints) {
     );
 }
 
-export function getRandomCustomer(luxuryPoints) {
+export function getRandomCustomer(luxuryPoints,boosted=false) {
     const unlocked =
         getUnlockedCustomers(luxuryPoints);
 
+    if(boosted&&unlocked.length>1){
+        const star=unlocked.find(c=>c.id==='celebrity');
+        if(star&&Math.random()<1/(unlocked.length-1))return star;
+    }
     return unlocked[
         Math.floor(Math.random() * unlocked.length)
     ];
 }
 
 export function generateBudget(customerType) {
-    return Math.floor(
-        Math.random() *
-        (
-            customerType.maxBudget -
-            customerType.minBudget + 1
-        )
-    ) + customerType.minBudget;
+    return customerType.maxBudget;
 }
+
+
+

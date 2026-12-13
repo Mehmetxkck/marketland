@@ -17,7 +17,7 @@ function initializeReferenceHUD() {
             || "Mehmet's Store";
 
         const value = prompt(
-            'Enter your store name:',
+            'Market adını gir',
             current
         );
 
@@ -54,7 +54,7 @@ function initializeReferenceHUD() {
         `;
 
         logo.onclick = renameStore;
-        logo.title = 'Change store name';
+        logo.title = 'Market adını değiştir';
         refreshStoreName();
     }
 
@@ -83,16 +83,16 @@ function initializeReferenceHUD() {
     addButton(
         'classic-cash-add',
         'cash-add.png',
-        'Cash',
+        'Banknot',
         () => alert(
-            'Cash purchases are disabled.'
+            'Banknot satın alma kapalı.'
         )
     );
 
     addButton(
         'classic-fullscreen',
         'fullscreen.png',
-        'Fullscreen',
+        'Tam ekran',
         async () => {
             try {
                 if (document.fullscreenElement) {
@@ -110,7 +110,7 @@ function initializeReferenceHUD() {
     addButton(
         'classic-settings',
         'settings.png',
-        'Settings',
+        'Ayarlar',
         renameStore
     );
 

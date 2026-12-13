@@ -1,20 +1,25 @@
+// ML10.6
+import {install106} from './visuals/Hud106.js';
+import {FurnitureData as items106} from './data/FurnitureData.js';
+import {AttractionData as fun106} from './data/AttractionData.js';
+// ML10.2
+import {preload102} from './config/Surfaces102.js';
+// ML10.0
+import {preload10,start10} from './visuals/Gadgets10.js';
+import {preloadShelfHints99,installShelfHints99} from './visuals/ShelfHints99.js';
+import './visuals/ShelfHints99.css';
+import {installBrush98} from './ui/Decor98.js';
 
 import '@fontsource/fredoka/500.css';
 import '@fontsource/fredoka/600.css';
 import '@fontsource/fredoka/700.css';
 import FurnitureInventory from './systems/FurnitureInventory.js';
 import { installClassicSettings } from './visuals/ClassicSettingsPanel.js';
-import {
-    installTruckMovement
-} from './visuals/TruckMovementIntegration.js';
 
-import {
-    preloadTruckAssets
-} from './visuals/TruckAssets.js';
 
-import {
-    installTruckSprites
-} from './visuals/TruckSpriteIntegration.js';
+
+
+
 
 import {
     preloadWallModels
@@ -154,9 +159,7 @@ import {
   installOriginalWorld
 } from './visuals/OriginalWorld.js';
 
-import {
-  installDeliveryTruckIntegration
-} from './visuals/DeliveryTruckIntegration.js';
+
 
 import {
   installMarketEntrance
@@ -189,6 +192,9 @@ registerOriginalShelfCatalog();
 registerIndividualProducts();
 registerOriginalSuppliers();
 registerProduceDisplays();
+for(const id of 'fridge vegetables meat fish dairy snacks chocolate coffee cereal flowers plant palm flowerspot statue fountain clock aquarium arcade kiddieRide vendingMachine capsuleMachine'.split(' ')){
+ for(const table of [items106,ProductData,fun106])if(table[id])table[id].hiddenReplacement=true;
+}
 applyFurnitureFootprints();
 installProductShelfIntegration();
 
@@ -207,9 +213,9 @@ installShelfStockVisual();
 installOriginalCatalogUI();
 installOriginalWorld();
 
-installDeliveryTruckIntegration();
-installTruckSprites();
-installTruckMovement();
+
+
+
 installMarketEntrance();
 installWallModels();
 installCustomerEntranceIntegration();
@@ -297,8 +303,11 @@ class ExtendedMarketScene extends MarketScene {
       super.preload();
     }
 
+    preload10(this,import.meta.env.BASE_URL);
     preloadOriginalShelves(this);
-    preloadTruckAssets(this);
+    preloadShelfHints99(this);
+
+    preload102(this);
     preloadWallModels(this);
     preloadCityBackground(this);
     preloadFloorTiles(this);
@@ -311,6 +320,7 @@ class ExtendedMarketScene extends MarketScene {
 
     this.initializeCatalog();
     this.initializeSystems();
+    start10(this);
 
     this.wallEditor = new WallEditor(this);
         this.wallpaperUI = new WallpaperUI(this);
@@ -322,6 +332,7 @@ class ExtendedMarketScene extends MarketScene {
 
         this.wallpaperPlacement =
             new WallpaperPlacement(this);
+        installBrush98(this);
 
 
         this.productSelection = new ProductSelection(this);
@@ -348,6 +359,7 @@ class ExtendedMarketScene extends MarketScene {
         }
         this.luxuryShelfIntegration = new LuxuryShelfIntegration(this);
     this.initializeMenuIntegration();
+    installShelfHints99(this);
 
 
     this.inventory.notify();
@@ -374,6 +386,7 @@ class ExtendedMarketScene extends MarketScene {
 
     this.questSystem =
       new QuestSystem(this);
+    install106(this);
 
     this.furnitureInventory = new FurnitureInventory();
 
@@ -606,3 +619,9 @@ import './visuals/ClassicHUDStability.css';
 import './visuals/ClassicHUDCapacity.css';
 
 import './visuals/CustomerHUDVisibility.js';
+
+import {
+    installClassicWarehouseUI
+} from './visuals/ClassicWarehouseUI.js';
+
+installClassicWarehouseUI(game);

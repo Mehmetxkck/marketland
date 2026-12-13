@@ -1,3 +1,9 @@
+// ML999
+
+// ML998
+import Renderer998 from './WallDecorationRenderer.js';
+import {getWallDecorationTexture} from './WallDecorationAssets.js';
+import { catalogTR } from '../visuals/CatalogTR.js';
 import { WallDecorationData }
     from '../config/WallDecorationData.js';
 
@@ -5,7 +11,7 @@ import { wallLayout }
     from '../systems/WallLayout.js';
 
 import {
-    canPlaceDecoration,
+    placeWall999,storeWall999,canPlaceDecoration,
     purchaseDecoration,
     moveDecoration,
     sellDecoration
@@ -68,6 +74,7 @@ export default class WallDecorationPlacement {
                 this.unsubscribe();
             }
 
+            this.ghost998?.destroy();
             this.preview.destroy();
             this.status.remove();
         });
@@ -91,6 +98,40 @@ export default class WallDecorationPlacement {
         return true;
     }
 
+    selectAt999(pointer) {
+        const s=this.scene;
+        if(!s.buildSystem.active || this.active || s.buildSystem.moving || s.placement.selectedType ||
+           s.wallpaperPlacement?.active || s.floorTilePlacement?.active || s.wallEditor?.active)return false;
+        const renderer=s.walls?.wallDecorationRenderer;
+        const p=s.cameras.main.getWorldPoint(pointer.x,pointer.y);
+        for(const item of [...wallLayout.decorations].reverse()){
+            const sprite=renderer?.sprites.get(item.id);
+            if(!sprite?.visible || !sprite.getBounds().contains(p.x,p.y))continue;
+            if(!this.prepare())return false;
+            this.selected=item;
+            this.type=item.type;
+            this.mode='selected';
+            this.updateStatus(catalogTR(WallDecorationData[item.type].name));
+            return true;
+        }
+        return false;
+    }
+
+    startStored999(type){
+        if(!Object.hasOwn(WallDecorationData,type)||!this.scene.furnitureInventory?.has(type)||!this.prepare())return false;
+        this.type=type;
+        this.mode='stored';
+        this.updateStatus('Envanterden yerleştir · '+catalogTR(WallDecorationData[type].name));
+        return true;
+    }
+
+    store999(){
+        if(!this.active||this.mode!=='selected'||!this.scene.buildSystem.active||!this.selected)return;
+        if(!storeWall999(this.scene.furnitureInventory,this.selected))return;
+        this.commit();
+        this.stop();
+    }
+
     startPurchase(type) {
         if (!Object.hasOwn(WallDecorationData, type)) {
             return false;
@@ -101,7 +142,7 @@ export default class WallDecorationPlacement {
 
         if (
             economy.level < data.requiredLevel ||
-            !economy.canAfford(data.price)
+            !(data.currency==='cash'?economy.canAffordCash(data.price):economy.canAfford(data.price))
         ) {
             return false;
         }
@@ -112,7 +153,7 @@ export default class WallDecorationPlacement {
         this.type = type;
 
         this.updateStatus(
-            `${data.name} — ${data.price} coins. Choose a wall section.`
+            `${catalogTR(data.name)} — ${data.price} ${data.currency==='cash'?'nakit':'jeton'}. Duvar bölümü seç.`
         );
 
         return true;
@@ -124,7 +165,7 @@ export default class WallDecorationPlacement {
         this.mode = 'select';
         this.type = null;
 
-        this.updateStatus('Select a wall decoration.');
+        this.updateStatus('Duvar süsü seç.');
 
         return true;
     }
@@ -136,6 +177,7 @@ export default class WallDecorationPlacement {
         this.selected = null;
 
         this.preview.clear();
+        this.ghost998?.setVisible(false);
         this.status.hidden = true;
 
         if (reopen && this.scene.buildSystem.active) {
@@ -155,13 +197,13 @@ export default class WallDecorationPlacement {
 
         if (this.selected && this.mode === 'selected') {
             const move = document.createElement('button');
-            move.textContent = 'Move';
+            move.textContent = 'Taşı';
 
             move.onclick = () => {
                 this.mode = 'move';
 
                 this.updateStatus(
-                    'Choose a new wall section.'
+                    'Yeni bir duvar bölümü seç.'
                 );
             };
 
@@ -171,14 +213,18 @@ export default class WallDecorationPlacement {
                 WallDecorationData[this.selected.type].price / 2
             );
 
-            sell.textContent = `Sell (${price})`;
+            sell.textContent = `Sat (${price})`;
             sell.onclick = () => this.sellSelected();
 
-            this.status.append(move, sell);
+            const store=document.createElement('button');
+            store.textContent='Depoya kaldır';
+            store.onclick=()=>this.store999();
+            if(WallDecorationData[this.selected.type].currency==='cash')sell.textContent='Sat ('+price+' nakit)';
+            this.status.append(move,store,sell);
         }
 
         const cancel = document.createElement('button');
-        cancel.textContent = 'Cancel';
+        cancel.textContent = 'İptal';
         cancel.onclick = () => this.stop();
 
         this.status.appendChild(cancel);
@@ -211,6 +257,7 @@ export default class WallDecorationPlacement {
 
     drawPreview(pointer) {
         this.preview.clear();
+        this.ghost998?.setVisible(false);
 
         if (!this.active) return;
 
@@ -220,8 +267,16 @@ export default class WallDecorationPlacement {
 
         let valid;
 
-        if (this.mode === 'buy' || this.mode === 'move') {
+        if (this.mode === 'buy' || this.mode === 'stored' || this.mode === 'move') {
             valid = this.isValid(target);
+            const texture=getWallDecorationTexture(this.type);
+            if(valid && this.scene.textures.exists(texture)){
+                if(!this.ghost998) this.ghost998=this.scene.add.image(0,0,texture).setDepth(100013).setAlpha(.8);
+                this.ghost998.setTexture(texture).setVisible(true);
+                Renderer998.prototype.fit998(this.ghost998,{
+                    type:this.type,side:target.side,position:target.section*2,width:WallDecorationData[this.type].width
+                });
+            }
         } else {
             valid = Boolean(this.getDecorationAt(target));
         }
@@ -263,18 +318,19 @@ export default class WallDecorationPlacement {
             this.mode = 'selected';
 
             this.updateStatus(
-                WallDecorationData[item.type].name
+                catalogTR(WallDecorationData[item.type].name)
             );
 
             return;
         }
 
         if (!this.isValid(target)) {
-            this.updateStatus('Wall section is occupied.');
+            this.updateStatus('Bu duvar bölümü dolu.');
             return;
         }
 
         let success = false;
+        if(this.mode==='stored')success=placeWall999(this.scene.furnitureInventory,this.type,target.side,target.section*2);
 
         if (this.mode === 'buy') {
             success = purchaseDecoration(
@@ -294,7 +350,7 @@ export default class WallDecorationPlacement {
         }
 
         if (!success) {
-            this.updateStatus('Placement failed.');
+            this.updateStatus('Yerleştirme başarısız.');
             return;
         }
 
@@ -329,3 +385,7 @@ export default class WallDecorationPlacement {
         this.scene.saveSystem?.save(false);
     }
 }
+
+
+
+

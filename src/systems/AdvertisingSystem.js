@@ -1,3 +1,5 @@
+// ML10.6
+
 import {
     AdvertisingConfig
 } from '../config/AdvertisingConfig.js';
@@ -62,7 +64,7 @@ export default class AdvertisingSystem {
 
         if (!this.canStartCampaign(type)) {
             this.scene.showMessage(
-                'Campaign unavailable.'
+                'Kampanya şu anda kullanılamıyor.'
             );
 
             return false;
@@ -89,7 +91,7 @@ export default class AdvertisingSystem {
             campaign.price;
 
         this.scene.showMessage(
-            `${campaign.icon} ${campaign.name} campaign started!`
+            `${campaign.icon} ${campaign.name} kampanyası başladı!`
         );
 
         this.ui.refresh();
@@ -213,7 +215,7 @@ export default class AdvertisingSystem {
         if (!this.activeCampaign) return false;
 
         const confirmed = window.confirm(
-            'Cancel this campaign? Campaign cost will not be refunded.'
+            'Kampanya iptal edilsin mi? Kullanılan kartlar iade edilmez.'
         );
 
         if (!confirmed) return false;
@@ -225,7 +227,7 @@ export default class AdvertisingSystem {
         this.statistics.campaignsCancelled++;
 
         this.scene.showMessage(
-            'Advertising campaign cancelled.'
+            'Reklam kampanyası iptal edildi.'
         );
 
         this.ui.refresh();

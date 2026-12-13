@@ -1,3 +1,5 @@
+// ML10.2
+import {floors102} from '../config/Surfaces102.js';
 function tile(name, price, requiredLevel, color, image, cashPrice = 0) {
     return Object.freeze({
         name,
@@ -10,6 +12,7 @@ function tile(name, price, requiredLevel, color, image, cashPrice = 0) {
 }
 
 export const FloorTileData = Object.freeze({
+    ...floors102,
     classic: tile(
         'Classic Tile', 50, 1, 0xeaeae5, 'classic.png'
     ),
@@ -93,3 +96,5 @@ export const FloorTileData = Object.freeze({
         legacy: true
     })
 });
+
+

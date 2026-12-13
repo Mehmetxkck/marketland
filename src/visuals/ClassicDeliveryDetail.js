@@ -5,6 +5,7 @@ export function installDeliveryDetail(ui) {
     const assets = root + 'shipments/';
 
     let selectedId = null;
+    let renewed = false;
 
     const panel = document.createElement('div');
     panel.id = 'classic-delivery-detail';
@@ -13,6 +14,7 @@ export function installDeliveryDetail(ui) {
     document.body.appendChild(panel);
 
     function close() {
+        renewed = false;
         selectedId = null;
         panel.hidden = true;
     }
@@ -47,6 +49,82 @@ export function installDeliveryDetail(ui) {
             '.cs-product-image'
         ).innerHTML;
 
+
+        if (renewed || order.status === 'damaged') {
+            const { free, fee, balance, allowed } = ui.delivery.renewalInfo(order);
+
+            panel.innerHTML = `
+                <section class="cdd-renew-window ${renewed ? 'cdd-success' : 'cdd-damaged'}">
+                    <button class="cdd-close"
+                        data-action="close">
+                        <img src="${root}common/close.png">
+                    </button>
+
+                    <h1>${renewed ? 'Harika!' : 'Bozuldu!'}</h1>
+
+                    <div class="cdd-renew-body">
+
+                        ${renewed ? `
+                            <div class="cdd-renew-rays">
+                                <div class="cdd-renew-product">
+                                    ${visual}
+                                </div>
+                                <span class="cdd-renew-check">✓</span>
+                            </div>
+
+                            <p>Ürünlerin yenilendi!
+                            Şimdi ürünlerini
+                            reyona yerleştirebilirsin.</p>
+
+                            <button class="cdd-renew-button"
+                                data-action="close">
+                                Tamam
+                            </button>
+                        ` : `
+                            <img class="cdd-damaged-box"
+                                src="/assets/delivery/damaged-box.png">
+
+                            
+
+                            <p>${free
+                                ? 'Ürünlerin bozuldu. Ücretsiz yenileyebilirsin!'
+                                : allowed ? 'Gereken kart sayısı ' + fee + '. Elindeki kart sayısı ' + balance + '.' : 'Yenilemek için ' + (fee - balance) + ' Ürün Kartı daha gerekiyor.'}</p>
+
+                            <div class="cdd-free-renew">
+                                <span>${free ? 'ÜCRETSİZ' : fee}</span>
+
+                                <small>${free ? 'Yenile!' : 'Kart'}</small>
+                            </div>
+
+                            <button class="cdd-renew-button"
+                                data-action="renew"
+                                ${allowed ? '' : 'disabled'}>
+
+                                ${free ? '' : '<img class="cdd-renew-card" src="/assets/cards/product-card.png" alt="">'}
+
+                                ${allowed ? 'Yenile' : 'Kart eksik'}
+                            </button>
+                        `}
+                    </div>
+
+                    ${renewed ? '' : `
+                        <img class="cdd-renew-lisa"
+                            src="/assets/normal-menu/lisa.png">
+                    `}
+                </section>
+            `;
+
+            const nameElement = panel.querySelector(
+                '.cdd-renew-name'
+            );
+
+            if (nameElement) {
+                nameElement.textContent = name;
+            }
+
+            return;
+        }
+
         const delivering = order.status === 'delivering';
 
         panel.innerHTML = `
@@ -55,7 +133,7 @@ export function installDeliveryDetail(ui) {
                     <img src="${root}common/close.png">
                 </button>
 
-                <h1>Deliver It!</h1>
+                <h1>Teslimat</h1>
 
                 <div class="cdd-columns">
                     <div class="cdd-left">
@@ -67,29 +145,29 @@ export function installDeliveryDetail(ui) {
 
                         <div class="cdd-quantity">
                             <img src="${assets}insurance-box.png">
-                            Quantity: ${order.quantity}
+                            Adet: ${order.quantity}
                         </div>
 
-                        <h2>Remaining Delivery Time</h2>
+                        <h2>Kalan Süre</h2>
 
                         <div class="cdd-time">
                             ${delivering
                                 ? formatTime(order.remaining)
                                 : order.status === 'damaged'
-                                    ? 'Damaged!'
-                                    : 'Ready!'}
+                                    ? 'Bozuldu!'
+                                    : 'Hazır!'}
                         </div>
 
                         <button class="cdd-cancel"
                             data-action="${delivering
                                 ? 'cancel' : 'collect'}">
-                            ${delivering ? 'Cancel' : 'Collect'}
+                            ${delivering ? 'İptal' : 'Yerleştir'}
                         </button>
                     </div>
 
                     <div class="cdd-right">
                         <article>
-                            <h2>Make It Quick!</h2>
+                            <h2>Hızlandır!</h2>
 
                             <img class="cdd-illustration"
                                 src="${assets}fast-truck.png">
@@ -100,21 +178,32 @@ export function installDeliveryDetail(ui) {
                                     ? '' : 'disabled'}>
 
                                 <img src="/assets/icons/quick-delivery-card.png">
-                                1 &nbsp; Quick Delivery
+                                1 &nbsp; Hızlı Teslimat
                             </button>
                         </article>
 
                         <article>
-                            <h2>Keep It Safe!</h2>
+                            <h2>Koru!</h2>
 
                             <img class="cdd-illustration"
                                 src="${assets}insurance-box.png">
 
-                            <p>
-                                ${ui.scene.economy.level < 15
-                                    ? 'Insurance unlocks at level 15.'
-                                    : 'Insurance is not available yet.'}
-                            </p>
+                            ${order.insured
+                                ? '<p>Sigortalı</p>'
+
+                                : ui.scene.economy.level < 15
+                                    ? '<p>15. seviyede açılır</p>'
+
+                                : ui.delivery.insuranceQuote(order) === null
+                                    ? '<p>Kullanılamıyor</p>'
+
+                                : `<button class="cdd-green"
+                                    data-action="insure"
+                                    data-price="${ui.delivery.insuranceQuote(order)}">
+
+                                    Sigortala · ${ui.delivery.insuranceQuote(order)} jeton
+
+                                </button>`}
                         </article>
                     </div>
                 </div>
@@ -127,6 +216,7 @@ export function installDeliveryDetail(ui) {
     function open(id) {
         if (!ui.delivery.findOrder(id)) return;
 
+        renewed = false;
         selectedId = id;
         panel.hidden = false;
         render();
@@ -161,6 +251,47 @@ export function installDeliveryDetail(ui) {
                 close();
                 return;
 
+            case 'renew': {
+                const result =
+                    ui.delivery.renewOrder(selectedId);
+
+                if (result.success) {
+                    renewed = true;
+                    ui.render();
+                    render();
+                } else {
+                    ui.message(result.message);
+                }
+
+                return;
+            }
+
+            case 'insure': {
+
+                const price =
+                    Number(button.dataset.price);
+
+                if (!window.confirm(
+                    'Siparişin ' +
+                    price +
+                    ' jetona bozulmaya karşı sigortalansın mı? İptalde sigorta ücreti iade edilmez.'
+                )) {
+                    return;
+                }
+
+                const result =
+                    ui.delivery.insureOrder(
+                        selectedId,
+                        price
+                    );
+
+                if (!result.success) {
+                    window.alert(result.message);
+                }
+
+                break;
+            }
+
             case 'quick':
                 ui.cards?.useQuickDeliveryCard(selectedId);
                 break;
@@ -174,9 +305,13 @@ export function installDeliveryDetail(ui) {
 
                 if (!order) break;
 
-                const result = order.status === 'damaged'
-                    ? ui.delivery.collectDamagedOrder(selectedId)
-                    : ui.delivery.collectOrder(selectedId);
+                if (order.status === 'damaged') {
+                    renewed = false;
+                    render();
+                    return;
+                }
+
+                const result = ui.delivery.placeDelivery(selectedId);
 
                 ui.message(result.message);
                 break;

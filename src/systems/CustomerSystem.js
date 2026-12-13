@@ -1,3 +1,9 @@
+// ML10.5
+
+// ML10.2
+
+// ML10.0
+import {isOn} from './Gadgets10.js';
 import { getProductStorageKey } from '../data/ProductIdentity.js';
 import { getEntrance } from '../utils/Isometric.js';
 import Customer from '../entities/Customer.js';
@@ -115,7 +121,7 @@ export default class CustomerSystem {
         }
 
         const customerType = getRandomCustomer(
-            this.getLuxuryPoints()
+            this.getLuxuryPoints(),isOn(this.scene,'hotspot10')
         );
 
         const customer = new Customer(
@@ -167,6 +173,14 @@ export default class CustomerSystem {
 
         try {
             this.scene.satisfactionSystem?.assessMarket(customer);
+            const fun=this.scene.attractionSystem;
+            if(fun&&customer.active){
+                try{
+                    await fun.visitAttraction(customer);
+                    if(customer.active)await fun.visitCoinOp(customer);
+                }catch(e){console.error('Eğlence ziyareti',e);}
+            }
+            if(!customer.active)return;
             customer.setState('shopping', '🛒');
 
             let failedAttempts = 0;
@@ -183,7 +197,14 @@ export default class CustomerSystem {
                     );
 
                 if (!target) {
-                    if (this.getAffordableShelves(customer).length) this.scene.satisfactionSystem?.complain(customer, 'shelfPath');
+                    if(this.getAffordableShelves(customer).length){
+                        customer.reason105='Reyona ulaşamıyorum.';
+                        this.scene.satisfactionSystem?.complain(customer,'shelfPath');
+                    }else if(!customer.basket.length){
+                        const empty=!this.getProductShelves().length;
+                        customer.reason105=empty?'Reyonlar boş.':'Bütçeme uygun ürün bulamadım.';
+                        this.scene.satisfactionSystem?.complain(customer,empty?'empty':'budget');
+                    }
                     break;
                 }
 
@@ -217,6 +238,7 @@ export default class CustomerSystem {
                     !product ||
                     !customer.canPurchase(product)
                 ) {
+                    if(shelf.stock<=0)this.scene.satisfactionSystem?.complain(customer,'empty');
                     failedAttempts++;
                     continue;
                 }
@@ -228,7 +250,8 @@ export default class CustomerSystem {
                         shelf
                     )
                 ) {
-                    shelf.stock--;
+                    shelf.stock--;customer.reason105='';
+                    this.showFloatingText(customer.position.x-16,customer.position.y-64,'-1','#cf1010');
                     shelf.draw();
 
                     failedAttempts = 0;
@@ -477,8 +500,8 @@ export default class CustomerSystem {
                 fontSize: '20px',
                 fontStyle: 'bold',
                 color,
-                stroke: '#333333',
-                strokeThickness: 4
+                stroke: text==='-1'?'#ffffff':'#333333',
+                strokeThickness: text==='-1'?3:4
             }
         );
 
@@ -543,3 +566,8 @@ export default class CustomerSystem {
         this.customerUI?.refresh();
     }
 }
+
+
+
+
+

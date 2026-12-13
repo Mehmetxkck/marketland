@@ -1,3 +1,9 @@
+// ML10.2
+
+// ML10.0
+
+// ML998
+
 import { drawCheckoutOutline } from './CheckoutGeometry.js';
 import ECommerceMachine from '../entities/ECommerceMachine.js';
 import Attraction from '../entities/Attraction.js';
@@ -185,6 +191,7 @@ export default class PlacementSystem {
     }
 
     canPlace(x, y) {
+        if(this.selectedType==='ecommerce'&&(!this.inventorySelection||this.items.some(f=>f.type==='ecommerce')))return false;
         if (!this.selectedType) {
             return false;
         }
@@ -252,7 +259,7 @@ export default class PlacementSystem {
             ? BuildConfig.colors.validPlacement
             : BuildConfig.colors.invalidPlacement;
 
-        if (this.selectedType === 'checkout') {
+        if (this.selectedType === 'checkout' || FurnitureData[this.selectedType]?.checkoutModel998) {
             drawCheckoutOutline(this.preview,x,y,this.rotation,color,.35);
             return;
         }
@@ -390,7 +397,7 @@ export default class PlacementSystem {
             );
 
             this.scene.showMessage(
-                'Unable to place furniture.'
+                'Eşya yerleştirilemedi.'
             );
 
             return false;
@@ -398,6 +405,7 @@ export default class PlacementSystem {
 
         this.items.push(item);
 
+        if(item.power10)this.scene.saveSystem?.save(false);
         if (isDecoration(type, data)) {
             recordDecorationSpending(
                 this.economy,
@@ -440,11 +448,20 @@ export default class PlacementSystem {
             return false;
         }
         if (!inventory.remove(type)) { item.destroy(); return false; }
+        const packed=this.scene.packed102?.[type]?.shift();
+        if(packed){
+            item.loads=packed.loads;item.totalUses=packed.uses;item.totalRevenue=packed.revenue;
+            item.chargedUntil=this.scene.time.now+packed.charge;item.draw();
+        }
+        if(item.power10){
+            item.power10=this.scene.stored10?.[type]?.shift()??{until:0,next:0};
+            item.draw();
+        }
         this.items.push(item);
         this.cancel();
         this.scene.luxurySystem?.update?.();
         this.scene.saveSystem?.save(false);
-        this.scene.showMessage('Inventory item placed!');
+        this.scene.showMessage('Envanterdeki eşya yerleştirildi!');
         return true;
     }
 
@@ -455,3 +472,9 @@ export default class PlacementSystem {
         this.preview.clear();
     }
 }
+
+
+
+
+
+

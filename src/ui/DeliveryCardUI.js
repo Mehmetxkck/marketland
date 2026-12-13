@@ -28,14 +28,14 @@ export default class DeliveryCardUI {
             <button
                 id="product-card-button"
                 class="delivery-card-button"
-                title="Product Card"
+                title="Ürün Kartı"
             >
                 <span class="delivery-card-icon">
                     📦
                 </span>
 
                 <span class="delivery-card-name">
-                    Product
+                    Ürün
                 </span>
 
                 <span
@@ -49,14 +49,14 @@ export default class DeliveryCardUI {
             <button
                 id="quick-delivery-card-button"
                 class="delivery-card-button"
-                title="Quick Delivery Card"
+                title="Hızlı Teslimat Kartı"
             >
                 <span class="delivery-card-icon">
                     ⚡
                 </span>
 
                 <span class="delivery-card-name">
-                    Quick Delivery
+                    Hızlı Teslimat
                 </span>
 
                 <span
@@ -115,7 +115,7 @@ export default class DeliveryCardUI {
             'hidden';
 
         this.selectionMessage.textContent =
-            '📦 Select a product shelf — ESC to cancel';
+            '📦 Bir reyon seç — ESC ile iptal et';
 
         document.body.appendChild(
             this.selectionMessage
@@ -133,7 +133,7 @@ export default class DeliveryCardUI {
 
         this.panel.innerHTML = `
             <div class="delivery-card-header">
-                <h2>⚡ Quick Delivery</h2>
+                <h2>⚡ Hızlı Teslimat</h2>
 
                 <button id="close-delivery-cards">
                     ✕
@@ -146,24 +146,24 @@ export default class DeliveryCardUI {
                 </div>
 
                 <strong id="quick-card-available">
-                    0 Cards Available
+                    0 kart mevcut
                 </strong>
 
                 <p>
-                    Complete an incoming delivery
-                    instantly using one card.
+                    Yoldaki siparişini tek kartla
+                    hemen teslim al.
                 </p>
             </div>
 
-            <h3>Incoming Deliveries</h3>
+            <h3>Yoldaki Siparişler</h3>
 
             <div id="quick-delivery-orders"></div>
 
-            <h3>Card Statistics</h3>
+            <h3>Kart İstatistikleri</h3>
 
             <div class="delivery-card-statistics">
                 <div>
-                    <span>Product Cards used</span>
+                    <span>Kullanılan Ürün Kartı</span>
 
                     <strong id="product-cards-used">
                         0
@@ -171,7 +171,7 @@ export default class DeliveryCardUI {
                 </div>
 
                 <div>
-                    <span>Products generated</span>
+                    <span>Eklenen ürün</span>
 
                     <strong id="card-products-generated">
                         0
@@ -179,7 +179,7 @@ export default class DeliveryCardUI {
                 </div>
 
                 <div>
-                    <span>Quick Cards used</span>
+                    <span>Kullanılan Hızlı Teslimat Kartı</span>
 
                     <strong id="quick-cards-used">
                         0
@@ -187,7 +187,7 @@ export default class DeliveryCardUI {
                 </div>
 
                 <div>
-                    <span>Delivery time saved</span>
+                    <span>Kazanılan süre</span>
 
                     <strong id="card-time-saved">
                         0s
@@ -236,14 +236,14 @@ export default class DeliveryCardUI {
         const remaining = seconds % 60;
 
         if (hours > 0) {
-            return `${hours}h ${minutes}m ${remaining}s`;
+            return `${hours} sa ${minutes} dk ${remaining} sn`;
         }
 
         if (minutes > 0) {
-            return `${minutes}m ${remaining}s`;
+            return `${minutes} dk ${remaining} sn`;
         }
 
-        return `${remaining}s`;
+        return `${remaining} sn`;
     }
 
     togglePanel() {
@@ -276,10 +276,10 @@ export default class DeliveryCardUI {
                 <div class="quick-delivery-empty">
                     <span>🚚</span>
 
-                    <p>No incoming deliveries.</p>
+                    <p>Yolda sipariş yok.</p>
 
                     <small>
-                        Order products from a supplier first.
+                        Önce bir tedarikçiden sipariş ver.
                     </small>
                 </div>
             `;
@@ -317,7 +317,7 @@ export default class DeliveryCardUI {
 
                         <p>
                             ${order.supplierName}
-                            · ${order.quantity} units
+                            · ${order.quantity} adet
                         </p>
 
                         <div class="quick-order-track">
@@ -333,7 +333,7 @@ export default class DeliveryCardUI {
 
                             ${cards <= 0 ? 'disabled' : ''}
                         >
-                            ⚡ Complete Now — 1 Card
+                            ⚡ Hemen Tamamla — 1 Kart
                         </button>
                     </div>
                 `;
@@ -392,7 +392,7 @@ export default class DeliveryCardUI {
         this.panel.querySelector(
             '#quick-card-available'
         ).textContent =
-            `${quickAmount} Cards Available`;
+            `${quickAmount} kart mevcut`;
 
         const stats =
             this.system.getStatistics();

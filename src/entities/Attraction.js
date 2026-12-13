@@ -1,3 +1,9 @@
+// ML10.5
+
+/* ML10.1 */
+
+// ML10.0
+import {draw10} from '../visuals/Gadgets10.js';
 import Phaser from 'phaser';
 
 import { toIso } from '../utils/Isometric.js';
@@ -119,6 +125,7 @@ export default class Attraction {
     }
 
     draw() {
+        if((this.data.machine10||this.data.fun105)&&this.active)return draw10(this);
         if (!this.active) return;
 
         this.graphics.clear();
@@ -356,6 +363,12 @@ export default class Attraction {
     }
 
     updateLabel() {
+        if(this.data.machine10){
+            const empty=this.loads===0;
+            this.label.setText(this.busy?'Kullanılıyor':empty?'Doldur · '+this.data.reloadCost+' jeton':this.loads+'/'+this.data.maxLoads);
+            this.label.setColor(empty?'#ffdc59':'#ffffff');
+            return;
+        }
         if (this.busy) {
             this.label.setText('✨');
             return;
@@ -365,7 +378,7 @@ export default class Attraction {
             const seconds = this.getRemainingCharge();
 
             this.label.setText(
-                seconds > 0 ? `⚡ ${seconds}s` : '⚡ Charge!'
+                seconds > 0 ? '' : 'Şarj et'
             );
 
             this.label.setColor(
@@ -383,9 +396,15 @@ export default class Attraction {
     }
 
     destroy() {
+        this.art10?.destroy();
         this.active = false;
 
         this.graphics.destroy();
         this.label.destroy();
     }
 }
+
+
+
+
+

@@ -1,3 +1,5 @@
+// ML10.2
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -35,11 +37,11 @@ function economy(level = 20, cash = 10) {
     };
 }
 
-test('Catalog contains 18 purchasable models', () => {
+test('Catalog contains 34 purchasable models', () => {
     const entries = Object.values(FloorTileData)
         .filter(item => !item.legacy);
 
-    assert.equal(entries.length, 18);
+    assert.equal(entries.length, 34);
 });
 
 test('Purchase Neon Grid with Cash', () => {
@@ -112,3 +114,5 @@ test('Legacy floor types remain valid', () => {
     assert.equal(FloorTileData.cream.legacy, true);
     assert.equal(FloorTileData.marble.legacy, true);
 });
+
+

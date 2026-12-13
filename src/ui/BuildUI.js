@@ -1,3 +1,30 @@
+// ML10.5
+import {points105} from '../config/Play105.js';
+// ML10.4
+import {saleWalls104} from '../config/WallDecorationData.js';
+// ML10.3
+
+// ML10.2
+import {frames102,frameList} from '../config/Surfaces102.js';
+import {install102,frameCard,framesUI} from './Interior102.js';
+import './Interior102.css';
+// ML10.0
+import {boosts} from '../systems/Gadgets10.js';
+// ML999
+import './Uniform999.css';
+// ML998
+
+import './DirectFloor.css';
+import './Decor98.css';
+import {ask98} from './Decor98.js';
+import './BuildDrag97.css';
+import {installDrag97} from './BuildDrag97.js';
+import './Build96.css';
+import {DecorationData as decorations96} from '../data/DecorationData.js';
+import {AttractionData as attractions96} from '../data/AttractionData.js';
+import './AltMenu95.css';
+import { WallDecorationData } from '../config/WallDecorationData.js';
+import { catalogTR } from '../visuals/CatalogTR.js';
 import { renderBuildShelfImage } from '../visuals/BuildShelfImages.js';
 import {
     getFloorTileEntries,
@@ -6,7 +33,7 @@ import {
 } from './FloorTileCatalogUI.js';
 
 import {
-    renderWallDecorationCatalog
+    wallCard999, renderWallDecorationCatalog
 } from './WallDecorationCatalogUI.js';
 
 import {
@@ -29,19 +56,21 @@ const icon = (name) =>
     `${BASE}assets/build-ui/${name}.png`;
 
 const categories = [
-    ['displays', 'Displays', 'display'],
-    ['floor', 'Floor', 'floor'],
-    ['wallpapers', 'Wallpapers', 'wallpapers'],
-    ['decoration', 'Decorations', 'lamp'],
-    ['wall-decoration', 'Wall Decorations', 'wall-decoration'],
-    ['windows', 'Windows', 'window'],
-    ['doors', 'Doors', 'door'],
-    ['flags', 'Flags', 'sign'],
-    ['coolers', 'Coolers', 'glass-display'],
-    ['attractions', 'Attractions', 'attractions'],
-    ['checkout', 'Checkout', 'checkout'],
-    ['luxury', 'Luxury', 'luxury'],
-    ['expand', 'Expand Market', 'expand-market']
+    ['displays', 'Reyonlar', 'display'],
+    ['floor', 'Zemin', 'floor'],
+    ['wallpapers', 'Duvar Kâğıtları', 'wallpapers'],
+    ['decoration', 'Dekorasyon', 'lamp'],
+    ['wall-decoration', 'Duvar Süsleri', 'wall-decoration'],
+    ['windows', 'Pencereler', 'window'],
+    ['doors', 'Kapılar', 'door'],
+    ['flags', 'Bayraklar', 'sign'],
+    ['coolers', 'Otomatlar', 'glass-display'],
+    ['attractions', 'Eğlence', 'attractions'],
+    ['checkout', 'Kasalar', 'checkout'],
+    ['luxury', 'Lüks', 'luxury'],
+    ['hot','Popüler','hot'],
+    ['medal','Güçlendirici Cihazlar','star-medal'],
+    ['expand', 'Marketi Genişlet', 'expand-market']
 ];
 
 export default class BuildUI {
@@ -66,24 +95,24 @@ export default class BuildUI {
             <div class="cb-header">
                 <div class="classic-side-tabs">
                     <button id="cb-build-tab"
-                        title="Build catalog">
+                        title="İnşa kataloğu">
                         <img src="${BASE}assets/icons/xp-star.png">
                     </button>
 
                     <button id="cb-storage-shortcut"
-                        title="Inventory">
+                        title="Envanter">
                         <img src="${icon('display')}">
                     </button>
                 </div>
 
-                <button id="cb-inventory-tab">
+                <button id="cb-inventory-tab" title="Envanter">
                     <img src="${icon('inventory-button')}">
                 </button>
 
                 <div id="build-status"></div>
 
                 <button id="finish-building">
-                    ✓ Finish
+                    ✓ Bitir
                 </button>
             </div>
 
@@ -94,7 +123,7 @@ export default class BuildUI {
         data-build-category="${id}"
         title="${name}"
         aria-label="${name}"
-        ${['flags', 'coolers', 'luxury'].includes(id)
+        ${['flags', 'luxury', 'hot'].includes(id)
             ? 'disabled' : ''}
     >
                             ${image
@@ -131,18 +160,18 @@ export default class BuildUI {
                     <div id="selected-furniture"></div>
 
                     <button id="move-furniture">
-                        Move
+                        Taşı
                     </button>
 
                     <button id="rotate-furniture">
-                        Rotate
+                        Döndür
                     </button>
 
                     <button id="sell-furniture">
-                        Sell
+                        Sat
                     </button>
 
-                    <button id="store-furniture" title="Store in Inventory">Store</button>
+                    <button id="store-furniture" title="Envantere kaldır">Kaldır</button>
                     <span id="cb-page"></span>
                 </div>
             </div>
@@ -150,6 +179,23 @@ export default class BuildUI {
 
         document.body.appendChild(this.panel);
         this.bindEvents();
+        install96(this);
+        install102(this);
+        installDrag97(this,renderBuildShelfImage);
+        const fit=()=>{
+            const scale=Math.min(1.32,innerWidth*.94/1084,innerHeight*.42/235);
+            this.panel.style.setProperty('--fit',scale);
+            document.documentElement.style.setProperty('--normal-fit996',scale);
+        };
+        fit();
+        window.addEventListener('resize',fit);
+        this.panel.querySelector('#cb-inventory-tab').innerHTML='<span>Envanter</span>';
+        this.panel.addEventListener('keydown',e=>{
+            if(e.key==='Escape') this.panel.querySelector('.show95')?.classList.remove('show95');
+        });
+        this.panel.addEventListener('click',e=>{
+            if(!e.target.closest('.open95,.options95')) this.panel.querySelector('.show95')?.classList.remove('show95');
+        });
 
         this.panel.addEventListener('click', event => {
             const buy = event.target.closest(
@@ -157,17 +203,17 @@ export default class BuildUI {
             );
 
             if (buy && this.build.active) {
-                this.build.scene.wallDecorationPlacement
-                    ?.startPurchase(
-                        buy.dataset.buyWallDecoration
-                    );
+                const tool=this.build.scene.wallDecorationPlacement;
+                if(buy.disabled||!tool)return;
+                if(buy.dataset.fromStock)tool.startStored999(buy.dataset.buyWallDecoration);
+                else tool.startPurchase(buy.dataset.buyWallDecoration);
             }
         });
 
         const edit = document.createElement('button');
 
         edit.id = 'edit-wall-decorations';
-        edit.textContent = 'Edit Decorations';
+        edit.textContent = 'Dekorasyonu Düzenle';
 
         edit.onclick = () => {
             this.build.scene.wallDecorationPlacement
@@ -183,6 +229,10 @@ export default class BuildUI {
         return Object.entries(FurnitureData)
             .filter(([type, data]) => {
                 if (data.hiddenReplacement) return false;
+                if(data.decor103)return this.category===(data.fun105?'attractions':data.category);
+                if(this.category==='medal')return !!data.boost10;
+                if(this.category==='coolers')return !!data.machine10;
+                if(data.boost10||data.machine10)return false;
                 const name = (
                     type + ' ' +
                     (data.name ?? '') + ' ' +
@@ -231,6 +281,10 @@ export default class BuildUI {
     }
 
     getMaxPage() {
+        if(this.mode==='build'&&['windows','doors'].includes(this.category))return Math.max(0,Math.ceil(frameList(this.category).length/this.pageSize)-1);
+        if(this.category==='expand') return Math.max(0,Math.ceil(this.sizes95().length/7)-1);
+        if(this.category==='wall-decoration' && this.mode==='build')
+            return Math.max(0,Math.ceil(saleWalls104.length/this.pageSize)-1);
         if (this.category === 'floor') {
             return Math.max(
                 0,
@@ -242,7 +296,7 @@ export default class BuildUI {
         }
 
         if (this.category === 'wall-decoration') {
-            return 0;
+            return Math.max(0,Math.ceil((this.build.scene.furnitureInventory?.getEntries().length??0)/this.pageSize)-1);
         }
 
         if (this.category === 'wallpapers') {
@@ -270,6 +324,7 @@ export default class BuildUI {
         document.querySelector('#build-button')
             .addEventListener('click', () => {
                 if (this.build.active || this.build.pending) {
+                    this.build.scene.floorTilePlacement?.stop(false);this.build.scene.wallpaperPlacement?.stop();
                     this.panel.classList.toggle('hidden');
                     this.refresh();
                     return;
@@ -283,25 +338,28 @@ export default class BuildUI {
 
                 this.mode = 'build';
                 this.panel.classList.remove('hidden');
+                if(this.category==='expand'){this.category='displays';this.page=0}
                 this.build.requestBuildMode();
                 this.refresh();
             });
 
         find('#cb-build-tab').onclick = () => {
+            this.build.scene.floorTilePlacement?.stop(false);this.build.scene.wallpaperPlacement?.stop();
             this.mode = 'build';
             this.page = 0;
             this.refresh();
         };
 
         find('#cb-inventory-tab').onclick = () => {
-            this.mode = 'inventory';
-            this.category = 'displays';
+            this.build.scene.floorTilePlacement?.stop(false);this.build.scene.wallpaperPlacement?.stop();
+            this.mode = this.mode==='inventory'?'build':'inventory';
+            if(!['floor','wallpapers'].includes(this.category))this.category='displays';
             this.page = 0;
             this.refresh();
         };
 
         find('#cb-storage-shortcut').onclick = () => {
-            find('#cb-inventory-tab').click();
+            if(this.mode!=='inventory')find('#cb-inventory-tab').click();
         };
 
         find('#move-furniture').onclick = () =>
@@ -312,8 +370,7 @@ export default class BuildUI {
 
         find('#store-furniture').onclick = () => this.build.storeSelected();
 
-        find('#sell-furniture').onclick = () =>
-            this.build.sellSelected();
+        find('#sell-furniture').onclick=null;
 
         find('#finish-building').onclick = () => {
             this.build.finishBuildMode();
@@ -326,11 +383,12 @@ export default class BuildUI {
             );
 
             if (category) {
-                this.build.scene.floorTilePlacement?.stop(false);
+                this.build.scene.floorTilePlacement?.stop(false);this.build.scene.wallpaperPlacement?.stop();
                 this.build.scene.wallpaperPlacement?.stop();
                 this.build.scene.wallpaperUI?.close();
 
                 this.category = category.dataset.buildCategory;
+                if(this.category==='expand') this.mode='build';
                 this.page = 0;
                 this.refresh();
                 return;
@@ -347,6 +405,7 @@ export default class BuildUI {
             const navigation = event.target.closest('[data-page]');
 
             if (navigation) {
+                this.build.scene.floorTilePlacement?.stop(false);this.build.scene.wallpaperPlacement?.stop();
                 const max = this.getMaxPage();
 
                 switch (navigation.dataset.page) {
@@ -414,61 +473,44 @@ export default class BuildUI {
             const expand = event.target.closest('[data-expand]');
 
             if (expand && this.build.active) {
-                this.build.expand(expand.dataset.expand);
+                ask98(this,expand.dataset.expand);
                 this.refresh();
             }
         });
     }
 
-    renderExpansion() {
-        const cost = this.build.getExpansionCost();
-        const affordable = this.build.economy.canAfford(cost);
 
-        const widthDisabled =
-            !affordable ||
-            GameConfig.mapWidth + 2 > this.build.maxMapSize;
-
-        const heightDisabled =
-            !affordable ||
-            GameConfig.mapHeight + 2 > this.build.maxMapSize;
-
-        return `
-            <div class="cb-expansion">
-                <img src="${icon('expand-market')}">
-
-                <div>
-                    <h3>Expand Market</h3>
-                    <strong id="market-size">
-                        ${GameConfig.mapWidth / 2} ×
-                        ${GameConfig.mapHeight / 2} tiles
-                    </strong>
-
-                    <p id="expansion-cost">
-                        🪙 ${cost.toLocaleString()}
-                    </p>
-                </div>
-
-                <div class="cb-expand-actions">
-                    <button id="expand-width"
-                        data-expand="width"
-                        ${widthDisabled ? 'disabled' : ''}>
-                        Width +1
-                    </button>
-
-                    <button id="expand-height"
-                        data-expand="height"
-                        ${heightDisabled ? 'disabled' : ''}>
-                        Length +1
-                    </button>
-                </div>
-            </div>
-        `;
+    sizes95(){
+        let x=GameConfig.mapWidth,y=GameConfig.mapHeight,m=this.build.maxMapSize
+        const rows=[]
+        if(x+2<=m) rows.push([x+2,y,'width'])
+        if(y+2<=m) rows.push([x,y+2,'height'])
+        if(x+2<=m)x+=2
+        if(y+2<=m)y+=2
+        if(rows.length===2) rows.push([x,y])
+        while(x+2<=m || y+2<=m){
+            if((x<=y && x+2<=m)||y+2>m)x+=2
+            else y+=2
+            rows.push([x,y])
+        }
+        return rows
     }
-
+    renderExpansion(){
+        const cost=this.build.getExpansionCost()
+        const ok=this.build.active && this.build.economy.canAfford(cost)
+        this.page=Math.min(this.page,this.getMaxPage())
+        return this.sizes95().slice(this.page*7,this.page*7+7).map(([x,y,d])=>
+          `<button class="cb-item size95" ${d?'data-expand="'+d+'"':''} ${d&&ok?'':'disabled'}>
+          <b>${x}×${y}</b><img width="76" src="${icon('expand-market')}">
+          ${d?`<div class="cb-price">🪙 ${cost}</div>`:
+          `<img class="reference-item-lock" src="${BASE}assets/classic-hud/locked.png" alt="Kilitli"><em>Önceki boyuta ulaş</em>`}</button>`
+        ).join('')||'<div class="cb-empty">En büyük boyuta ulaştın.</div>'
+    }
     renderCatalog() {
         const items = this.panel.querySelector('#cb-items');
 
-        if (this.category === 'wall-decoration') {
+        if (this.category === 'wall-decoration' && this.mode!=='inventory') {
+            this.page=Math.min(this.page,this.getMaxPage());
             items.innerHTML = renderWallDecorationCatalog(this);
             return;
         }
@@ -498,13 +540,15 @@ export default class BuildUI {
             const entries = this.build.scene.furnitureInventory?.getEntries() ?? [];
             this.page = Math.min(this.page, this.getMaxPage());
             items.innerHTML = entries.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize).map(({type, quantity}) => {
+                if(Object.hasOwn(WallDecorationData,type)||Object.hasOwn(frames102,type))return frameCard(this,type,quantity);
                 const data = FurnitureData[type];
                 if (!data) return '';
-                return `<button class="cb-item reference-item" data-stored="${type}" title="${data.name}" ${this.build.active ? '' : 'disabled'}>
+                return `<div class="stored97"><button class="cb-item reference-item" data-stored="${type}" title="${catalogTR(data.name)}" ${this.build.active ? '' : 'disabled'}>
                     <div class="cb-item-image">${renderBuildShelfImage(type, data)}</div>
                     <div class="cb-price">×${quantity}</div>
-                </button>`;
-            }).join('') || '<div class="cb-empty">Inventory is empty.</div>';
+                </button>
+                ${type==='ecommerce'?'':'<button type="button" class="sale97" data-sale97="'+type+'" title="'+(data.boost10?data.price:Math.floor(data.price/2))+' jetona sat">Sat</button>'}</div>`;
+            }).join('') || '<div class="cb-empty">Envanter şu anda boş. Eşyaları saklamak için buraya sürükle.</div>';
             return;
         }
 
@@ -513,62 +557,10 @@ export default class BuildUI {
             return;
         }
 
-        if (this.category === 'windows') {
-            const affordable = this.build.economy.canAfford(
-                WallPrices.window
-            );
-
-            items.innerHTML = `
-                <div class="cb-item">
-                    <small>⭐ Level 1</small>
-
-                    <div class="cb-item-image">
-                        <img src="${icon('window')}">
-                    </div>
-
-                    <strong>Classic Window</strong>
-
-                    <div class="cb-price">
-                        <img src="${BASE}assets/icons/coin.png">
-                        ${WallPrices.window}
-                    </div>
-
-                    <button data-buy-window
-                        ${!affordable || !this.build.active
-                            ? 'disabled' : ''}>
-                        Buy
-                    </button>
-                </div>
-            `;
-
-            return;
+        if(['windows','doors'].includes(this.category)){
+            this.page=Math.min(this.page,this.getMaxPage());
+            items.innerHTML=framesUI(this);return;
         }
-
-        if (this.category === 'doors') {
-            items.innerHTML = `
-                <div class="cb-item">
-                    <small>⭐ Level 1</small>
-
-                    <div class="cb-item-image">
-                        <img src="${icon('door')}">
-                    </div>
-
-                    <strong>Market Entrance</strong>
-
-                    <div class="cb-price">
-                        Owned
-                    </div>
-
-                    <button data-edit-door
-                        ${!this.build.active ? 'disabled' : ''}>
-                        Move
-                    </button>
-                </div>
-            `;
-
-            return;
-        }
-
         const entries = this.getEntries();
         this.page = Math.min(this.page, this.getMaxPage());
 
@@ -592,7 +584,7 @@ export default class BuildUI {
                 <button
                     class="cb-item reference-item ${locked ? 'cb-locked' : ''}"
                     data-buy="${type}"
-                    title="${data.name} — Level ${level}"
+                    title="${catalogTR(data.name)} — Seviye ${level}"
                     ${locked || !affordable || !this.build.active ? 'disabled' : ''}
                 >
                     <div class="cb-item-image">
@@ -603,7 +595,7 @@ export default class BuildUI {
                         ? `<img
                             class="reference-item-lock"
                             src="${BASE}assets/classic-hud/locked.png"
-                            alt="Locked"
+                            alt="Kilitli"
                         >`
                         : `<div class="cb-price">
                             <img src="${BASE}assets/icons/coin.png" alt="">
@@ -614,12 +606,13 @@ export default class BuildUI {
             `;
         }).join('') || `
             <div class="cb-empty">
-                No items in this category.
+                Bu kategoride eşya yok.
             </div>
         `;
     }
 
     refresh() {
+        if(this.hold97 && this.build.active)return;
         const find = (selector) =>
             this.panel.querySelector(selector);
 
@@ -628,19 +621,19 @@ export default class BuildUI {
         const pending = this.build.pending;
 
         find('#build-status').textContent = pending
-            ? 'Waiting for customers...'
+            ? 'Müşteriler bekleniyor...'
             : active
-                ? 'Drag and drop items onto your store!'
-                : 'Market is open';
+                ? 'Eşyaları marketine sürükleyip bırak!'
+                : 'Market açık';
 
         find('#build-tools').classList.toggle('hidden', !active);
 
         find('#finish-building').textContent =
-            pending ? 'Cancel' : '✓ Finish';
+            pending ? 'İptal' : '✓ Bitir';
 
         find('#selected-furniture').textContent = selected
-            ? selected.data.name
-            : 'Select furniture';
+            ? catalogTR(selected.data.name)
+            : 'Eşya seç';
 
         find('#move-furniture').disabled = !selected || !active;
         find('#rotate-furniture').disabled = !selected || !active;
@@ -648,17 +641,18 @@ export default class BuildUI {
         find('#sell-furniture').disabled = !selected || !active;
 
         find('#move-furniture').textContent = this.build.moving
-            ? 'Select location'
-            : 'Move';
+            ? 'Konum seç'
+            : 'Taşı';
 
         find('#sell-furniture').textContent = selected
-            ? `Sell ${this.build.getSellPrice()}`
-            : 'Sell';
+            ? `Sat ${this.build.getSellPrice()}`
+            : 'Sat';
 
         find('#cb-build-tab').classList.toggle(
             'active', this.mode === 'build'
         );
 
+        find('#cb-inventory-tab').querySelector('span').textContent=this.mode==='inventory'?'Mağaza':'Envanter';
         find('#cb-inventory-tab').classList.toggle(
             'active', this.mode === 'inventory'
         );
@@ -677,17 +671,52 @@ export default class BuildUI {
         );
 
         find('#move-furniture').textContent = '✥';
-        find('#move-furniture').title = 'Move';
+        find('#move-furniture').title = 'Taşı';
 
-        find('#rotate-furniture').textContent = '↻';
-        find('#rotate-furniture').title = 'Rotate';
+        find('#rotate-furniture').setAttribute('aria-label','Döndür');
+        find('#rotate-furniture').title = 'Döndür';
 
         find('#sell-furniture').textContent = '🪙';
         find('#sell-furniture').title = selected
-            ? `Sell for ${this.build.getSellPrice()} coins`
-            : 'Sell';
+            ? `${this.build.getSellPrice()} jetona sat`
+            : 'Sat';
 
+        this.panel.dataset.tab=this.category;
+        this.panel.dataset.pending=String(!!pending);
         this.renderCatalog();
+        if(this.mode==='build'&&this.category==='medal'){
+            find('#cb-items').insertAdjacentHTML('beforeend','<div class="cb-item future10">Yakında</div>'.repeat(2));
+        }
+        this.details96();
+        for(const c of this.panel.querySelectorAll('#cb-items .cb-item')){
+            const price=c.querySelector('.cb-price')
+            if(price && !c.dataset.frame102 && !c.dataset.stored && !c.dataset.buyWallDecoration && !c.dataset.paper999){
+                const n=price.textContent.replace(/\D/g,'')
+                if(n)price.innerHTML=`<img src="${BASE}assets/icons/coin.png" alt="">${Number(n).toLocaleString('tr-TR')}`
+            }
+            if(c.tagName==='BUTTON'||c.classList.contains('tile981'))continue
+            const label=c.querySelector('strong')?.textContent.trim()||'Seçenekler'
+            const box=document.createElement('div')
+            box.className='options95'
+            for(const el of [...c.children])if(!el.matches('.cb-price,.cb-item-image'))box.append(el)
+            const trigger=document.createElement('button')
+            trigger.className='open95'
+            trigger.title=label
+            trigger.setAttribute('aria-label',label)
+            trigger.onclick=()=>{
+                const old=this.panel.querySelector('.show95')
+                old?.classList.remove('show95')
+                if(old!==c)c.classList.add('show95')
+            }
+            c.append(trigger,box);
+            const count98=box.querySelector('.cb-floor-stock,.cb-wallpaper-stock')?.textContent.match(/[0-9]+/);
+            if(count98 && Number(count98[0])>0){
+                const badge=document.createElement('span');
+                badge.className='stock98';
+                badge.textContent='×'+count98[0];
+                c.append(badge);
+            }
+        }
 
         const max = this.getMaxPage();
 
@@ -705,3 +734,125 @@ export default class BuildUI {
             });
     }
 }
+
+
+function trItem(name) {
+    return ({
+        'Product Shelf': 'Ürün Reyonu',
+        'Fruit Stand': 'Meyve Standı',
+        'Refrigerator': 'Buzdolabı',
+        'Checkout': 'Kasa',
+        'Bakery Shelf': 'Ekmek Reyonu',
+        'Plant': 'Bitki'
+    })[name] ?? name;
+}
+
+function install96(ui) {
+    const panel=ui.panel;
+    const find=id=>panel.querySelector('#'+id);
+    const picture=name=>{
+        const img=document.createElement('img');
+        img.src=icon(name+'96');
+        img.alt='';
+        img.draggable=false;
+        return img;
+    };
+    for(const [id,name] of [['cb-build-tab','catalog'],['cb-storage-shortcut','storage'],['rotate-furniture','rotate']]){
+        const btn=find(id);
+        btn.replaceChildren(picture(name));
+        btn.setAttribute('aria-label',btn.title||'Döndür');
+    }
+    const tip=document.createElement('div');
+    tip.id='build-tip96';
+    tip.setAttribute('role','tooltip');
+    document.body.append(tip);
+    let current=null;
+    const hide=()=>{current=null;tip.hidden=true;};
+    hide();
+    window.addEventListener('resize',hide);
+    panel.addEventListener('click',hide,true);
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+    new MutationObserver(()=>{if(panel.classList.contains('hidden'))hide();})
+        .observe(panel,{attributes:true,attributeFilter:['class']});
+    ui.details96=()=>{
+        hide();
+        find('cb-build-tab').setAttribute('aria-pressed',String(ui.mode==='build'));
+        find('cb-storage-shortcut').setAttribute('aria-pressed',String(ui.mode==='inventory'));
+        const placed=new Map();
+        for(const item of ui.build.placement?.items||[])
+            placed.set(item.checkoutModel998??item.type,(placed.get(item.checkoutModel998??item.type)||0)+1);
+        for(const card of panel.querySelectorAll('#cb-items [data-buy],#cb-items [data-stored]')){
+            const key=card.dataset.buy||card.dataset.stored;
+            const data=FurnitureData[key];
+            if(!data)continue;
+            const count=placed.get(key)||0;
+            const stored=ui.build.scene.furnitureInventory?.getQuantity(key)||0;
+            if(count+stored && card.dataset.buy){
+                const badge=picture('owned');
+                badge.className='owned96';
+                badge.alt='Sende var';
+                card.append(badge);
+            }
+            const level=data.requiredLevel??data.level??1;
+            const label=catalogTR(data.name);
+            const category=categories.find(([id])=>id===ui.category)?.[1];
+            const product=ProductData[key]?.name;
+            const group=product?({'Groceries':'Market Ürünleri','Fruit':'Meyve','Vegetables':'Sebze','Bread':'Ekmek','Dairy':'Süt Ürünleri','Books':'Kitaplar'}[product]||catalogTR(product)):
+                (card.dataset.stored?'Envanter':category);
+            const luxury=points105(decorations96[key]??attractions96[key],{data});
+            const info=['Markette '+count+' · Envanterde '+stored];
+            if(data.category==='attraction')info.unshift('%'+Math.round(data.budgetBonus*100)+' daha fazla bütçe','Şarj süresi · '+(data.chargeDuration>=3600000?data.chargeDuration/3600000+' saat':data.chargeDuration/60000+' dk'));
+            if(data.boost10){
+                const [,,period,unit,cost,description]=boosts[key];
+                info.push(description,'7 gün · '+cost+' '+({cash:'nakit',shopper:'müşteri kartı',quickDelivery:'teslimat kartı'})[unit]);
+            }
+            if(level>ui.build.economy.level)info.push(level+'. seviyede açılır');
+            else if(card.dataset.buy && !ui.build.economy.canAfford(data.price))info.push('Yetersiz jeton');
+            card.removeAttribute('title');
+            card.setAttribute('aria-label',[label,group,...info,luxury+' lüks puanı',card.querySelector('.cb-price')?.textContent].join(', '));
+            const show=()=>{
+                if(!ui.build.active)return;
+                current=card;
+                tip.replaceChildren();
+                const line=(tag,text)=>{
+                    const el=document.createElement(tag);
+                    el.textContent=text;
+                    tip.append(el);
+                    return el;
+                };
+                line('b',label);
+                const art=card.querySelector('.cb-item-image')?.cloneNode(true);
+                if(art)tip.append(art);
+                if(group && group!==label)line('strong',group);
+                const points=line('span',luxury+' Lüks Puanı');
+                const gem=document.createElement('img');
+                gem.src=BASE+'assets/icons/luxury.png';
+                gem.alt='';
+                points.prepend(gem);
+                for(const msg of info)line('small',msg);
+                tip.hidden=false;
+                const r=card.getBoundingClientRect();
+                tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,r.left+(r.width-tip.offsetWidth)/2))+'px';
+                tip.style.top=Math.max(3,r.top-tip.offsetHeight-14)+'px';
+            };
+            if(card.matches(':hover') && !document.body.classList.contains('dragging97'))show();
+            card.onmouseenter=show;
+            card.onfocus=show;
+            card.onmouseleave=card.onblur=()=>{if(current===card)hide();};
+        }
+    };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,3 +1,4 @@
+import { showGoals } from './ClassicGoalWindow.js';
 import VisualUpgrade from './VisualUpgrade.js';
 
 import './original-hud.css';
@@ -41,7 +42,7 @@ export default class OriginalHUD {
             <button
                 class="original-quest-button"
                 data-action="quests"
-                title="Quests"
+                title="Görevler"
             >
                 <span class="quest-portrait">
                     👨🏻‍💼
@@ -62,7 +63,7 @@ export default class OriginalHUD {
             <button
                 class="original-quest-button"
                 data-action="shopper"
-                title="Shopper Cards"
+                title="Müşteri Kartları"
             >
                 <span class="quest-portrait">
                     👩🏻
@@ -76,7 +77,7 @@ export default class OriginalHUD {
             <button
                 class="original-quest-button"
                 data-action="luxury"
-                title="Luxury Points"
+                title="Lüks Puanı"
             >
                 <span class="quest-portrait">
                     🤵🏻
@@ -96,6 +97,12 @@ export default class OriginalHUD {
                 );
 
                 if (!button) return;
+
+
+                if (button.dataset.action === 'quests') {
+                    showGoals(this.scene.questSystem);
+                    return;
+                }
 
                 const actions = {
                     quests: '#quests-button',

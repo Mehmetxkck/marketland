@@ -1,3 +1,5 @@
+// ML10.5
+import {rules105} from '../config/Play105.js';
 import { toIso } from '../utils/Isometric.js';
 
 import {
@@ -606,7 +608,7 @@ export default class Customer {
                             x: target.x,
                             y: target.y,
 
-                            duration: 260,
+                            duration: rules105.stepMs,
                             ease: 'Linear',
 
                             onUpdate: () => {
@@ -674,3 +676,4 @@ export default class Customer {
         this.label.destroy();
     }
 }
+

@@ -1,221 +1,38 @@
-import {
-    FloorTileData
-} from '../config/FloorTileData.js';
+import {catalogTR} from '../visuals/CatalogTR.js';
+import {FloorTileData} from '../config/FloorTileData.js';
+import {getFloorTileStock} from '../systems/FloorTileSystem.js';
+import {getFloorTileImage} from '../visuals/FloorTileAssets.js';
+import {remaining} from '../systems/DirectFloor.js';
 
-import {
-    getFloorTileStock,
-    purchaseFloorTiles
-} from '../systems/FloorTileSystem.js';
-
-import {
-    getFloorTileImage
-} from '../visuals/FloorTileAssets.js';
-
-export function getFloorTileEntries(mode) {
-    return Object.entries(FloorTileData)
-        .filter(([id, item]) => {
-            if (mode === 'inventory') {
-                return getFloorTileStock(id) > 0;
-            }
-
-            return !item.legacy;
-        });
+export function getFloorTileEntries(mode){
+    return Object.entries(FloorTileData).filter(([id,item])=>
+        mode==='inventory'?getFloorTileStock(id)>0:!item.legacy);
 }
-
-export function renderFloorTileCatalog(ui) {
-    const entries = getFloorTileEntries(ui.mode);
-
-    const visible = entries.slice(
-        ui.page * ui.pageSize,
-        (ui.page + 1) * ui.pageSize
-    );
-
-    const inventory = ui.mode === 'inventory';
-    const economy = ui.build.economy;
-
-    return visible.map(([id, item]) => {
-        const stock = getFloorTileStock(id);
-
-        const unlocked =
-            economy.level >= item.requiredLevel;
-
-        const image = getFloorTileImage(id);
-
-        const color = '#' + item.color
-            .toString(16)
-            .padStart(6, '0');
-
-        const disabled =
-            !unlocked || !ui.build.active;
-
-        return `
-            <div class="cb-item cb-floor-item">
-
-                <small>⭐ Level ${item.requiredLevel}</small>
-
-                <div class="cb-item-image">
-                    ${image ? `
-                        <img
-                            class="original-floor-image"
-                            src="${image}"
-                            alt="${item.name}"
-                            draggable="false"
-                        >
-                    ` : `
-                        <div
-                            class="cb-floor-sample"
-                            style="--floor-color:${color}">
-                        </div>
-                    `}
-                </div>
-
-                <strong>${item.name}</strong>
-
-                <div class="cb-floor-stock">
-                    Inventory: ${stock}
-                </div>
-
-                ${inventory ? `
-                    <button
-                        data-place-floor="${id}"
-                        ${!ui.build.active ? 'disabled' : ''}
-                    >
-                        Place
-                    </button>
-                ` : `
-                    <div class="cb-price">
-                        🪙 ${item.price.toLocaleString('en-US')}
-                    </div>
-
-                    <div class="cb-floor-quantity">
-                        <input
-                            type="number"
-                            min="1"
-                            max="100"
-                            step="1"
-                            value="1"
-                            ${disabled ? 'disabled' : ''}
-                        >
-                    </div>
-
-                    <div class="cb-floor-buy-buttons">
-
-                        <button
-                            data-buy-floor="${id}"
-                            data-currency="coins"
-                            ${disabled ||
-                              !economy.canAfford(item.price)
-                                ? 'disabled' : ''}
-                        >
-                            ${unlocked ? 'Buy' : 'Locked'}
-                        </button>
-
-                        ${item.cashPrice ? `
-                            <button
-                                class="cb-cash-buy"
-                                data-buy-floor="${id}"
-                                data-currency="cash"
-                                ${disabled ||
-                                  !economy.canAffordCash(item.cashPrice)
-                                    ? 'disabled' : ''}
-                            >
-                                💵 ${item.cashPrice}
-                            </button>
-                        ` : ''}
-
-                    </div>
-                `}
-            </div>
-        `;
-    }).join('') || `
-        <div class="cb-empty">
-            <strong>No floor tiles in inventory.</strong>
-        </div>
-    `;
+export function renderFloorTileCatalog(ui){
+    const {build,page,pageSize}=ui,inv=ui.mode==='inventory';
+    const tool=build.scene.floorTilePlacement,eco=build.economy;
+    const base=import.meta.env?.BASE_URL??'/';
+    return getFloorTileEntries(ui.mode).slice(page*pageSize,(page+1)*pageSize).map(([id,item])=>{
+        const name=catalogTR(item.name),locked=!inv && eco.level<item.requiredLevel;
+        const selected=tool?.active && tool.selected===id;
+        const option=(source,label,content)=>`<button type="button" data-tile981="${id}" data-source="${source}"
+            aria-label="${name} · ${label}" aria-pressed="${!!selected && tool.source981===source}"
+            ${!build.active||!remaining(id,source,eco)?'disabled':''}>${content}</button>`;
+        const cost=inv?'×'+getFloorTileStock(id):locked?item.requiredLevel+'. seviye':item.price.toLocaleString('tr-TR');
+        const face=`<span class="cb-item-image"><img draggable="false" alt="" src="${getFloorTileImage(id)}"></span>
+            <span class="cost981">${inv||locked?'':'<img alt="" src="'+base+'assets/icons/coin.png">'}${cost}</span>`;
+        const alt=!inv&&!locked&&item.cashPrice?option('cash',item.cashPrice+' banknot',
+            '<img alt="" src="'+base+'assets/icons/cash.png">'+item.cashPrice):'';
+        return `<div class="cb-item tile981">${option(inv?'inventory':'coins',cost+(inv||locked?'':' jeton'),face)}${alt}</div>`;
+    }).join('')||'<div class="cb-empty">Envanterde karo yok.</div>';
 }
-
-function showMessage(ui, message) {
-    const status =
-        ui.panel.querySelector('#build-status');
-
-    if (status) {
-        status.textContent = message;
-    } else {
-        window.alert(message);
-    }
-}
-
-export function handleFloorTileClick(ui, event) {
-    const buy = event.target.closest('[data-buy-floor]');
-    const place = event.target.closest('[data-place-floor]');
-
-    if (!buy && !place) return false;
-    if (!ui.build.active) return true;
-
-    const scene = ui.build.scene;
-
-    if (buy) {
-        const id = buy.dataset.buyFloor;
-        const currency = buy.dataset.currency;
-
-        if (!Object.hasOwn(FloorTileData, id)) {
-            return true;
-        }
-
-        const card = buy.closest('.cb-floor-item');
-        const quantity = Number(
-            card.querySelector('input').value
-        );
-
-        if (
-            !Number.isSafeInteger(quantity) ||
-            quantity < 1 ||
-            quantity > 100
-        ) {
-            showMessage(ui, 'Choose 1 to 100 tiles.');
-            return true;
-        }
-
-        const success = purchaseFloorTiles(
-            ui.build.economy,
-            id,
-            quantity,
-            currency
-        );
-
-        if (!success) {
-            showMessage(
-                ui,
-                'Insufficient funds or level too low.'
-            );
-
-            return true;
-        }
-
-        scene.saveSystem?.save(false);
-
-        ui.mode = 'inventory';
-        ui.category = 'floor';
-        ui.page = 0;
-
-        ui.refresh();
-
-        return true;
-    }
-
-    if (place) {
-        const id = place.dataset.placeFloor;
-
-        if (getFloorTileStock(id) <= 0) {
-            return true;
-        }
-
-        if (scene.floorTilePlacement?.start(id)) {
-            ui.panel.classList.add('hidden');
-        }
-
-        return true;
-    }
-
-    return false;
+export function handleFloorTileClick(ui,event){
+    const btn=event.target.closest('[data-tile981]');
+    if(!btn)return false;
+    const {tile981:id,source}=btn.dataset,tool=ui.build.scene.floorTilePlacement;
+    if(!tool||!ui.build.active||btn.disabled||(source==='inventory')!==(ui.mode==='inventory'))return true;
+    if(tool.active&&tool.selected===id&&tool.source981===source)tool.stop(false);
+    else tool.start(id,source);
+    ui.refresh();
+    return true;
 }

@@ -1,0 +1,6 @@
+body #build-panel#build-panel.classic-build #cb-items .cb-item:is([data-buy^="checkout"],[data-stored^="checkout"]) .cb-item-image img {
+    width: 94px !important;
+    height: 66px !important;
+    object-fit: fill !important;
+}
+#wall-decoration-status:not([hidden]){flex-wrap:wrap;max-width:96vw;width:max-content;justify-content:center}

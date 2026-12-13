@@ -35,11 +35,11 @@ test('Existing stock is preserved', () => {
     assert.equal(products.getStock('newspaper'), 15);
 });
 
-test('Independent capacities are correct', () => {
+test('Shared capacity', () => {
     const { products } = setup();
 
-    assert.equal(products.getCapacity('vegetables'), 3000);
-    assert.equal(products.getCapacity('newspaper'), 2500);
+    assert.equal(products.getCapacity('vegetables'), 10000);
+    assert.equal(products.getCapacity('newspaper'), 10000);
 });
 
 test('Large vegetable orders are supported', () => {
@@ -55,21 +55,21 @@ test('Reservations reduce available space', () => {
 
     assert.equal(
         products.getAvailableSpace('vegetables'),
-        2277
+        9262
     );
 });
 
 test('Capacity cannot be exceeded', () => {
     const { inventory } = setup();
 
-    assert.equal(inventory.reserve(3000, 'fruit'), false);
+    assert.equal(inventory.reserve(9966, 'fruit'), false);
 });
 
 test('Multiple orders respect capacity', () => {
     const { inventory } = setup();
 
     assert.equal(inventory.reserve(1977, 'fruit'), true);
-    assert.equal(inventory.reserve(1977, 'fruit'), false);
+    assert.equal(inventory.reserve(7989, 'fruit'), false);
 });
 
 test('Products have independent reservations', () => {
@@ -79,18 +79,18 @@ test('Products have independent reservations', () => {
 
     assert.equal(
         products.getAvailableSpace('newspaper'),
-        2485
+        7988
     );
 });
 
-test('Independent products do not consume shared space', () => {
+test('Reservations consume shared space', () => {
     const { inventory } = setup();
 
     const before = inventory.getAvailableSpace();
 
     inventory.reserve(1977, 'fruit');
 
-    assert.equal(inventory.getAvailableSpace(), before);
+    assert.equal(inventory.getAvailableSpace(), before - 1977);
 });
 
 test('Delivery collection converts reservation into stock', () => {
@@ -172,7 +172,7 @@ test('Product stock additions respect capacity', () => {
     );
 
     assert.equal(
-        products.addStock('vegetables', 3000),
+        products.addStock('vegetables', 8966),
         false
     );
 });
@@ -181,7 +181,7 @@ test('Shared warehouse capacity is preserved', () => {
     const { inventory } = setup();
 
     assert.equal(
-        inventory.addStock('shelf', 501),
+        inventory.addStock('shelf', 9966),
         false
     );
 });
@@ -200,5 +200,28 @@ test('Product stock can be removed', () => {
 test('Total warehouse capacity is correct', () => {
     const { inventory } = setup();
 
-    assert.equal(inventory.getTotalCapacity(), 8500);
+    assert.equal(inventory.getTotalCapacity(), 10000);
+});
+
+test('Upgrade updates statistics', () => {
+    const { inventory, products } = setup();
+
+    inventory.capacity = 20000;
+
+    assert.ok(
+        products.reserve('vegetables', 703)
+    );
+
+    const rows = products.getStatistics();
+
+    assert.ok(rows.length > 0);
+
+    for (const row of rows) {
+        assert.equal(row.capacity, 20000);
+
+        assert.equal(
+            row.availableSpace,
+            19262
+        );
+    }
 });

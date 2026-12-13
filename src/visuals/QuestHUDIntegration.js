@@ -42,8 +42,8 @@ export function installQuestHUDIntegration() {
         }
 
         button.title = ready
-            ? `${count} quest rewards available`
-            : 'Quests';
+            ? `${count} görev ödülü hazır`
+            : 'Görevler';
 
         return result;
     };

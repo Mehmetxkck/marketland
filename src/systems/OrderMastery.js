@@ -20,10 +20,18 @@ export function restoreOrderMastery(data = {}) {
 }
 export function applyOrderMastery(key, offer, sellPrice) {
     const {stars} = orderProgress(key);
-    const cost = Math.ceil(offer.cost * 0.9);
-    const quantity = stars >= 2 ? Math.ceil(offer.quantity * 1.1) : offer.quantity;
+    const fruit = offer.productId === 'fresh_fruit';
+
+    const cost = fruit
+        ? offer.cost
+        : Math.ceil(offer.cost * 0.9);
+
+    const bonus = n => fruit
+        ? Math.ceil(n * 11 / 10)
+        : Math.ceil(n * 1.1);
+    const quantity = stars >= 2 ? bonus(offer.quantity) : offer.quantity;
     const baseXP = Number.isSafeInteger(offer.xp) ? offer.xp : Math.max(1, Math.floor(offer.quantity / 10));
-    const xp = stars >= 3 ? Math.ceil(baseXP * 1.1) : baseXP;
+    const xp = stars >= 3 ? bonus(baseXP) : baseXP;
     const revenue = sellPrice * quantity;
     return {...offer, cost, quantity, xp, revenue, profit: revenue - cost};
 }
