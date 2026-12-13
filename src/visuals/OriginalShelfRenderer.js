@@ -1,3 +1,7 @@
+// ML10.9
+import {turn109} from '../config/Play109.js';
+// ML10.7
+import {shelf107} from '../config/Play107.js';
 // ML10.6
 
 // ML10.4
@@ -24,7 +28,7 @@ import {
     OriginalShelfCatalog
 } from '../data/OriginalShelfCatalog.js';
 
-const EmptyShelfSprites = new Set(['bedding', 'board-game', 'care-cart', 'espresso', 'golf', 'jar-display', 'mixer', 'poster-record', 'swimwear', 'slippers', 'tv-monitor', 'hat-rack', 'hair-dryer']);
+const EmptyShelfSprites = new Set(['ice107','frame107','bedding', 'board-game', 'care-cart', 'espresso', 'golf', 'jar-display', 'mixer', 'poster-record', 'swimwear', 'slippers', 'tv-monitor', 'hat-rack', 'hair-dryer']);
 
 function textureKey(name) {
     return `original-shelf-${name}`;
@@ -35,6 +39,9 @@ function textureURL(name) {
 }
 
 export function preloadOriginalShelves(scene) {
+    for(let i=1;i<=133;i++)for(let r=0;r<4;r++){
+      scene.load.image(textureKey('s109-'+i+'-'+r),import.meta.env.BASE_URL+'assets/stands109/s'+i+'-'+r+'.webp');
+    }
     for (const name of [
         'produce-empty',
         'produce-bread',
@@ -87,7 +94,7 @@ function drawOriginalShelf(item) {
 
     const produce = getProduceSprite(item.type, item.stock);
     const stationery104=['books','stationery'].includes(item.type);
-    const rotation = ((item.rotation % 4) + 4 + Number(stationery104)) % 4;
+    const {frame:rotation,flip}=shelf107(data.originalSprite,item.rotation,item.width,item.height);
     const variant = `${data.originalSprite}-${rotation}`;
     const directional = item.scene.textures.exists(textureKey(variant));
     const emptyVariant = `${data.originalSprite}-empty-${rotation}`;
@@ -96,7 +103,11 @@ function drawOriginalShelf(item) {
         item.scene.textures.exists(textureKey(emptyVariant));
     const spriteName = produce ? `${produce}-${rotation}` : empty ? emptyVariant : directional ? variant : data.originalSprite;
 
-    const key = textureKey(spriteName);
+    const n109=item.stock>0||!data.empty109?data.sheet109:data.empty109;
+    const r109=(item.rotation%4+4)%4;
+    const index109=item.width===item.height?[0,1,3,2][r109]:
+        (r109&2)+Number(item.width<item.height);
+    const key = textureKey(n109?'s109-'+n109+'-'+index109:spriteName);
 
     if (!item.scene.textures.exists(key)) {
         return false;
@@ -136,7 +147,10 @@ function drawOriginalShelf(item) {
 
     sprite.setTexture(key);
 
-    if (produce) {
+    if(n109){
+        const scale=Math.min(targetWidth/sprite.width,138/sprite.height);
+        sprite.setScale(scale,scale);
+    }else if (produce) {
         sprite.setScale(targetWidth / 256);
     } else {
         const fullWidth = empty && directional
@@ -148,11 +162,15 @@ function drawOriginalShelf(item) {
     }
 
     if(['kitchenAppliances','espresso','beauty','care-cart'].includes(item.type))sprite.setScale(sprite.scaleX*.7,sprite.scaleY*.7);
-    if(stationery104){
+    if(!n109&&stationery104){
         const ref=textureKey('bottle-display-'+rotation);
         const image=item.scene.textures.exists(ref)?item.scene.textures.get(ref).getSourceImage():sprite;
         const width=targetWidth*0.7;
         sprite.setDisplaySize(width,width*image.height/Math.max(1,image.width));
+    }
+    if(!produce&&!stationery104){
+        const h=({ice107:81,frame107:102,icecek106:128,kitap106:128,sut106:88,et106:79,seafood:78,'bottle-display':125,'jar-display':124})[data.originalSprite];
+        if(h&&empty&&data.originalSprite==='frame107')sprite.setDisplaySize(targetWidth,82);else if(h)sprite.setDisplaySize(targetWidth,h);
     }
     sprite.setPosition(
         position.x,
@@ -162,7 +180,7 @@ function drawOriginalShelf(item) {
     );
 
     sprite.setFlipX(
-        !produce && !directional && item.rotation % 2 !== 0
+        n109 ? item.width!==item.height && !!(turn109[n109] & (1<<index109)) : !produce && (directional ? flip : item.rotation % 2 !== 0)
     );
 
     sprite.setDepth(depth);

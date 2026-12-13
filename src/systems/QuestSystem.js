@@ -1,3 +1,5 @@
+// ML10.7
+import {step107} from '../config/Play107.js';
 import { QuestConfig } from '../config/QuestConfig.js';
 
 import '../ui/quests.css';
@@ -89,6 +91,8 @@ export default class QuestSystem {
     }
 
     getProgress(quest, daily = false) {
+        if(quest.steps&&(this.economy.level<quest.requiredLevel||(quest.after&&!this.claimedQuests.has(quest.after))))return 0;
+        if(quest.steps)return quest.steps.filter(step=>step107(this.scene,step)>=step[2]).length;
         const metrics = this.getMetrics();
 
         const current = metrics[quest.metric] ?? 0;
@@ -142,6 +146,7 @@ export default class QuestSystem {
         }
         claimed.add(id);
 
+        if(quest.cards)this.scene.shopperCardSystem.addCards(quest.cards);
         this.economy.earn(quest.coins);
         this.economy.addXP(quest.xp);
 

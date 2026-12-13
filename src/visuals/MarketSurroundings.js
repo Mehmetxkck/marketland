@@ -1,3 +1,5 @@
+// ML10.12
+
 import { GameConfig } from '../config/GameConfig.js';
 import { toIso, getEntrance } from '../utils/Isometric.js';
 
@@ -219,6 +221,6 @@ export default class MarketSurroundings {
         this.drawSidewalk();
         this.drawEntrancePath();
         this.drawCurb();
-        this.drawPlanters();
+
     }
 }

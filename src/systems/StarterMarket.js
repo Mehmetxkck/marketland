@@ -1,3 +1,5 @@
+// ML10.9
+
 export const StarterFurniture = [
     {
         type: 'books',
@@ -16,7 +18,7 @@ export const StarterFurniture = [
         stock: 0
     },
     {
-        type: 'plant',
+        type: 'decor103_70',
         gridX: 0,
         gridY: 0,
         rotation: 0,

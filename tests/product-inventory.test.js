@@ -1,3 +1,5 @@
+// ML10.7
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -55,7 +57,7 @@ test('Reservations reduce available space', () => {
 
     assert.equal(
         products.getAvailableSpace('vegetables'),
-        9262
+        2277
     );
 });
 

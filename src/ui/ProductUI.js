@@ -1,3 +1,7 @@
+// ML10.9
+
+// ML10.8
+
 // ML10.6
 
 import { productMessageTR } from '../visuals/ProductTurkish.js';
@@ -346,7 +350,7 @@ export default class ProductUI {
     }
 
     renderProductTabs() {
-        const html = Object.entries(ProductData).filter(([,d])=>!d.hiddenReplacement)
+        const html = Object.entries(ProductData).filter(([,d])=>!d.hiddenReplacement).sort(([,a],[,b])=>a.sellPrice-b.sellPrice||(a.rank108??999)-(b.rank108??999))
             .map(([type, product]) => `
                 <button
                     class="product-tab ${type === this.selectedType
@@ -356,7 +360,7 @@ export default class ProductUI {
 
                     data-product="${type}"
                 >
-                    <span>${product.icon}</span>
+                    <span>${product.sheet109?'<img width="38" height="38" style="object-fit:contain" src="'+import.meta.env.BASE_URL+'assets/stands109/s'+product.sheet109+'-0.webp" alt="">':product.icon}</span>
 
                     <small>${product.name}</small>
                 </button>
@@ -390,7 +394,7 @@ export default class ProductUI {
 
         const html = `
             <div class="selected-product-icon">
-                ${product.icon}
+                ${product.sheet109?'<img width="38" height="38" style="object-fit:contain" src="'+import.meta.env.BASE_URL+'assets/stands109/s'+product.sheet109+'-0.webp" alt="">':product.icon}
             </div>
 
             <div class="selected-product-info">
@@ -629,7 +633,7 @@ export default class ProductUI {
                     ">
                         <div class="delivery-info">
                             <span>
-                                ${product.icon}
+                                ${product.sheet109?'<img width="38" height="38" style="object-fit:contain" src="'+import.meta.env.BASE_URL+'assets/stands109/s'+product.sheet109+'-0.webp" alt="">':product.icon}
                                 ${order.quantity}
                                 ${product.name}
                             </span>

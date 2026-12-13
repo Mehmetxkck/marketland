@@ -1,3 +1,5 @@
+// ML10.9
+
 const labels = {
     "Classic Tile": "Klasik Karo",
     "City Pavement": "Şehir Kaldırımı",
@@ -62,7 +64,7 @@ const labels = {
     "Nut": "Kuruyemiş",
     "Produce": "Manav",
     "Books": "Kitap",
-    "Grocery": "Market Ürünleri",
+    "Grocery": "Zeytinyağı",
     "Freezer": "Dondurucu",
     "Household Essentials": "Ev İhtiyaçları",
     "Music & Movies": "Müzik ve Film",

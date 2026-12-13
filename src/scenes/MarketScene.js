@@ -1,3 +1,7 @@
+// ML10.13
+
+// ML10.12
+
 import {pixel994} from '../visuals/ShelfHints99.js';
 import {open993} from '../visuals/Online993.js';
 import Phaser from 'phaser';
@@ -117,7 +121,7 @@ export default class MarketScene extends Phaser.Scene {
         this.setupMenuControls();
 
         this.cameras.main.centerOn(
-            32,
+            32 - GameConfig.tileWidth,
             150
         );
 
@@ -262,17 +266,6 @@ export default class MarketScene extends Phaser.Scene {
 
                 this.decorationUI.close();
 
-                this.closeExtraPanels();
-
-                this.shopperCardSystem
-                    .cancelSelection();
-
-                this.shopperCardSystem
-                    .ui.closeCustomer();
-            });
-
-        document.querySelector('#luxury-points')
-            ?.addEventListener('click', () => {
                 this.closeExtraPanels();
 
                 this.shopperCardSystem

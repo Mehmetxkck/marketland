@@ -1,3 +1,5 @@
+// ML10.12
+
 // ML10.2
 
 // ML10.0
@@ -461,6 +463,11 @@ export default class PlacementSystem {
         this.cancel();
         this.scene.luxurySystem?.update?.();
         this.scene.saveSystem?.save(false);
+        const ui=this.scene.buildUI;
+        if(ui && this.scene.buildSystem.active){
+            ui.panel?.classList.remove('hidden');
+            ui.refresh?.();
+        }
         this.scene.showMessage('Envanterdeki eşya yerleştirildi!');
         return true;
     }
@@ -472,9 +479,3 @@ export default class PlacementSystem {
         this.preview.clear();
     }
 }
-
-
-
-
-
-

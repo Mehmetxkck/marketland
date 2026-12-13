@@ -1,3 +1,7 @@
+// ML10.13
+
+// ML10.7
+
 import { CardConfig } from '../config/CardConfig.js';
 import ShopperCardUI from '../ui/ShopperCardUI.js';
 
@@ -162,7 +166,7 @@ export default class ShopperCardSystem {
         this.scene.productUI?.close();
         this.scene.decorationUI?.close();
 
-        this.customerSystem.customerUI?.close();
+        
 
         document.querySelector('#shop-panel')
             ?.classList.add('hidden');
@@ -224,7 +228,7 @@ export default class ShopperCardSystem {
         this.customerSystem.showFloatingText(
             customer.position.x,
             customer.position.y - 100,
-            'Budget ×3!',
+            'Bütçe ×3!',
             '#ffdf45'
         );
 

@@ -1,3 +1,5 @@
+// ML10.7
+
 // ML10.6
 
 // ML10.4
@@ -53,6 +55,8 @@ export const OriginalShelfCatalog = [
     ["care-cart", "Personal Care", "care-cart", "💄", 7],
     ["swimwear", "Swimwear", "swimwear", "👙", 8]
 ,
+    ['ice107','Dondurma','ice107','',3],
+    ['frame107','Dijital Fotoğraf Çerçevesi','frame107','',8],
     ['sut106','Süt ve Yumurta','sut106','',4],
     ['et106','Et ve Tavuk','et106','',5],
     ['kitap106','Kitap','kitap106','',2],
@@ -117,7 +121,7 @@ export function registerOriginalShelfCatalog() {
             width: 2,
             height: 1,
             ...existingFurniture,
-            name: id.endsWith("106")?name+" Reyonu":`${name} Display`,
+            name: /10[67]$/.test(id)?name+" Reyonu":`${name} Display`,
             icon,
             level,
             requiredLevel: level,
@@ -143,7 +147,7 @@ export function registerOriginalShelfCatalog() {
     }
 
     for(const key of ['books','stationery'])Object.assign(FurnitureData[key],{width:1,height:2});
-    const emptySprites = new Set(['bedding', 'board-game', 'care-cart', 'espresso', 'golf', 'jar-display', 'mixer', 'poster-record', 'swimwear', 'slippers', 'tv-monitor', 'hat-rack', 'hair-dryer']);
+    const emptySprites = new Set(['ice107','frame107','bedding', 'board-game', 'care-cart', 'espresso', 'golf', 'jar-display', 'mixer', 'poster-record', 'swimwear', 'slippers', 'tv-monitor', 'hat-rack', 'hair-dryer']);
     for (const data of Object.values(FurnitureData)) {
         if (emptySprites.has(data.originalSprite)) data.startsEmpty = true;
     }

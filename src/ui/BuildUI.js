@@ -1,3 +1,13 @@
+// ML10.12
+
+// ML10.11
+
+// ML10.10
+
+// ML10.9
+
+// ML10.8
+
 // ML10.5
 import {points105} from '../config/Play105.js';
 // ML10.4
@@ -136,10 +146,10 @@ export default class BuildUI {
 
                 <div class="cb-catalog">
                     <div class="cb-navigation">
-                        <button data-page="left">
+                        <button data-page="left" aria-label="Önceki sayfa">
                             <img src="${icon('arrow-left')}">
                         </button>
-                        <button data-page="first">
+                        <button data-page="first" aria-label="İlk sayfa">
                             <img src="${icon('arrow-first')}">
                         </button>
                     </div>
@@ -147,11 +157,11 @@ export default class BuildUI {
                     <div id="cb-items"></div>
 
                     <div class="cb-navigation">
-                        <button data-page="right">
-                            <img src="${icon('arrow-right')}">
+                        <button data-page="right" aria-label="Sonraki sayfa">
+                            <img src="${icon('arrow-left')}">
                         </button>
-                        <button data-page="last">
-                            <img src="${icon('arrow-last')}">
+                        <button data-page="last" aria-label="Son sayfa">
+                            <img src="${icon('arrow-first')}">
                         </button>
                     </div>
                 </div>
@@ -225,6 +235,12 @@ export default class BuildUI {
 
     }
 
+    stored109(){
+        const meta=k=>frames102[k]||WallDecorationData[k]||FurnitureData[k];
+        return (this.build.scene.furnitureInventory?.getEntries()??[])
+          .filter(({type})=>!['wallLamp','clock','coffee','snacks','electronics'].includes(type)&&meta(type)&&(!meta(type).hiddenReplacement||type==='ecommerce'||type.startsWith('prize102_')))
+          .sort((a,b)=>meta(a.type).price-meta(b.type).price);
+    }
     getEntries() {
         return Object.entries(FurnitureData)
             .filter(([type, data]) => {
@@ -277,7 +293,7 @@ export default class BuildUI {
                 }
 
                 return false;
-            });
+            }).sort(([,a],[,b])=>a.price-b.price||(a.rank108??999)-(b.rank108??999));
     }
 
     getMaxPage() {
@@ -296,7 +312,7 @@ export default class BuildUI {
         }
 
         if (this.category === 'wall-decoration') {
-            return Math.max(0,Math.ceil((this.build.scene.furnitureInventory?.getEntries().length??0)/this.pageSize)-1);
+            return Math.max(0,Math.ceil((this.stored109().length)/this.pageSize)-1);
         }
 
         if (this.category === 'wallpapers') {
@@ -309,7 +325,7 @@ export default class BuildUI {
             );
         }
 
-        if (this.mode === 'inventory') return Math.max(0, Math.ceil((this.build.scene.furnitureInventory?.getEntries().length ?? 0) / this.pageSize) - 1);
+        if (this.mode === 'inventory') return Math.max(0, Math.ceil((this.stored109().length) / this.pageSize) - 1);
 
         return Math.max(
             0,
@@ -325,7 +341,7 @@ export default class BuildUI {
             .addEventListener('click', () => {
                 if (this.build.active || this.build.pending) {
                     this.build.scene.floorTilePlacement?.stop(false);this.build.scene.wallpaperPlacement?.stop();
-                    this.panel.classList.toggle('hidden');
+                    this.panel.classList.remove('hidden');
                     this.refresh();
                     return;
                 }
@@ -440,7 +456,7 @@ export default class BuildUI {
 
             const stored = event.target.closest('[data-stored]');
             if (stored && this.build.active) {
-                if (this.build.scene.placement.selectStored(stored.dataset.stored)) this.panel.classList.add('hidden');
+                this.build.scene.placement.selectStored(stored.dataset.stored);
                 return;
             }
 
@@ -466,7 +482,6 @@ export default class BuildUI {
                 if (!placement) return;
 
                 placement.select(type);
-                this.panel.classList.add('hidden');
                 return;
             }
 
@@ -537,7 +552,7 @@ export default class BuildUI {
         }
 
         if (this.mode === 'inventory') {
-            const entries = this.build.scene.furnitureInventory?.getEntries() ?? [];
+            const entries = this.stored109();
             this.page = Math.min(this.page, this.getMaxPage());
             items.innerHTML = entries.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize).map(({type, quantity}) => {
                 if(Object.hasOwn(WallDecorationData,type)||Object.hasOwn(frames102,type))return frameCard(this,type,quantity);
@@ -797,10 +812,13 @@ function install96(ui) {
             const label=catalogTR(data.name);
             const category=categories.find(([id])=>id===ui.category)?.[1];
             const product=ProductData[key]?.name;
-            const group=product?({'Groceries':'Market Ürünleri','Fruit':'Meyve','Vegetables':'Sebze','Bread':'Ekmek','Dairy':'Süt Ürünleri','Books':'Kitaplar'}[product]||catalogTR(product)):
+            const group=product?({'Groceries':'Zeytinyağı','Fruit':'Meyve','Vegetables':'Sebze','Bread':'Ekmek','Dairy':'Süt Ürünleri','Books':'Kitaplar'}[product]||catalogTR(product)):
                 (card.dataset.stored?'Envanter':category);
             const luxury=points105(decorations96[key]??attractions96[key],{data});
             const info=['Markette '+count+' · Envanterde '+stored];
+            if(data.department110&&ProductData[key]){
+                info.push(data.department110+' · Birim fiyat '+ProductData[key].sellPrice+' jeton','Kapasite '+data.capacity.toLocaleString('tr-TR'));
+            }
             if(data.category==='attraction')info.unshift('%'+Math.round(data.budgetBonus*100)+' daha fazla bütçe','Şarj süresi · '+(data.chargeDuration>=3600000?data.chargeDuration/3600000+' saat':data.chargeDuration/60000+' dk'));
             if(data.boost10){
                 const [,,period,unit,cost,description]=boosts[key];
@@ -842,17 +860,3 @@ function install96(ui) {
         }
     };
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,3 +1,5 @@
+// ML10.8
+
 // ML10.4
 import {saleWalls104} from '../config/WallDecorationData.js';
 import {catalogTR} from '../visuals/CatalogTR.js';
@@ -19,7 +21,5 @@ export function wallCard999(ui,type,quantity=0){
 }
 export function renderWallDecorationCatalog(ui){
     const start=ui.page*ui.pageSize;
-    return saleWalls104.slice(start,start+ui.pageSize).map(id=>wallCard999(ui,id)).join('');
+    return [...saleWalls104].sort((x,y)=>{const a=WallDecorationData[x],b=WallDecorationData[y];return Number(a.currency==="cash")-Number(b.currency==="cash")||a.price-b.price}).slice(start,start+ui.pageSize).map(id=>wallCard999(ui,id)).join('');
 }
-
-

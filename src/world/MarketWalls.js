@@ -1,3 +1,5 @@
+// ML10.9
+
 // ML10.6
 
 // ML10.3
@@ -99,42 +101,12 @@ export default class MarketWalls {
             color
         );
 
-        // Lower wall section.
-        this.panel(
-            start, end,
-            0, 1,
-            0, 22,
-            0x6f8998
-        );
-
-        // Subtle vertical panels.
-        for (let i = 0; i < length; i++) {
-            this.panel(
-                start,
-                end,
-                i / length + 0.002,
-                (i + 1) / length - 0.002,
-                24,
-                h - 7,
-                0xffffff,
-                i % 2 === 0 ? 0.035 : 0.01
-            );
-        }
-
         // Baseboard.
         this.horizontalLine(
             start, end,
             3,
             0x4d6878,
             6
-        );
-
-        // Lower decorative trim.
-        this.horizontalLine(
-            start, end,
-            22,
-            0xc5d4da,
-            3
         );
 
         // Upper shadow.
@@ -161,22 +133,6 @@ export default class MarketWalls {
             2
         );
 
-        // Vertical structural edges.
-        g.lineStyle(3, 0x617e8d);
-
-        g.lineBetween(
-            start.x,
-            start.y,
-            start.x,
-            start.y - h
-        );
-
-        g.lineBetween(
-            end.x,
-            end.y,
-            end.x,
-            end.y - h
-        );
     }
 
     drawWindow(x, y, direction) {
@@ -328,8 +284,8 @@ export default class MarketWalls {
             if(!art)return;
             const p=side==='right'?toIso(section*2+1,0):toIso(0,section*2+1);
             const width=GameConfig.tileWidth;
-            this.paper102.push(this.scene.add.image(p.x,p.y-GameConfig.wallHeight/2,paperKey103(this.scene,art))
-                .setDisplaySize(width+1.6,GameConfig.wallHeight+GameConfig.tileHeight+0.8)
+            this.paper102.push(this.scene.add.image(p.x,p.y-GameConfig.wallHeight/2,paperKey103(this.scene,art,section))
+                .setDisplaySize(width+1,GameConfig.wallHeight+GameConfig.tileHeight+1)
                 .setFlipX(side==='left').setDepth(this.graphics.depth+.02));
         };
 

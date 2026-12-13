@@ -1,3 +1,7 @@
+// ML10.13
+import {storeName} from './App113.js';
+// ML10.11
+
 const BASE = import.meta.env.BASE_URL;
 const NAME_KEY = 'marketland-store-name-v1';
 
@@ -11,24 +15,9 @@ function initializeReferenceHUD() {
 
     const logo = bar.querySelector('.game-logo');
 
-    function renameStore() {
-        const current =
-            localStorage.getItem(NAME_KEY)
-            || "Mehmet's Store";
-
-        const value = prompt(
-            'Market adını gir',
-            current
-        );
-
-        if (!value?.trim()) return;
-
-        localStorage.setItem(
-            NAME_KEY,
-            value.trim().slice(0, 28)
-        );
-
-        refreshStoreName();
+    async function renameStore(){
+        const value=await storeName(localStorage.getItem(NAME_KEY)||'Marketim');
+        if(value){localStorage.setItem(NAME_KEY,value);refreshStoreName()}
     }
 
     function refreshStoreName() {
@@ -39,7 +28,7 @@ function initializeReferenceHUD() {
         if (name) {
             name.textContent =
                 localStorage.getItem(NAME_KEY)
-                || "Mehmet's Store";
+                || 'Marketim';
         }
     }
 
@@ -131,7 +120,7 @@ function initializeReferenceHUD() {
 
         if (xp) {
             const value = xp.textContent
-                .replace(/XP/gi, '')
+                .split('/')[0].replace(/XP/gi, '')
                 .replace(/^\s+/, '')
                 .trim();
 

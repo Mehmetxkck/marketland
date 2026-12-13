@@ -1,3 +1,5 @@
+// ML10.12
+import { GameConfig } from '../config/GameConfig.js';
 const TEXTURE_KEY = 'marketland-city-summer';
 
 const WORLD_SCALE = 3.5;
@@ -66,7 +68,7 @@ export default class CityBackground {
             .getSourceImage();
 
         this.image.setPosition(
-            -source.width * PLOT_ORIGIN.x * WORLD_SCALE,
+            -source.width * PLOT_ORIGIN.x * WORLD_SCALE - GameConfig.tileWidth,
             -source.height * PLOT_ORIGIN.y * WORLD_SCALE
         );
 

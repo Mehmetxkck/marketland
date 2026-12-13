@@ -1,3 +1,15 @@
+// ML10.10
+
+// ML10.7
+
+function pricedOffer107(key, offer, sellPrice) {
+    const result = applyOrderMastery(key, offer, sellPrice);
+    const exactPrice = (offer.productId === 'vegetables' && offer.id === 'rupert')
+        || ['magazine','games107','ice107','frame107'].includes(offer.productId);
+    if (!exactPrice) return result;
+    return {...result, cost:offer.cost, profit:result.revenue - offer.cost};
+}
+
 import { applyOrderMastery } from '../systems/OrderMastery.js';
 import {
     getDefaultProduct,
@@ -116,7 +128,7 @@ export function getSupplierOffer(type, supplierId) {
             originalProduct.sellPrice *
             supplier.quantity;
 
-        return applyOrderMastery(type, {
+        return pricedOffer107(type, {
             ...supplier,
             icon: '🚚',
             productId: originalProduct.id,
@@ -137,6 +149,10 @@ export function getSupplierOffer(type, supplierId) {
 
     if (!supplier) return null;
 
+    if(supplier.final110){
+        const result=applyOrderMastery(type,supplier,product.sellPrice);
+        return {...result,cost:supplier.cost,profit:result.revenue-supplier.cost};
+    }
     const cost = Math.ceil(
         product.restockPrice *
         supplier.quantity *
@@ -151,7 +167,7 @@ export function getSupplierOffer(type, supplierId) {
     const revenue =
         product.sellPrice * supplier.quantity;
 
-    return applyOrderMastery(type, {
+    return pricedOffer107(type, {
         ...supplier,
         cost,
         duration,

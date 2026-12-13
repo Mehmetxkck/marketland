@@ -1,3 +1,7 @@
+// ML10.13
+
+// ML10.7
+
 import {
     getRemainingSeconds
 } from './DeliveryClock.js';
@@ -255,6 +259,12 @@ export default class DeliveryCardSystem {
         this.delivery.completeDelivery(order);
 
         this.statistics.quickDeliveryCardsUsed++;
+        if(this.scene.questSystem){
+            (this.scene.questSystem.stats107??={}).anyQuick107=1;
+        }
+        if(order.type==='ice107'&&this.scene.questSystem){
+            (this.scene.questSystem.stats107??={}).quick107=1;
+        }
 
         this.statistics.secondsSaved +=
             savedSeconds;
@@ -292,8 +302,7 @@ export default class DeliveryCardSystem {
         this.scene.shopperCardSystem
             ?.ui.closeCustomer();
 
-        this.scene.customerSystem
-            ?.customerUI.close();
+        
 
         document.querySelector('#shop-panel')
             ?.classList.add('hidden');
@@ -487,7 +496,6 @@ export default class DeliveryCardSystem {
             );
 
         const buttons = [
-            '#luxury-points',
             '#shopper-card-button',
             '#satisfaction-button',
             '#security-button',

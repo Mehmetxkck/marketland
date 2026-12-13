@@ -1,3 +1,32 @@
+// ML10.9
+
+// Cache mirrored variants in grid coordinates, without the baked bevel.
+export function seamPoint109(x,y,c,r){
+ let u=y+x-.5,v=y-x+.5;
+ if(c&1)u=1-u;
+ if(r&1)v=1-v;
+ return [.5+.452*(u-v),.478+.452*(u+v-1)];
+}
+function seamless109(tm,src,c,r){
+ if(!tm.createCanvas||!tm.exists(src))return src;
+ const key=src+'-109-'+(c&1)+(r&1);
+ if(tm.exists(key))return key;
+ const image=tm.get(src).getSourceImage(),w=image.width,h=image.height;
+ const temp=document.createElement('canvas');
+ temp.width=w;temp.height=h;
+ const g=temp.getContext('2d');g.drawImage(image,0,0);
+ const pixels=g.getImageData(0,0,w,h).data;
+ const tex=tm.createCanvas(key,256,128),ctx=tex.getContext(),out=ctx.createImageData(256,128);
+ for(let y=0;y<128;y++)for(let x=0;x<256;x++){
+    const a=(x+.5)/256,b=(y+.5)/128;
+    if(Math.abs(a-.5)+Math.abs(b-.5)>.5)continue;
+    const [u,v]=seamPoint109(a,b,c,r);
+    const i=4*(Math.floor(v*h)*w+Math.floor(u*w)),j=4*(y*256+x);
+    out.data[j]=pixels[i];out.data[j+1]=pixels[i+1];out.data[j+2]=pixels[i+2];out.data[j+3]=pixels[i+3];
+ }
+ ctx.putImageData(out,0,0);tex.refresh();return key;
+}
+
 import { toIso } from '../utils/Isometric.js';
 
 import {
@@ -47,7 +76,8 @@ export default class FloorTileRenderer {
 
         this.floor.polygon(points, data.color);
 
-        const texture = getFloorTileTexture(id);
+        if(id==='classic')return;
+        const texture = seamless109(this.scene.textures,getFloorTileTexture(id),column,row);
 
         if (!this.scene.textures.exists(texture)) {
             this.graphics.lineStyle(
@@ -91,13 +121,13 @@ export default class FloorTileRenderer {
         sprite.setOrigin(0, 0);
 
         sprite.setPosition(
-            minX,
-            minY
+            minX-1.5,
+            minY-.75
         );
 
         sprite.setDisplaySize(
-            maxX - minX,
-            maxY - minY
+            maxX - minX+3,
+            maxY - minY+1.5
         );
 
         sprite.setDepth(

@@ -1,3 +1,5 @@
+// ML10.9
+
 import { moveWarehouseStock } from '../systems/StockTransfers.js';
 import { productNameTR } from './ProductTurkish.js';
 import { ProductData } from '../data/ProductData.js';
@@ -86,7 +88,7 @@ export class ClassicWarehouseUI {
     getProducts() {
         return Object.entries(this.inventory.stock)
             .filter(([key, quantity]) =>
-                quantity > 0 &&
+                quantity > 0 && !ProductData[key]?.hiddenReplacement &&
                 this.inventory.isValidProduct(key)
             )
             .map(([key, quantity]) => {
@@ -102,7 +104,7 @@ export class ClassicWarehouseUI {
                     quantity,
                     ...product
                 };
-            });
+            }).sort((a,b)=>a.sellPrice-b.sellPrice);
     }
 
     getPageCount() {
@@ -162,6 +164,7 @@ export class ClassicWarehouseUI {
     }
 
     productImage(product) {
+        if(product.sheet109)return '<img class="cw-product-image" src="'+BASE+'assets/stands109/s'+product.sheet109+'-0.webp" alt="">';
         const trProductImage = new Map([
             ['fresh_fruit','fruit.webp'], ['vegetables','vegetables.webp'], ['bread','bread.webp']
         ]).get(product.id);
@@ -318,17 +321,7 @@ export class ClassicWarehouseUI {
                             Boş: ${format(this.inventory.getAvailableSpace())}
                         </strong>
 
-                        <button
-                            class="cw-upgrade"
-                            data-action="buy-cards">
-
-                            <img
-                                src="${BASE}assets/cards/product-card.png"
-                                alt="">
-
-                            ${format(this.getCards())} · Kart Al
-
-                        </button>
+                        
 
                     </div>
 
@@ -551,11 +544,7 @@ export class ClassicWarehouseUI {
                         label: 'Tamam',
                         action: () => {}
                     },
-                    {
-                        label: 'Kart Al',
-                        action: () => this.buyCards()
-                    }
-                ]
+                    ]
             );
 
             return;
@@ -594,62 +583,6 @@ export class ClassicWarehouseUI {
 
                         this.scene.saveSystem?.save(false);
 
-                        this.render();
-                    }
-                }
-            ]
-        );
-    }
-
-    buyCards() {
-        const cards = this.scene.deliveryCardSystem;
-
-        if (!cards) return;
-
-        const config = WarehouseConfig.productCards;
-
-        this.showDialog(
-            'Ürün Kartı Al',
-            `${config.purchaseCashCost} banknot karşılığında ${config.purchaseAmount} ürün kartı alınsın mı?`,
-            [
-                {
-                    label: 'İptal',
-                    action: () => {}
-                },
-                {
-                    label: 'Satın Al',
-                    action: () => {
-                        if (
-                            !this.scene.economy.spendCash(
-                                config.purchaseCashCost
-                            )
-                        ) {
-                            this.showDialog(
-                                'Banknot yetersiz',
-                                'Yeterli banknotun yok.'
-                            );
-
-                            return;
-                        }
-
-                        if (!cards.addCards(
-                            'product',
-                            config.purchaseAmount
-                        )) {
-
-                            this.scene.economy.earnCash(
-                                config.purchaseCashCost
-                            );
-
-                            this.showDialog(
-                                'Satın alma başarısız',
-                                'Banknotlar iade edildi.'
-                            );
-
-                            return;
-                        }
-
-                        this.scene.saveSystem?.save(false);
                         this.render();
                     }
                 }
@@ -700,9 +633,7 @@ export class ClassicWarehouseUI {
                 this.sellAll(button.dataset.key);
                 return;
 
-            case 'buy-cards':
-                this.buyCards();
-                return;
+            
 
             case 'upgrade':
                 this.upgrade();

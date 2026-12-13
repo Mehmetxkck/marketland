@@ -1,3 +1,5 @@
+// ML10.14
+
 // ML10.5
 
 /* ML10.1 */
@@ -16,12 +18,9 @@ export default class ExperienceSystem {
         this.scene = scene;
         this.audio = null;
 
-        this.muted =
-            localStorage.getItem('marketland-muted') === 'true';
-
         this.installPersistence();
         this.installSounds();
-        this.createButton();
+
     }
 
     getAudio() {
@@ -467,53 +466,7 @@ export default class ExperienceSystem {
         }
     }
 
-    createButton() {
-        const button = document.createElement('button');
-
-        button.id = 'sound-toggle-button';
-
-        Object.assign(button.style, {
-            position: 'fixed',
-            right: '15px',
-            bottom: '40px',
-            width: '45px',
-            minWidth: '45px',
-            height: '45px',
-            fontSize: '23px',
-            zIndex: '90',
-            borderRadius: '12px'
-        });
-
-        const refresh = () => {
-            button.textContent = this.muted
-                ? '🔇'
-                : '🔊';
-
-            button.title = this.muted
-                ? 'Enable sound'
-                : 'Mute sound';
-        };
-
-        button.addEventListener('click', () => {
-            this.muted = !this.muted;
-
-            localStorage.setItem(
-                'marketland-muted',
-                String(this.muted)
-            );
-
-            if (!this.muted) {
-                this.getAudio()?.resume().catch(() => { });
-            }
-
-            refresh();
-        });
-
-        document.body.appendChild(button);
-
-        refresh();
+    get muted() {
+        return localStorage.getItem('marketland-sound-enabled') === 'false';
     }
 }
-
-
-

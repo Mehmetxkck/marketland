@@ -1,3 +1,5 @@
+// ML10.13
+
 // ML10.5
 
 import { ProductData } from '../data/ProductData.js';
@@ -522,7 +524,7 @@ export default class SatisfactionSystem {
         this.scene.shopperCardSystem?.cancelSelection();
         this.scene.shopperCardSystem?.ui.closeCustomer();
 
-        this.customers.customerUI?.close();
+        
 
         document.querySelector('#shop-panel')
             ?.classList.add('hidden');
@@ -597,4 +599,3 @@ export default class SatisfactionSystem {
         this.refresh();
     }
 }
-

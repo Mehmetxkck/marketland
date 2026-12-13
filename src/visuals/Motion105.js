@@ -1,3 +1,5 @@
+// ML10.8
+
 // ML10.6
 
 import {route105} from '../config/Play105.js';
@@ -52,11 +54,24 @@ export function pose105(scene,source,mode,side=1){
  }
  tex.refresh();return key;
 }
+export function face108(r,dx,dy){
+ const a=r.sprite;
+ if(!a.setTexture)return;
+ const key=dx>0?'b03':dx<0?'b02':dy>0?'b01':'b00';
+ const h=r.height108??=a.displayHeight;
+ a.setTexture('m10-'+key);
+ a.setFlipX?.(dx>0);
+ if(h&&a.height)a.setScale(h/a.height);
+}
 export function drive105(s){
  const bots=new Map();
  const reset=(i,r)=>{
    s.tweens.killTweensOf(r.sprite);
    if(r.sprite.active)r.sprite.setPosition(r.x,r.y).setDepth(r.depth);
+   if(r.sprite.active&&r.key108){
+     r.sprite.setTexture(r.key108);r.sprite.setFlipX(false);r.sprite.setScale(r.scale108);
+     i.stockLabel?.setPosition?.(r.x,r.y-r.sprite.displayHeight-9);
+   }
    bots.delete(i);
  };
  const update106=(_,dt)=>{
@@ -69,7 +84,7 @@ export function drive105(s){
    let r=bots.get(i);
    if(!r){
     const a=i.art10;
-    r={sprite:a,x:a.x,y:a.y,depth:a.depth,at:{x:i.gridX,y:i.gridY}};
+    r={sprite:a,key108:a.texture?.key,scale108:a.scaleX,x:a.x,y:a.y,depth:a.depth,at:{x:i.gridX,y:i.gridY}};
     bots.set(i,r);
    }
    let remaining=Math.min(dt,120)/350;
@@ -80,6 +95,7 @@ export function drive105(s){
       const p=toIso(.5+r.at.x+(r.next.x-r.at.x)*r.t,.5+r.at.y+(r.next.y-r.at.y)*r.t);
       const ease=1-Math.exp(-step*6);
       r.sprite.setPosition(r.sprite.x+(p.x-r.sprite.x)*ease,r.sprite.y+(p.y+16-r.sprite.y)*ease);
+      i.stockLabel?.setPosition?.(r.sprite.x,r.sprite.y-r.sprite.displayHeight-9);
       if(r.t<1)break;
       r.at=r.next;r.next=null;
     }
@@ -103,6 +119,7 @@ export function drive105(s){
    }
    if(path.length<2)break;
    r.next=path[1];r.t=0;
+   face108(r,r.next.x-r.at.x,r.next.y-r.at.y);
    r.sprite.setDepth((r.next.x+r.next.y+2)*100+1);
    }
   }

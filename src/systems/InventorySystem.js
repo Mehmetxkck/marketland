@@ -1,3 +1,5 @@
+// ML10.7
+import {stock107} from '../config/Play107.js';
 import { ProductData } from '../data/ProductData.js';
 
 import {
@@ -63,6 +65,8 @@ export default class InventorySystem {
     }
 
     getCapacity(type = null) {
+        const p=this.getIndependentProduct(type);
+        if(p?.offers||p?.id==='vegetables')return p.warehouseCapacity;
         return this.capacity;
     }
 
@@ -85,6 +89,8 @@ export default class InventorySystem {
     }
 
     getAvailableSpace(type = null) {
+        const p=this.getIndependentProduct(type);
+        if(p?.offers||p?.id==='vegetables')return Math.max(0,Math.min(this.getAvailableSpace(),p.warehouseCapacity-this.getStock(type)-this.getReservedStock(type)));
         return Math.max(
             0,
             this.capacity -
@@ -291,7 +297,7 @@ export default class InventorySystem {
             return 0;
         }
 
-        item.stock += quantity;
+        item.stock += quantity;stock107(item.scene,item,quantity);
         item.draw();
 
         return quantity;

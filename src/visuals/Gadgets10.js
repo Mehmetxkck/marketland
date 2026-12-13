@@ -1,3 +1,5 @@
+// ML10.7
+
 // ML10.5
 import {drive105} from '../visuals/Motion105.js';
 // ML10.3
@@ -78,7 +80,8 @@ export function draw10(i){
     const art=i.art10.setTexture(key);
     if(i.data.fun105)art.setFlipX(i.rotation%2!==0);
     const tree=i.type==='cardTree10';
-    art.setScale(Math.min((tree?94:(i.width+i.height)*31)/art.width,(tree?127:i.width===2?110:96)/art.height))
+    const cap=({decor103_59:96,decor103_61:136,decor103_66:98,decor103_88:162,decor103_93:115,decor103_95:109})[i.type];
+    art.setScale(Math.min((tree?94:(i.width+i.height)*31)/art.width,(cap??(tree?127:i.width===2?110:96))/art.height))
        .setPosition(p.x,p.y+(i.width+i.height)*8).setDepth((i.gridX+i.gridY+i.width+i.height)*100);
     if(i.data.boost10)label10(i);
     else{
@@ -96,11 +99,3 @@ export function start10(s){
     }});
     s.events.once('shutdown',()=>document.querySelector('dialog.device10')?.close());
 }
-
-
-
-
-
-
-
-

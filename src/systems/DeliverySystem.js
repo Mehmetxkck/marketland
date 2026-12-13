@@ -1,3 +1,5 @@
+// ML10.7
+
 import { receiveForShelves } from './StockTransfers.js';
 import { WarehouseConfig } from '../config/WarehouseConfig.js';
 import { recordOrder } from './OrderMastery.js';
@@ -111,6 +113,7 @@ export default class DeliverySystem {
             );
         }
 
+        if(offer.unlock107>this.economy.level)return this.failure(offer.unlock107+'. seviyede açılır.');
         if (this.getAvailableSlots() === 0) {
             return this.failure(
                 'Tüm kargo araçları kullanımda.'

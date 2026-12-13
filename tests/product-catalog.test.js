@@ -1,3 +1,5 @@
+// ML10.7
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -65,7 +67,7 @@ test('Rupert supplier data is correct', () => {
 
     assert.equal(supplier.duration, 300);
     assert.equal(supplier.quantity, 38);
-    assert.equal(supplier.cost, 102);
+    assert.equal(supplier.cost, 194);
     assert.equal(supplier.xp, 34);
 });
 
@@ -93,8 +95,8 @@ test('Supplier profit calculation works', () => {
         getSupplierProfit('vegetables', 'rupert'),
         {
             revenue: 342,
-            cost: 102,
-            profit: 240
+            cost: 194,
+            profit: 148
         }
     );
 });

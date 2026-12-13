@@ -1,3 +1,5 @@
+// ML10.7
+import {show107,store107} from './Quest107.js';
 import {QuestConfig} from '../config/QuestConfig.js';
 import {available106,ring106} from '../config/Play106.js';
 import './Hud106.css';
@@ -9,9 +11,9 @@ export function install106(s){
  hud.id='hud106';
  hud.innerHTML=`<nav aria-label="Görevler"><button aria-label="Önceki görevler">⌃</button><div></div><button aria-label="Sonraki görevler">⌄</button></nav>
  <aside><button class="cards106" title="Kartlar" aria-expanded="false"><img src="${root}ui106/kartlar.png" alt="Kartlar"></button>
- <div class="tray106">${cards.map(([id,file,label])=>`<button data-card="${id}" title="${label}"><img src="${root}classic-cards/${file}-card.png" alt="${label}"><b></b></button>`).join('')}</div>
+ <div class="tray106"><button class="more107" title="Ürün kartı satın al" aria-label="Ürün kartı satın al">+</button>${cards.map(([id,file,label])=>`<button data-card="${id}" title="${label}"><img src="${root}classic-cards/${file}-card.png" alt="${label}"><b></b></button>`).join('')}</div>
  <button class="ad106"><img alt="Kampanya"></button></aside>
- <dialog><button aria-label="Kapat">×</button><h2></h2><p></p><progress></progress><div></div><p></p><button>Ödülü Al</button></dialog>`;
+ <dialog class="task107"></dialog>`;
  document.body.append(hud);
  const $=sel=>hud.querySelector(sel),rail=$('nav div'),dlg=$('dialog'),ad=$('.ad106'),sys=s.questSystem;
  let rows=[],key='',selected;
@@ -22,30 +24,14 @@ export function install106(s){
   const id=e.target.closest('button')?.dataset.quest;
   selected=rows.find(v=>v.q.id===id);
   if(!selected)return;
-  dlg.showModal();updateDialog();
- };
- $('dialog button').onclick=()=>dlg.close();
- function updateDialog(){
-  if(!dlg.open)return;
-  const {q,daily}=selected,done=Math.min(q.target,sys.getProgress(q,daily));
-  $('dialog h2').textContent=q.name;
-  $('dialog p').textContent=q.description;
-  $('progress').max=q.target;$('progress').value=done;
-  $('dialog div').textContent=done+' / '+q.target;
-  $('dialog p:last-of-type').textContent=q.id==='kiosk994'?'E-Ticaret Kiosku':q.coins+' jeton · '+q.xp+' XP';
-  $('dialog button:last-child').disabled=done<q.target;
- }
- $('dialog button:last-child').onclick=()=>{
-  const {q,daily,extra}=selected;
-  if(extra)QuestConfig.quests.push(q);
-  try{sys.claimQuest(q.id,daily)}finally{if(extra)QuestConfig.quests.splice(QuestConfig.quests.indexOf(q),1)}
-  dlg.close();refresh();s.saveSystem?.save(false);
+  show107(s,dlg,selected,refresh);
  };
  const toggle=open=>{
   $('.tray106').classList.toggle('open',open);
   $('.cards106').setAttribute('aria-expanded',String(open));
   $('.tray106').inert=!open;
  };
+ $('.more107').onclick=()=>{toggle(false);store107(s,dlg)};
  toggle(false);
  $('.cards106').onclick=()=>toggle(!$('.tray106').classList.contains('open'));
  $('.tray106').onclick=e=>{
@@ -60,10 +46,10 @@ export function install106(s){
   if(next!==key){
    key=next;
    const pos=rail.scrollTop;
-   rail.innerHTML=rows.map(({q,daily})=>`<button data-quest="${q.id}" title="${q.name}"><img src="${root}${icons[q.id]||icons[q.metric]||icons.products}" alt="${q.name}">${sys.isCompleted(q,daily)?'<b>✓</b>':''}</button>`).join('');
+   rail.innerHTML=rows.map(({q,daily})=>`<button data-quest="${q.id}" title="${q.name}"><img src="${root}${q.steps?.[0][3]||icons[q.id]||icons[q.metric]||icons.products}" alt="${q.name}">${sys.isCompleted(q,daily)?'<b>✓</b>':''}</button>`).join('');
    rail.scrollTop=pos;
   }
-  updateDialog();
+  dlg.refresh107?.();
   const amounts=[s.deliveryCardSystem?.getAmount('product'),s.shopperCardSystem?.getAmount(),s.deliveryCardSystem?.getAmount('quickDelivery')];
   hud.querySelectorAll('[data-card] b').forEach((el,i)=>el.textContent='×'+(amounts[i]??0).toLocaleString('tr-TR'));
   const a=s.advertisingSystem,c=a.activeCampaign,t=a.getRemainingTime();

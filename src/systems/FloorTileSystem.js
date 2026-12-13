@@ -1,3 +1,5 @@
+// ML10.14
+
 import { GameConfig } from '../config/GameConfig.js';
 import { FloorTileData } from '../config/FloorTileData.js';
 
@@ -80,7 +82,7 @@ export function syncFloorTiles() {
     }
 }
 
-export function resetFloorTiles() {
+export function resetFloorTiles(initial = "classic") {
     FloorTileState.tiles = {};
 
     FloorTileState.inventory = Object.fromEntries(
@@ -88,6 +90,9 @@ export function resetFloorTiles() {
     );
 
     syncFloorTiles();
+    if (initial !== 'classic' && isValidFloorTile(initial)) {
+        for (const key of Object.keys(FloorTileState.tiles)) FloorTileState.tiles[key] = initial;
+    }
 }
 
 export function getFloorTileId(x, y) {

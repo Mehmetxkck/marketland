@@ -1,3 +1,5 @@
+// ML10.14
+
 // ML10.6
 
 // ML10.5
@@ -673,21 +675,7 @@ class RewardEffects {
                 );
             }
 
-            const button =
-                document.querySelector(
-                    '#sound-toggle-button'
-                );
-
-            if (!button) {
-                return true;
-            }
-
-            const text = button.textContent;
-
-            return (
-                text.includes('🔇') ||
-                text.includes('🔕')
-            );
+            return localStorage.getItem('marketland-sound-enabled') === 'false';
         } catch {
             return true;
         }

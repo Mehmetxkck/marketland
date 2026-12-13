@@ -1,3 +1,5 @@
+// ML10.7
+import {stock107} from '../config/Play107.js';
 function building(scene) {
     return scene.buildSystem?.active || scene.buildSystem?.pending;
 }
@@ -46,7 +48,7 @@ export function receiveForShelves(delivery, order) {
     }
     if (!inv.consumeReservation(type, quantity)) return null;
     inv.stock[type] = inv.getStock(type) + remaining;
-    for (const [item, n] of plan) item.stock += n;
+    for (const [item, n] of plan){item.stock+=n;stock107(scene,item,n)}
     return {placed:quantity-remaining, stored:remaining, plan};
 }
 
@@ -64,7 +66,9 @@ export function moveWarehouseStock(scene, key, item) {
         return 0;
     }
     item.draw();
+    stock107(scene,item,amount);
     if (scene.saveSystem.save(false) === false) {
+        if(scene.questSystem?.stats107)scene.questSystem.stats107[item.type]-=amount;
         item.stock -= amount;
         inv.stock[key] += amount;
         item.draw();

@@ -1,3 +1,5 @@
+// ML10.12
+import {carry112} from '../visuals/Bag112.js';
 // ML10.5
 import {rules105} from '../config/Play105.js';
 import { toIso } from '../utils/Isometric.js';
@@ -63,7 +65,7 @@ export default class Customer {
 
         this.label = scene.add.text(0, 0, '', {
             fontFamily: 'Arial',
-            fontSize: '14px',
+            fontSize: '18px', resolution: 4, padding: {x:3,y:3},
             fontStyle: 'bold',
             color: '#ffffff',
             stroke: '#333333',
@@ -339,75 +341,7 @@ export default class Customer {
     }
 
     drawBasket(g, x, y) {
-        if (!this.basket.length) return;
-
-        const bx = x + this.facing * 19;
-
-        // Handle
-        g.lineStyle(2, 0x68452c);
-
-        g.strokeRoundedRect(
-            bx - 6,
-            y - 31,
-            12,
-            15,
-            4
-        );
-
-        // Basket
-        g.fillStyle(0x9b5136);
-
-        g.fillRoundedRect(
-            bx - 11,
-            y - 22,
-            22,
-            15,
-            3
-        );
-
-        g.fillStyle(0xd17b50);
-
-        g.fillRoundedRect(
-            bx - 9,
-            y - 21,
-            18,
-            12,
-            2
-        );
-
-        g.lineStyle(1, 0x9b5136);
-
-        for (let i = -6; i <= 6; i += 4) {
-            g.lineBetween(
-                bx + i,
-                y - 19,
-                bx + i,
-                y - 11
-            );
-        }
-
-        const colors = [
-            0xf4d34e,
-            0x76b64a,
-            0x71aee0,
-            0xe97757
-        ];
-
-        for (
-            let i = 0;
-            i < Math.min(this.basket.length, 4);
-            i++
-        ) {
-            g.fillStyle(colors[i]);
-
-            g.fillRoundedRect(
-                bx - 9 + i * 5,
-                y - 27,
-                5,
-                8,
-                1
-            );
-        }
+        carry112(this,x,y,(this.position.y/16+0.01)*100);
     }
 
     drawAccessories(g, x, y) {
@@ -673,7 +607,7 @@ export default class Customer {
         }
 
         this.graphics.destroy();
+        this.bag112?.destroy(); this.bag112=null;
         this.label.destroy();
     }
 }
-

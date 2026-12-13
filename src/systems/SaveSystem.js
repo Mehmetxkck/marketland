@@ -1,3 +1,9 @@
+// ML10.14
+
+// ML10.11
+
+// ML10.7
+
 // ML10.6
 
 // ML10.5
@@ -21,10 +27,7 @@ import {
     resetFloorTiles
 } from './FloorTileSystem.js';
 
-import {
-    serializeWallpapers,
-    restoreWallpapers
-} from './WallpaperSystem.js';
+import { serializeWallpapers, restoreWallpapers, resetWallpapers } from './WallpaperSystem.js';
 import { restoreWallLayout } from './WallLayout.js';
 import {
     wallLayout,
@@ -461,6 +464,7 @@ export default class SaveSystem {
             },
 
             quests: {
+                stats107:{...q.stats107},
                 extra106: {...q.extra106},
                 claimedQuests:
                     [...q.claimedQuests],
@@ -705,10 +709,14 @@ export default class SaveSystem {
             if (!raw) {
                 productMastery.reset();
                 restoreOrderMastery();
-                resetFloorTiles();
-        resetWallpapers();
-
-                initializeStarterMarket(this);
+                resetFloorTiles('pavement');
+                resetWallpapers();
+                s.floor.draw();
+                this.newMarket111 = initializeStarterMarket(this);
+                if (this.newMarket111) {
+                    s.checkoutSystem.syncCashiers();
+                    s.luxurySystem?.updateUI?.();
+                }
 
                 this.status.textContent =
                     'Yeni oyun · Otomatik kayıt açık';
@@ -903,6 +911,7 @@ export default class SaveSystem {
             if (data.quests) {
                 const q = s.questSystem;
 
+                q.stats107={...data.quests.stats107};
                 q.extra106={...data.quests.extra106};
                 q.claimedQuests = new Set(
                     data.quests.claimedQuests ?? []

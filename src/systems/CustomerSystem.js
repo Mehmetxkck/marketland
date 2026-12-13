@@ -1,3 +1,5 @@
+// ML10.13
+
 // ML10.5
 
 // ML10.2
@@ -18,7 +20,7 @@ import {
 
 import { GameConfig } from '../config/GameConfig.js';
 
-import CustomerUI from '../ui/CustomerUI.js';
+
 
 export default class CustomerSystem {
     constructor(scene, placement, economy) {
@@ -46,7 +48,7 @@ export default class CustomerSystem {
 
         this.entrance = getEntrance();
 
-        this.customerUI = new CustomerUI(scene);
+        
 
         this.scene.time.addEvent({
             delay: 3500,
@@ -563,11 +565,6 @@ export default class CustomerSystem {
                 `📈 ${this.totalSales.toLocaleString()}`;
         }
 
-        this.customerUI?.refresh();
+        
     }
 }
-
-
-
-
-

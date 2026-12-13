@@ -1,11 +1,14 @@
+// ML10.10
+
 // Ordered quantities are independent of historical sales mastery.
 let totals = Object.create(null);
 export const ORDER_MASTERY_SECOND = 6250;
 export const ORDER_MASTERY_THIRD = 62500;
 export function orderProgress(key) {
     const total = totals[key] ?? 0;
-    const stars = total >= ORDER_MASTERY_THIRD ? 3 : total >= ORDER_MASTERY_SECOND ? 2 : 1;
-    return { total, stars, target: stars === 1 ? ORDER_MASTERY_SECOND : ORDER_MASTERY_THIRD };
+    const second=key==='stand109_11'?2100:key==='stand109_99'?1000:ORDER_MASTERY_SECOND;
+    const stars = total >= ORDER_MASTERY_THIRD ? 3 : total >= second ? 2 : 1;
+    return { total, stars, target: stars === 1 ? second : ORDER_MASTERY_THIRD };
 }
 export function recordOrder(key, quantity) {
     const next = (totals[key] ?? 0) + quantity;

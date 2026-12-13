@@ -1,3 +1,5 @@
+// ML10.13
+
 // ML10.5
 import {points105} from '../config/Play105.js';
 import {WallpaperState} from './WallpaperSystem.js';
@@ -180,7 +182,8 @@ export default class LuxurySystem {
             );
         }
 
-        element.title = 'Luxury Points';
+        element.title = 'Lüks puanı';
+        element.style.setProperty('cursor','default','important');
 
         const value = document.createElement('span');
 
@@ -271,5 +274,3 @@ export default class LuxurySystem {
         )?.remove();
     }
 }
-
-

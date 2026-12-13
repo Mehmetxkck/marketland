@@ -1,3 +1,5 @@
+// ML10.7
+
 export const GameConfig = {
     version: '1.0.0',
 
@@ -9,7 +11,7 @@ export const GameConfig = {
 
     wallHeight: 150,
 
-    startingMoney: 5000,
+    startingMoney: 250000,
     startingCash: 10,
     startingLevel: 1,
     startingXP: 0,

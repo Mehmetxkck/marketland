@@ -1,3 +1,5 @@
+// ML10.13
+
 // ML10.6
 
 import { showCampaignCompleted } from './CampaignCompleted.js';
@@ -113,8 +115,7 @@ export default class AdvertisingUI {
         this.scene.shopperCardSystem
             ?.ui?.closeCustomer?.();
 
-        this.scene.customerSystem
-            ?.customerUI?.close?.();
+        
 
         document.querySelector('#shop-panel')
             ?.classList.add('hidden');

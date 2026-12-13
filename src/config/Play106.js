@@ -1,10 +1,12 @@
+// ML10.7
+
 export function available106(system,config,level){
  const rows=[];
  for(const daily of [false,true]){
   const claimed=daily?system.claimedDaily:system.claimedQuests;
   for(const q of daily?config.dailyQuests:config.quests){
    const min=q.requiredLevel??q.level??(['kiosk994','online'].includes(q.id)?10:1);
-   if(level<min||claimed.has(q.id))continue;
+   if(level<min||claimed.has(q.id)||(q.after&&!claimed.has(q.after)))continue;
    if(q.id==='kiosk994'&&(system.scene.ecommerceSystem?.getMachineCount()||system.scene.furnitureInventory?.has('ecommerce')))continue;
    rows.push({q,daily});
   }

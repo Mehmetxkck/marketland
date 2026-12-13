@@ -1,3 +1,5 @@
+// ML10.9
+
 // ML10.2
 import {floors102} from '../config/Surfaces102.js';
 function tile(name, price, requiredLevel, color, image, cashPrice = 0) {
@@ -13,8 +15,10 @@ function tile(name, price, requiredLevel, color, image, cashPrice = 0) {
 
 export const FloorTileData = Object.freeze({
     ...floors102,
+    ...Object.fromEntries(['Lacivert Halı','Mozaik','Açık Taş','Meşe Parke','Kare Parke','İran Halısı','Çim','Gri Arnavut Taşı','Zümrüt Mermer','Çini'].map((name,i)=>['tile109_'+i,tile(name,[3000,2000,500,1500,2500,6000,750,1200,5000,4000][i],1,0xdad8ce,'t'+(134+i)+'.webp')])),
+
     classic: tile(
-        'Classic Tile', 50, 1, 0xeaeae5, 'classic.png'
+        'Düz Krem', 50, 1, 0xeaeae5, 'classic.png'
     ),
 
     pavement: tile(
@@ -96,5 +100,3 @@ export const FloorTileData = Object.freeze({
         legacy: true
     })
 });
-
-

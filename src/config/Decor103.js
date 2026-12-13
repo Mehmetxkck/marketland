@@ -1,3 +1,5 @@
+// ML10.7
+
 // ML10.4
 
 const names=`Çiçekli Dal|Plazma Küresi|Yılbaşı Şöminesi|Kırmızı Mumlar|Noel Topları|Kar Küresi|Yaprak Geyik|Sokak Saati|Beyaz Vazolar|Saksı Palmiyesi
@@ -31,7 +33,8 @@ export function draw103(i,p){
  const a=i.art10??=i.scene.add.image(0,0,key).setOrigin(.5,1);
  i.graphics.clear();
  i.stockLabel.setVisible(false);
- a.setScale(Math.min((i.width+i.height)*31/a.width,i.data.maxHeight/a.height))
+ const tall=/Palmiye|Ağacı|Lamba|Saat|Kapısı/.test(i.data.name);
+ a.setScale(Math.min((i.width+i.height)*(tall?30:26)/a.width,(tall?140:i.data.maxHeight)/a.height))
   .setFlipX(i.rotation%2!==0).setPosition(p.x,p.y+(i.width+i.height)*8)
   .setDepth((i.gridX+i.gridY+i.width+i.height)*100);
 }
@@ -48,5 +51,3 @@ export function fit103(items,rules,w,h){
   if(spot){Object.assign(i,spot);i.draw();}
  }
 }
-
-

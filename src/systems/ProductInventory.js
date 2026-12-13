@@ -1,3 +1,5 @@
+// ML10.7
+
 import {
     ProductCatalog,
     getProductsByCategory
@@ -103,7 +105,8 @@ export default class ProductInventory {
                 reserved:
                     this.getReservedStock(product.id),
                 availableSpace:
-                    this.getAvailableSpace(product.id)
+                    this.inventory.getAvailableSpace(),
+                productAvailableSpace:this.getAvailableSpace(product.id)
             }));
     }
 }

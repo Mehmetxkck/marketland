@@ -1,3 +1,5 @@
+// ML10.13
+
 /* ML10.1 */
 
 import { CleaningConfig } from '../config/CleaningConfig.js';
@@ -544,7 +546,7 @@ export default class CleaningSystem {
         this.scene.shopperCardSystem
             ?.ui.closeCustomer();
 
-        this.customers.customerUI?.close();
+        
 
         document.querySelector('#shop-panel')
             ?.classList.add('hidden');
@@ -654,4 +656,3 @@ export default class CleaningSystem {
         this.refresh();
     }
 }
-

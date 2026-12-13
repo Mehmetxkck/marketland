@@ -1,3 +1,7 @@
+// ML10.9
+
+// ML10.7
+
 import { canStore, sendShelfToWarehouse } from '../systems/StockTransfers.js';
 import { productNameTR, productMessageTR } from './ProductTurkish.js';
 import { orderProgress } from '../systems/OrderMastery.js';
@@ -85,9 +89,9 @@ const SUPPLIER_GROUPS = {
 };
 
 const RIBBONS = [
-    'Quick Delivery!',
-    'Really Preferable!',
-    'Mass Shipment!'
+    'Hızlı Teslimat!',
+    'Avantajlı Seçim!',
+    'Büyük Sipariş!'
 ];
 
 function escapeHTML(value) {
@@ -149,6 +153,9 @@ function getProductImage(type) {
         return '<span>📦</span>';
     }
 
+    if(product.sheet109&&!product.productId)return '<img class="original-product-image" src="'+BASE_URL+'assets/stands109/s'+product.sheet109+'-0.webp" alt="">';
+    const art107=({magazine:'kitap106',games107:'computer',ice107:'ice107',frame107:'frame107'})[product.productId]||(['et106','kitap106','icecek106','sut106'].includes(type)?type:null);
+    if(art107)return '<img class="original-product-image" src="'+BASE_URL+'assets/shelves/'+art107+'.png" alt="">';
     const imageFile = resolveProductImage(
         type,
         product.productId
@@ -408,7 +415,8 @@ function renderOriginalSuppliers() {
 
             if (!offer) return '';
 
-            const character = getCharacter(
+            if(offer.unlock107>this.delivery.economy.level)return '<article class="classic-supplier-card"><img style="width:36%;margin:24% auto 10%" src="'+BASE_URL+'assets/classic-hud/locked.png" alt=""><div>'+offer.unlock107+'. seviyede açılır</div></article>';
+            const character = CHARACTERS[supplier.id]||getCharacter(
                 this.selectedType,
                 index
             );

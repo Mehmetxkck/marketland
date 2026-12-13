@@ -1,3 +1,5 @@
+// ML10.8
+
 import {catalogTR} from '../visuals/CatalogTR.js';
 import {FloorTileData} from '../config/FloorTileData.js';
 import {getFloorTileStock} from '../systems/FloorTileSystem.js';
@@ -6,7 +8,7 @@ import {remaining} from '../systems/DirectFloor.js';
 
 export function getFloorTileEntries(mode){
     return Object.entries(FloorTileData).filter(([id,item])=>
-        mode==='inventory'?getFloorTileStock(id)>0:!item.legacy);
+        mode==='inventory'?getFloorTileStock(id)>0:!item.legacy).sort(([,a],[,b])=>a.price-b.price);
 }
 export function renderFloorTileCatalog(ui){
     const {build,page,pageSize}=ui,inv=ui.mode==='inventory';

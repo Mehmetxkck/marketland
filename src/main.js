@@ -1,3 +1,18 @@
+// ML10.13
+import {enableApp} from './visuals/App113.js';
+// ML10.12
+
+// ML10.11
+
+// ML10.10
+import {apply110} from './config/Play110.js';
+// ML10.9
+import {apply109} from './config/Play109.js';
+// ML10.8
+import {balance108} from './config/Play108.js';
+import {ProductCatalog} from './data/ProductCatalog.js';
+// ML10.7
+import {balance107} from './config/Play107.js';
 // ML10.6
 import {install106} from './visuals/Hud106.js';
 import {FurnitureData as items106} from './data/FurnitureData.js';
@@ -196,6 +211,10 @@ for(const id of 'fridge vegetables meat fish dairy snacks chocolate coffee cerea
  for(const table of [items106,ProductData,fun106])if(table[id])table[id].hiddenReplacement=true;
 }
 applyFurnitureFootprints();
+balance107(items106,ProductData);
+balance108(items106,ProductData,ProductCatalog);
+apply109(items106,ProductData);
+apply110(items106,ProductData,ProductCatalog);
 installProductShelfIntegration();
 
 setupExpandedFurniture();
@@ -305,6 +324,7 @@ class ExtendedMarketScene extends MarketScene {
 
     preload10(this,import.meta.env.BASE_URL);
     preloadOriginalShelves(this);
+    this.load.image('bag112',import.meta.env.BASE_URL+'assets/bag112.png');
     preloadShelfHints99(this);
 
     preload102(this);
@@ -413,6 +433,8 @@ class ExtendedMarketScene extends MarketScene {
 
     this.performanceUpgrade =
       new PerformanceUpgrade(this);
+    welcome111(this);
+    enableApp(this);
   }
 
   closeExtendedPanels() {
@@ -449,7 +471,6 @@ class ExtendedMarketScene extends MarketScene {
       '#shopper-card-button',
       '#product-card-button',
       '#quick-delivery-card-button',
-      '#luxury-points',
       '#satisfaction-button',
       '#security-button',
       '#cleaning-button',
@@ -612,13 +633,13 @@ import './visuals/CustomerCapacityHUD.css';
 
 
 import './visuals/ClassicHUDPrecision.css';
-import './visuals/ClassicHUDPrecision.js';
+import './visuals/Layout111.css';
 
 import './visuals/ClassicHUDStability.css';
 
 import './visuals/ClassicHUDCapacity.css';
 
-import './visuals/CustomerHUDVisibility.js';
+import {welcome111} from './visuals/Welcome111.js';
 
 import {
     installClassicWarehouseUI

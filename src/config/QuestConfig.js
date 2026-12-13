@@ -1,5 +1,8 @@
+// ML10.7
+import {stories107} from './Play107.js';
 export const QuestConfig = {
     quests: [
+        ...stories107.map(q=>({...q,target:q.steps.length,metric:"story107"})),
         {id:'kiosk994',name:'Online satışa başla',description:'10. seviyeye ulaş ve E-Ticaret Kiosku’nu envanterine ekle.',metric:'level',target:10,coins:0,xp:0},
         {
             id: 'first_market',

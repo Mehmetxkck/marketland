@@ -1,7 +1,0 @@
-from pathlib import Path
-p = Path('src/visuals/supplier-reference.css')
-s = p.read_text()
-css = "\n/* Order mastery hover panel */\n#product-panel .original-product-stars {z-index:30;cursor:help;}\n#product-panel .order-mastery-tooltip {display:none;position:absolute;top:100%;left:0;width: min(465px, 70vw);padding:8px 10px;background:#f3f3ed;border:2px solid #729daf;border-radius:14px;box-shadow:0 2px 2px #53748444;color:#39596a;font-size:13px;font-weight:800;line-height:1.3;box-sizing:border-box;}\n#product-panel .original-product-stars:hover .order-mastery-tooltip,#product-panel .original-product-stars:focus-within .order-mastery-tooltip {display:block;}\n#product-panel .order-mastery-tooltip::before {content:'';position:absolute;top:-10px;left:55px;width:16px;height:16px;background:#f3f3ed;border-left:2px solid #729daf;border-top:2px solid #729daf;transform:rotate(45deg);}\n#product-panel .order-mastery-heading {display:flex;justify-content:space-between;gap:8px;color:#77b72c;font-size:16px;text-shadow:1px 1px #385719,-1px -1px #385719;margin-bottom:5px;position:relative;}\n#product-panel .order-mastery-row {display:flex;align-items:center;gap:8px;min-height:23px;}\n#product-panel .order-mastery-row > span:first-child {display:flex;gap:1px;width:64px;}\n#product-panel .order-mastery-row .product-star {width:19px!important;height:17px!important;}\n#product-panel .order-mastery-row img {width:17px;height:17px;object-fit:contain;}\n"
-if '/* Order mastery hover panel */' not in s:
-    p.write_text(s + css)
-print('Mastery CSS installed')

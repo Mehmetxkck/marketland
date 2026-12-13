@@ -1,3 +1,5 @@
+// ML10.13
+
 // ML10.6
 
 // ML10.5
@@ -143,7 +145,7 @@ export default class AttractionUI {
         this.scene.decorationUI?.close();
         this.scene.checkoutSystem?.ui.close();
 
-        this.scene.customerSystem.customerUI?.close();
+        
 
         this.scene.shopperCardSystem?.cancelSelection();
         this.scene.shopperCardSystem?.ui.closeCustomer();

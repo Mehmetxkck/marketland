@@ -1,0 +1,26 @@
+#hud106 .tray106 .more107{border:2px solid white;font:bold 24px Arial;background:#60ab24;color:white;align-self:center;border-radius:50%;width:34px;height:34px}
+#hud106 dialog.task107{container-type:inline-size;width:min(885px,89vw,105dvh);max-width:none;max-height:none;box-sizing:border-box;aspect-ratio:885/737;padding:0;border:5px solid white;background:#e6eeff;overflow:visible;font-family:Fredoka,Arial,sans-serif;color:#394952;box-shadow:0 3px 9px #23384966}
+#hud106 .task107:before,#hud106 .task107 header{position:absolute;left:4.5%;width:91%;background:linear-gradient(#a7c1ce,#90afc0);border-radius:1.4cqw}
+#hud106 .task107:before{content:'';top:30%;height:64%}
+#hud106 .task107 header{top:3%;height:24.6%}
+#hud106 .task107 :is(h2,h3){position:absolute;margin:0;top:-14%;width:100%;font:bold 5.3cqw/1 Fredoka,Arial,sans-serif;color:#ffd330;paint-order:stroke fill;-webkit-text-stroke:.82cqw #824407;z-index:2}
+#hud106 .task107 header p{position:absolute;background:#fafaf7;inset:11% 2% 24% 8%;margin:0;padding:2% 3% 1% 12%;border-radius:1.2cqw;text-align:left;font-size:2.25cqw;box-shadow:.2cqw .3cqw #526673}
+.lisa107{position:absolute;z-index:1;left:-9%;top:-37%;width:26%;aspect-ratio:210/265;background:url('/assets/quest107.png') 16.4% 15.5%/914.29% auto;clip-path:polygon(3% 28%,10% 15%,22% 7%,37% 2%,54% 4%,78% 14%,88% 24%,93% 49%,96% 54%,85% 71%,74% 81%,91% 78%,100% 84%,88% 99%,33% 99%,34% 83%,16% 71%,4% 55%)}
+#hud106 .task107 section,#hud106 .task107 footer,#hud106 .reward107{position:absolute;display:flex;align-items:center;justify-content:center;gap:5.5%;left:0;width:100%;top:33%;height:35%}
+#hud106 .task107 article,#hud106 .reward107{background:#fbfbf8;box-shadow:.21cqw .28cqw #5a7481;border-radius:1.3cqw}
+#hud106 .task107 article{position:relative;width:24%;height:100%;font-size:1.8cqw;display:grid;grid-template-rows:48% 22% 18%;place-items:center}
+#hud106 .task107 article img{width:56%;height:84%}
+#hud106 .task107 article span{padding:0 6%;line-height:1.12}
+#hud106 .task107 strong{font-size:3.5cqw}
+#hud106 .task107 .done strong{font-size:5cqw;color:#7db727}
+#hud106 .task107 .done button,#hud106 .task107 button[hidden]{display:none}
+#hud106 .task107 button{box-sizing:border-box;font:bold 2.35cqw/1 Fredoka,Arial,sans-serif;text-shadow:0 .2cqw .2cqw #284223;width:24%;height:100%;margin:0;padding:0;border-radius:.75cqw;border:.22cqw solid #41701b;display:flex;gap:3%;justify-content:center}
+#hud106 .task107 button[data-close]{position:absolute;z-index:5;right:-3%;top:-4%;height:5.4cqw;width:5.4cqw;border-radius:50%;background:#567183;border:.36cqw solid #e2f2ff;font-size:4.6cqw}
+#hud106 .task107 article button{position:absolute;bottom:-3%;width:51%;height:12%;font-size:1.85cqw}
+#hud106 .reward107{left:6%;width:88%;top:72%;height:16%;font-size:2.55cqw;gap:2%}
+#hud106 .reward107 h3{font-size:4.3cqw;top:-19%}
+#hud106 .reward107 img{width:8%;height:58%}
+#hud106 .task107 footer{top:90%;height:7%;gap:2%}
+#hud106 .task107 button[data-skip]{background:linear-gradient(#42bceb,#0566a0);border-color:#075b80}
+#hud106 .task107 button img{width:21%}
+#hud106 .won107 img{width:18%;height:70%;filter:drop-shadow(0 0 2cqw white)}

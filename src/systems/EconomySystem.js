@@ -1,3 +1,5 @@
+// ML10.7
+
 // ML10.5
 
 import { GameConfig } from '../config/GameConfig.js';
@@ -8,7 +10,7 @@ export default class EconomySystem {
         this.cash = GameConfig.startingCash;
         this.level = GameConfig.startingLevel;
         this.xp = GameConfig.startingXP;
-        this.requiredXP = 100;
+        this.requiredXP = 350;
 
         this.updateUI();
     }
@@ -122,7 +124,7 @@ export default class EconomySystem {
             this.cash+=1;
 
             this.requiredXP = Math.floor(
-                this.requiredXP * 1.4
+                this.level<12 ? this.requiredXP * 1.35 : this.requiredXP * 1.12
             );
 
             this.money += 500;
@@ -185,4 +187,3 @@ export default class EconomySystem {
         }
     }
 }
-

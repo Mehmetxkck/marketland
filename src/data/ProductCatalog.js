@@ -1,3 +1,5 @@
+// ML10.7
+import {extraProducts107} from '../config/Play107.js';
 import { BreadProduct } from './BreadProduct.js';
 import { NutsProduct } from './NutsProduct.js';
 import { FruitProduct } from './FruitProduct.js';
@@ -17,20 +19,20 @@ export const ProductCatalog = {
                 id: 'rupert',
                 name: 'Rupert',
                 duration: 300,
-                cost: 102,
+                cost: 194,
                 quantity: 38,
                 xp: 34
             },
             {
                 id: 'janice',
                 name: 'Janice',
-                duration: 21600,
+                duration: 21600, unlock107:6,
                 cost: 2500,
                 quantity: 703,
                 xp: 1404
             },
             {
-                id: 'eric',
+                id: 'eric',unlock107:10,
                 name: 'Eric',
                 duration: 86400,
                 cost: 8695,
@@ -79,7 +81,8 @@ export const ProductCatalog = {
 
     fresh_fruit: FruitProduct,
     bread: BreadProduct,
-    nuts: NutsProduct
+    nuts: NutsProduct,
+    ...extraProducts107
 };
 
 export function getProductById(id) {

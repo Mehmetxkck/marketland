@@ -1,3 +1,5 @@
+// ML10.13
+
 // ML10.0
 import {isOn} from './Gadgets10.js';
 import { getProductStorageKey } from '../data/ProductIdentity.js';
@@ -720,7 +722,7 @@ export default class SecuritySystem {
         this.scene.shopperCardSystem
             ?.ui.closeCustomer();
 
-        this.customers.customerUI?.close();
+        
 
         document.querySelector('#shop-panel')
             ?.classList.add('hidden');
@@ -810,4 +812,3 @@ export default class SecuritySystem {
         this.refresh();
     }
 }
-

@@ -1,6 +1,8 @@
+// ML10.9
+
 const names = {
     vegetables: 'Sebze', fresh_fruit: 'Meyve', bread: 'Ekmek',
-    nuts: 'Kuruyemiş', newspaper: 'Kırtasiye', magazine: 'Dergi',
+    nuts: 'Kuruyemiş', newspaper: 'Gazete', magazine: 'Dergi',
     cheese: 'Peynir', frozen_food: 'Dondurulmuş Gıda', cereal: 'Gevrek',
     hand_care: 'El Bakımı', beauty: 'Kozmetik', snacks: 'Atıştırmalık'
 };

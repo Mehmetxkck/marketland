@@ -1,3 +1,5 @@
+// ML10.7
+
 // ML10.5
 import {profile105,refresh105} from '../visuals/Panels105.js';
 import './shopper-cards.css';
@@ -73,6 +75,13 @@ export default class ShopperCardUI {
     }
 
     openCustomer(customer) {
+        const sys=this.system.scene?.questSystem;
+        if(sys&&customer?.active&&!customer.heard107){
+          customer.heard107=true;
+          const stats=sys.stats107??={};
+          stats.feedback=(stats.feedback||0)+1;
+          this.system.scene.saveSystem?.save(false);
+        }
         this.profileKey=null;this.customer = customer;
 
         this.system.selectedCustomer = customer;
@@ -145,4 +154,3 @@ export default class ShopperCardUI {
         this.refreshCustomer();
     }
 }
-

@@ -1,3 +1,5 @@
+// ML10.12
+import {carry112} from './Bag112.js';
 // ML10.5
 import {pose105} from '../visuals/Motion105.js';
 import Customer from '../entities/Customer.js';
@@ -116,9 +118,6 @@ function createCustomerSprite(customer, key) {
         phase: (Number(customer.id) || 0) * 0.7
     };
 
-    customer.basketGraphics =
-        customer.scene.add.graphics();
-
     return sprite;
 }
 
@@ -160,93 +159,6 @@ function drawShadow(customer) {
         29,
         10
     );
-}
-
-function drawBasket(customer, x, y, depth) {
-    const g = customer.basketGraphics;
-
-    g.clear();
-
-    const back = customer.direction === 'back';
-
-    g.setDepth(
-        back ? depth + 0.1 : depth + 0.5
-    );
-
-    if (!customer.basket.length) {
-        return;
-    }
-
-    const facing =
-        customer.facing < 0 ? -1 : 1;
-
-    const bx = x + facing * 19;
-    const by = y - 22;
-
-    g.lineStyle(1.5, 0x69472f);
-
-    g.strokeRoundedRect(
-        bx - 5,
-        by - 10,
-        10,
-        12,
-        3
-    );
-
-    g.fillStyle(0x985337);
-
-    g.fillRoundedRect(
-        bx - 9,
-        by - 3,
-        18,
-        12,
-        3
-    );
-
-    g.fillStyle(0xd58a57);
-
-    g.fillRoundedRect(
-        bx - 7,
-        by - 2,
-        14,
-        9,
-        2
-    );
-
-    g.lineStyle(1, 0xa05a38);
-
-    for (let i = -4; i <= 4; i += 4) {
-        g.lineBetween(
-            bx + i,
-            by,
-            bx + i,
-            by + 5
-        );
-    }
-
-    const colors = [
-        0xe7c24b,
-        0x76b64a,
-        0x71aee0,
-        0xe97757
-    ];
-
-    const count = Math.min(
-        customer.basket.length,
-        4
-    );
-
-    for (let i = 0; i < count; i++) {
-        g.fillStyle(colors[i]);
-
-        g.fillRoundedRect(
-            bx - 7 + i * 4,
-            by - 7,
-            4,
-            7,
-            1
-        );
-    }
 }
 
 function drawVIP(customer, sprite) {
@@ -383,7 +295,7 @@ function drawSpriteCustomer(customer) {
 
     drawVIP(customer, sprite);
 
-    drawBasket(
+    carry112(
         customer,
         x,
         groundY - animation.bounce,
@@ -491,21 +403,19 @@ export function installCustomerSpriteIntegration() {
         }
 
         this.originalSprite?.setVisible(false);
-        this.basketGraphics?.clear();
+
 
         return originalDraw.apply(this, args);
     };
 
     prototype.destroy = function (...args) {
         this.originalSprite?.destroy();
-        this.basketGraphics?.destroy();
+
 
         this.originalSprite = null;
-        this.basketGraphics = null;
+
         this.characterAnimation = null;
 
         return originalDestroy.apply(this, args);
     };
 }
-
-

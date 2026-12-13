@@ -1,3 +1,5 @@
+// ML10.8
+
 // ML10.3
 
 // ML10.2
@@ -6,7 +8,7 @@ import {catalogTR} from '../visuals/CatalogTR.js';
 import {WallpaperCatalog,getWallpaperStock} from '../systems/WallpaperSystem.js';
 
 export function getWallpaperEntries(mode){
-    return Object.entries(WallpaperCatalog).filter(([id])=>mode!=='inventory'||getWallpaperStock(id)>0);
+    return Object.entries(WallpaperCatalog).filter(([id])=>mode!=='inventory'||getWallpaperStock(id)>0).sort(([,a],[,b])=>a.price-b.price);
 }
 export function renderWallpaperCatalog(ui){
     const inv=ui.mode==='inventory', start=ui.page*ui.pageSize;
@@ -26,7 +28,3 @@ export function handleWallpaperClick(ui,event){
         ui.panel.classList.remove('hidden');
     return true;
 }
-
-
-
-

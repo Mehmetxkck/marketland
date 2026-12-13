@@ -1,3 +1,5 @@
+// ML10.9
+
 // ML10.2
 import {papers102} from '../config/Surfaces102.js';
 // ML999
@@ -7,7 +9,7 @@ import { GameConfig } from '../config/GameConfig.js';
 export const WallpaperCatalog = Object.freeze({
     ...papers102,
     classic: {
-        name: 'Classic Blue',
+        name: 'Düz Mavi',
         color: 0x8ba7b5,
         price: 50
     },
@@ -260,7 +262,3 @@ export function restoreWallpapers(data) {
 }
 
 resetWallpapers();
-
-
-
-

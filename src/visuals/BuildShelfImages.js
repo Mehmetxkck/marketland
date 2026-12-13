@@ -1,3 +1,7 @@
+// ML10.9
+
+// ML10.7
+
 // ML10.6
 
 // ML10.0
@@ -58,8 +62,10 @@ const NAME_IMAGES = [
 ];
 
 export function getBuildShelfImage(type, data = {}) {
+    if(data.sheet109)return BASE+'assets/stands109/s'+data.sheet109+'-0.webp';
+    if(type==='shelf')return BASE+'assets/shelves/bottle-display-0.png';
     if(type==='ecommerce')return BASE+'assets/machines993/kiosk0.png';
-    if(['sut106','et106','kitap106','icecek106'].includes(type))return BASE+'assets/shelves/'+type+'-0.png';
+    if(['ice107','frame107','sut106','et106','kitap106','icecek106'].includes(type))return BASE+'assets/shelves/'+type+'-0.png';
     if(type==='books')return BASE+'assets/shelves/stationery-0.png';
     if(data.views)return BASE+'assets/models10/'+data.views[0]+'.webp';
     if(counters998[type])return BASE+counterPath998(type,3);
