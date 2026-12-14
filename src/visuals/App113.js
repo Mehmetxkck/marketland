@@ -1,3 +1,6 @@
+// ML10.16
+import {mobile116} from './Touch116.js';
+import './Mobile116.css';
 import './App113.css';
 export function storeName(current,first=false){
  return new Promise(resolve=>{
@@ -21,6 +24,7 @@ export function storeName(current,first=false){
  });
 }
 export function enableApp(scene){
+ mobile116(scene);
  const save=()=>{if(!scene.saveSystem.loading && !scene.saveSystem.newMarket111)scene.saveSystem.save(false)};
  const visibility=()=>{if(document.hidden)save()};
  window.addEventListener('pagehide',save);
@@ -33,7 +37,5 @@ export function enableApp(scene){
    const cam=scene.cameras.main;
    cam.setZoom(Math.max(.5,Math.min(1,innerHeight/610,innerWidth/840)));
  }
- if(import.meta.env.PROD && location.protocol==='https:' && 'serviceWorker' in navigator){
-    navigator.serviceWorker.register('/sw113.js').catch(console.warn);
- }
+
 }

@@ -1,3 +1,4 @@
+import { shelfLimit } from './ShelfLimit117.js';
 // ML10.15
 
 // ML10.12
@@ -123,6 +124,17 @@ export default class PlacementSystem {
     }
 
     select(type) {
+        const slots = shelfLimit(type, this.items, this.economy.level);
+        if (slots && this.economy.level < 2 && !this.selectingStored118) {
+            this.cancel();
+            this.scene.showMessage('Yeni reyon eklemek için 2. seviyeye ulaşmalısın.');
+            return false;
+        }
+        if (slots?.full) {
+            this.cancel();
+            this.scene.showMessage('Reyon sınırı dolu. Yeni hak ' + slots.next + '. seviyede açılır.');
+            return false;
+        }
         this.inventorySelection = false;
         if (
             !Object.hasOwn(
@@ -195,6 +207,8 @@ export default class PlacementSystem {
     }
 
     canPlace(x, y) {
+        const slots = this.items && shelfLimit(this.selectedType, this.items, this.economy.level);
+        if (slots && (slots.full || (!this.inventorySelection && this.economy.level < 2))) return false;
         if(this.selectedType==='ecommerce'&&(!this.inventorySelection||this.items.some(f=>f.type==='ecommerce')))return false;
         if (!this.selectedType) {
             return false;
@@ -430,7 +444,8 @@ export default class PlacementSystem {
         if (!this.scene.buildSystem.active || !this.scene.furnitureInventory?.has(type)) return false;
         const data=FurnitureData[type];
         if(data?.boost10 && this.economy.level<data.requiredLevel)return false;
-        this.select(type);
+        this.selectingStored118 = true;
+        try { this.select(type); } finally { this.selectingStored118 = false; }
         if (this.selectedType !== type) return false;
         this.inventorySelection = true;
         const grid = this.getGrid(this.scene.input.activePointer);

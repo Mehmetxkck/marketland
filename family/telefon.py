@@ -2,7 +2,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from functools import partial
 import socket
-sites=[p for p in (Path.home()/'Desktop').glob('Marketland-10.15-*/web') if (p/'sw113.js').exists()]
+sites=[p for p in (Path.home()/'Desktop').glob('Marketland-10.16-*/web') if (p/'sw113.js').exists()]
 if not sites: raise SystemExit('Önce python3 family/build.py --web çalıştır.')
 folder=max(sites,key=lambda p:(p/'sw113.js').stat().st_mtime)
 with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:

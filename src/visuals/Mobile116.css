@@ -1,0 +1,10 @@
+#mobile116{position:fixed;top:calc(env(safe-area-inset-top,0px) + 13vh);left:50%;transform:translateX(-50%);z-index:10002}
+#mobile116 button{margin:3px;border:2px solid #fff;border-radius:10px;padding:7px 13px;background:#205779;color:white;font:600 16px Fredoka,system-ui;min-height:40px}
+#mobile116 button+button{background:#99412c}
+@media(any-pointer:coarse){
+ canvas,#build-panel,#cb-items,.cb-item,#drag97,#spin97{touch-action:none!important;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+ button{touch-action:manipulation}
+ img{-webkit-user-drag:none;-webkit-touch-callout:none}
+ dialog[open]{max-height:92dvh;max-width:95vw}
+ #mobile116[hidden],#mobile116 button[hidden]{display:none!important}
+}

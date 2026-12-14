@@ -9,3 +9,5 @@
 #floor-placement-status,#wallpaper-placement-status{top:auto!important;bottom:14px!important;max-width:90vw;box-sizing:border-box}
 :is(#floor-placement-status,#wallpaper-placement-status) button{min-width:74px;height:34px;box-shadow:none}
 #build-panel#build-panel #cb-items .stock98{position:absolute;right:3px;top:4px;z-index:4;pointer-events:none;border-radius:6px;background:#41657e;color:white;padding:2px 5px;font:bold 13px Arial}
+
+#expand98{position:fixed;inset:0;margin:auto;box-sizing:border-box;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}

@@ -1,3 +1,4 @@
+import {toggleScreen118} from './Screen118.js';
 // ML10.13
 import {storeName} from './App113.js';
 // ML10.11
@@ -82,18 +83,7 @@ function initializeReferenceHUD() {
         'classic-fullscreen',
         'fullscreen.png',
         'Tam ekran',
-        async () => {
-            try {
-                if (document.fullscreenElement) {
-                    await document.exitFullscreen();
-                } else {
-                    await document.documentElement
-                        .requestFullscreen();
-                }
-            } catch (error) {
-                console.warn(error);
-            }
-        }
+        toggleScreen118
     );
 
     addButton(

@@ -1,3 +1,5 @@
+// ML10.16
+
 // ML10.13
 import {enableApp} from './visuals/App113.js';
 // ML10.12
@@ -515,6 +517,7 @@ class ExtendedMarketScene extends MarketScene {
 
 const config = {
   type: Phaser.AUTO,
+  input: {mouse:true},
 
   parent: 'game-container',
 

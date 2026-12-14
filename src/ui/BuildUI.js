@@ -1,3 +1,5 @@
+import '../visuals/PhoneOrders118.css';
+import { shelfLimit } from '../systems/ShelfLimit117.js';
 // ML10.15
 
 // ML10.12
@@ -818,6 +820,8 @@ function install96(ui) {
                 (card.dataset.stored?'Envanter':category);
             const luxury=points105(decorations96[key]??attractions96[key],{data});
             const info=['Markette '+count+' · Envanterde '+stored];
+            const slots=shelfLimit(key,ui.build.scene.placement.items,ui.build.economy.level);
+            if(slots)info.push('Reyonlar '+slots.used+'/'+slots.limit+' · Yeni hak '+slots.next+'. seviyede');
             if(data.department110&&ProductData[key]){
                 info.push(data.department110+' · Birim fiyat '+ProductData[key].sellPrice+' jeton','Kapasite '+data.capacity.toLocaleString('tr-TR'));
             }

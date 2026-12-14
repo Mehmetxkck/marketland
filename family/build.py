@@ -25,7 +25,7 @@ def desktops(web,targets):
         stage=P(tmp)/'game'; stage.mkdir()
         shutil.copytree(web,stage/'web')
         shutil.copy2('family/main.cjs',stage)
-        (stage/'package.json').write_text(json.dumps(dict(name='marketland',productName='Marketland',main='main.cjs',version='10.15.0',author='Mehmet',description='Kendi marketini yönet')))
+        (stage/'package.json').write_text(json.dumps(dict(name='marketland',productName='Marketland',main='main.cjs',version='10.16.0',author='Mehmet',description='Kendi marketini yönet')))
         version=subprocess.check_output(['npm','view','electron','dist-tags.latest'],text=True).strip()
         if not all(x.isdigit() for x in version.split('.')) or len(version.split('.'))!=3:raise ValueError(version)
         failed=[]
@@ -52,7 +52,7 @@ def desktops(web,targets):
         if failed:raise SystemExit('Eksik paketler '+', '.join(failed))
 if __name__=='__main__':
     products=[('Windows-x64','win32','x64'),('Mac-Apple-Silicon','darwin','arm64'),('Mac-Intel','darwin','x64')]
-    out=P(tempfile.mkdtemp(prefix='Marketland-10.15-',dir=P.home()/'Desktop'))
+    out=P(tempfile.mkdtemp(prefix='Marketland-10.16-',dir=P.home()/'Desktop'))
     print('Çıktı klasörü',out,flush=True)
     make_web(out/'web')
     print('Telefon ve web paketi hazır',out/'Marketland-Web.zip',flush=True)
